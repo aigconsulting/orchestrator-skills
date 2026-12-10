@@ -68,6 +68,12 @@ CONCLUSION_PATTERNS = [
     r"\bla\s+liquidità\s+(?:è|risulta)\s+(?:sufficiente|insufficiente|a\s+rischio|garantita)",
     r"\b(?:ottiene|otterrà|otterrete|otterrai|ottenete)\s+(?:il\s+|un\s+|la\s+)?(?:finanziamento|contributo|round|investimento)",
     r"\b(?:certifico|certifichiamo|si\s+certifica|è\s+certificat\w+)\b",
+    # Conclusioni tipiche dei finanziamenti: concessione, probabilità di successo, diritto al contributo,
+    # idoneità o eleggibilità (aggiunte con il funding-orchestrator; filtro additivo, euristico).
+    r"\b(?:sarà|sarete|sarai|saranno|verrà|verranno)\s+(?:\w+\s+){0,2}(?:finanziat\w*|concess\w*|accolt\w*|ammess\w*|selezionat\w*|vincitor\w*|premiat\w*)",
+    r"\b(?:alt\w*|elevat\w*|buon\w*|ottim\w*|bass\w*|scars\w*|ridott\w*|concret\w*|molt\w*|poch\w*|discret\w*)\s+(?:probabilit[àa]|possibilit[àa]|chance)\s+(?:di\s+)?(?:successo|vittoria|vincere|ottenere|essere\s+(?:finanziat|ammess|selezionat|accolt)\w*|finanziament\w*|approvazion\w*|accoglimento)",
+    r"\b(?:ha|hanno|avete|hai)\s+(?:già\s+)?diritto\s+(?:al|a|ad)\s+(?:\w+\s+){0,2}(?:contribut\w*|agevolazion\w*|finanziament\w*|incentiv\w*)",
+    r"\b(?:è|sono|risulta|risultano)\s+(?:\w+\s+){0,2}(?:eleggibil\w*|ineleggibil\w*|idone\w*|ammess\w*)",
 ]
 CONDITIONAL_HINT = re.compile(
     r"\b(?:se|verificare|verifica|valutare|stabilire|determinare|capire|accertare|"

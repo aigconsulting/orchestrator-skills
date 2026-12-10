@@ -14,7 +14,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `financial-analysis-skills` | passi | `dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc` | 5 |
 | `risk-management-skills` | passi | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 |
 | `venture-capital-skills` | passi | `dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e` | 5 |
-| `business-funding-skills` | solo rinvio testuale | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 6 citate (il repo ne ha 20: appartiene al funding-orchestrator, che verrà dopo) |
+| `business-funding-skills` | solo rinvio testuale | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
 | `eu-funding-skills` | solo rinvio testuale | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 2 citate |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` o nelle `alternatives` di una sovrapposizione, mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
@@ -80,7 +80,7 @@ Il `proposed` vale se la richiesta non indica altro; una scelta diversa dalla pr
 
 | Tema | Rinvio |
 | --- | --- |
-| Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo | `business-funding-skills` (funding-orchestrator, in arrivo sullo stesso ramo) o `eu-funding-skills` per i fondi UE |
+| Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo | `funding-orchestrator` (orchestratore di questo repo: `business-funding-skills` per le agevolazioni nazionali, regionali e private, `eu-funding-skills` per i fondi UE) |
 | Confronto di fonti di finanziamento sul lato normativo | `business-funding-skills/business-funding-financial-comparator` |
 | Finanziamenti agevolati e soft loan | `business-funding-skills/business-soft-loans` |
 | Analisi socioeconomica costi-benefici di progetti UE | `eu-funding-skills/eu-funding-cost-benefit-analysis` |

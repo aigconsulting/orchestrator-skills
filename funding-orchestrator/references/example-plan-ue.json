@@ -1,0 +1,185 @@
+{
+  "schema_version": 1,
+  "orchestrator": "funding-orchestrator",
+  "request_summary": "Una PMI innovativa ha individuato un topic UE, ha un report di ammissibilità di un consulente e una dichiarazione sullo screening degli aiuti di Stato, e chiede progetto, quadro logico, partenariato e proposta.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Progetto, quadro logico, pianificazione e bozza si possono avviare sugli esiti dichiarati dall'utente; il partenariato attende l'elenco dei soggetti già coinvolti.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-project-designer",
+      "reason": "Il progetto va costruito sul topic indicato, con contesto, obiettivi, attività, risultati e indicatori verificabili, distinguendo fatti, dichiarazioni e ipotesi.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Esito della verifica di ammissibilità del topic",
+          "repo": "eu-funding-skills",
+          "skill": "eu-funding-eligibility-checker",
+          "status": "DICHIARATO",
+          "note": "Report di un consulente riferito dall'utente, non esaminato"
+        },
+        {
+          "item": "Esito dello screening degli aiuti di Stato",
+          "repo": "eu-funding-skills",
+          "skill": "eu-funding-state-aid-checker",
+          "status": "DICHIARATO",
+          "note": "Dichiarazione riferita dall'utente, non esaminata"
+        },
+        {
+          "item": "Idea, destinatari e risorse del progetto",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": null
+        }
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C1-project",
+        "status": "PROPOSTA",
+        "reason": "Il topic è di un programma UE: si propone la progettazione del ramo eu-funding; l'alternativa vale per le misure nazionali o regionali.",
+        "alternatives": [
+          {
+            "repo": "business-funding-skills",
+            "skill": "business-project-designer"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-logical-framework",
+      "reason": "La logica d'intervento del progetto va specializzata in una matrice con indicatori, baseline, target e assunzioni.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Topic e versione del formulario indicati dall'utente",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": null
+        }
+      ],
+      "waits_for": []
+    },
+    {
+      "id": "S3",
+      "order": 3,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-partnership-designer",
+      "reason": "Il topic può richiedere un partenariato: servono i requisiti ufficiali e la mappa delle competenze necessarie e disponibili.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "item": "Esito della verifica di ammissibilità del topic",
+          "repo": "eu-funding-skills",
+          "skill": "eu-funding-eligibility-checker",
+          "status": "DICHIARATO",
+          "note": "Report di un consulente riferito dall'utente, non esaminato"
+        },
+        {
+          "item": "Soggetti già coinvolti e fonte della relazione",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        }
+      ],
+      "waits_for": [
+        "Q1"
+      ]
+    },
+    {
+      "id": "S4",
+      "order": 4,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-application-planner",
+      "reason": "La candidatura richiede un piano di documenti, fasi e criteri ricavato dalle istruzioni ufficiali dell'avviso.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Esito della verifica di ammissibilità del topic",
+          "repo": "eu-funding-skills",
+          "skill": "eu-funding-eligibility-checker",
+          "status": "DICHIARATO",
+          "note": "Report di un consulente riferito dall'utente, non esaminato"
+        },
+        {
+          "item": "Esito dello screening degli aiuti di Stato",
+          "repo": "eu-funding-skills",
+          "skill": "eu-funding-state-aid-checker",
+          "status": "DICHIARATO",
+          "note": "Dichiarazione riferita dall'utente, non esaminata"
+        },
+        {
+          "item": "Avviso con istruzioni e allegati ufficiali",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": null
+        }
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C1-appplan",
+        "status": "PROPOSTA",
+        "reason": "Per lo stesso topic UE si propone la pianificazione del ramo eu-funding.",
+        "alternatives": [
+          {
+            "repo": "business-funding-skills",
+            "skill": "business-application-planner"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S5",
+      "order": 5,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-proposal-drafter",
+      "reason": "La bozza della proposta si redige sul formulario del topic e sul progetto documentato, con segnaposto per i dati assenti.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Formulario ufficiale e versione del topic",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": null
+        }
+      ],
+      "waits_for": [],
+      "condition": "Si redige solo sul formulario ufficiale vigente del topic indicato dall'utente.",
+      "overlap": {
+        "group": "OV-C1-draft",
+        "status": "PROPOSTA",
+        "reason": "Per lo stesso topic UE si propone la redazione del ramo eu-funding.",
+        "alternatives": [
+          {
+            "repo": "business-funding-skills",
+            "skill": "business-application-drafter"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Quali soggetti sono già coinvolti nel partenariato e con quale ruolo, con la fonte della relazione?"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [
+    {
+      "repo": "intellectual-property-skills",
+      "skill": "ip-protection-strategist",
+      "note": "La strategia di protezione della proprietà intellettuale dei risultati è di un altro repo AIG, solo testo."
+    }
+  ],
+  "refusals": []
+}

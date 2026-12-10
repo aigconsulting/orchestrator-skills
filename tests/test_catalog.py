@@ -130,8 +130,12 @@ class CheckSkillsRules(unittest.TestCase):
     def test_readme_rules(self):
         with tempfile.TemporaryDirectory() as t:
             root = pathlib.Path(t); self.build(root)
-            self.assertEqual(cs.check_readme(["finance-orchestrator"], root), [])
-            self.assertTrue(any("non elencato" in e for e in cs.check_readme(["finance-orchestrator", "x-orchestrator"], root)))
+            both = ["finance-orchestrator", "funding-orchestrator"]
+            for n in both[1:]:
+                shutil.copytree(ROOT / n, root / n)
+            self.assertEqual(cs.check_readme(both, root), [])
+            self.assertTrue(any("non elencato" in e for e in cs.check_readme(both + ["x-orchestrator"], root)))
+            self.assertTrue(any("inesistente" in e for e in cs.check_readme(["finance-orchestrator"], root)))
             (root / "README.md").write_text("[a](ghost-orchestrator/SKILL.md)", encoding="utf-8")
             self.assertTrue(any("inesistente" in e for e in cs.check_readme(["finance-orchestrator"], root)))
 

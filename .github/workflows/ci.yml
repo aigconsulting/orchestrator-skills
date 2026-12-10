@@ -13,6 +13,8 @@ jobs:
       # Repo dello snapshot al commit fissato (pubblici). actions/checkout accetta solo percorsi
       # dentro il workspace: i checkout finiscono in .snapshot/ e vengono spostati sotto $RUNNER_TEMP/repos.
       # Aggiungere un passo per ogni repo nuovo di un orchestratore; il SHA deve coincidere con la routing-map.
+      # I repo condivisi fra orchestratori (per esempio risk-management-skills, business-funding-skills,
+      # eu-funding-skills) hanno un solo passo e un solo SHA: un test verifica che coincidano in tutte le mappe.
       - name: Checkout investment-simulation-skills (snapshot)
         uses: actions/checkout@v4
         with:
@@ -49,6 +51,24 @@ jobs:
           repository: aigconsulting/eu-funding-skills
           ref: d6aa2d7c4339496a2003000291db9ce90381f4fc
           path: .snapshot/eu-funding-skills
+      - name: Checkout internationalization-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/internationalization-skills
+          ref: 8a094746c56affde1b67c0a42d03a516d76bd89b
+          path: .snapshot/internationalization-skills
+      - name: Checkout innovation-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/innovation-skills
+          ref: 3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7
+          path: .snapshot/innovation-skills
+      - name: Checkout intellectual-property-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/intellectual-property-skills
+          ref: 1654a92f63bba278ae2e51b2608c2c112dcb95f8
+          path: .snapshot/intellectual-property-skills
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:

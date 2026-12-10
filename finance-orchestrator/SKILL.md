@@ -16,7 +16,7 @@ Skill instradabili, per nome `repo/skill` (testo, mai link relativi: i repo sono
 - `risk-management-skills/risk-context-designer`, `risk-management-skills/risk-identification`, `risk-management-skills/risk-assessment`, `risk-management-skills/risk-treatment-planner`, `risk-management-skills/risk-monitoring-reviewer`
 - `venture-capital-skills/vc-investor-scout`, `venture-capital-skills/vc-investment-readiness`, `venture-capital-skills/vc-cap-table-simulator`, `venture-capital-skills/vc-pitch-designer`, `venture-capital-skills/vc-due-diligence-planner`
 
-Rinvio solo testuale, mai passo: `business-funding-skills/business-funding-financial-comparator` (lato normativo e di ammissibilità del confronto fra fonti di finanziamento), che appartiene al funding-orchestrator, previsto sullo stesso ramo dopo questo.
+Rinvio solo testuale, mai passo: `business-funding-skills/business-funding-financial-comparator` (lato normativo e di ammissibilità del confronto fra fonti di finanziamento), che appartiene al funding-orchestrator (orchestratore di questo repo, cartella `funding-orchestrator`, che instrada bandi, agevolazioni, ammissibilità, aiuti di Stato e domanda di contributo).
 
 ## Input necessari
 Il messaggio dell'utente, in forma libera. Per instradare bastano pochi elementi: che cosa si vuole capire o preparare, per quale soggetto e orizzonte, quali dati e quali esiti di altre skill l'utente ha già (flussi, bilanci, registro dei rischi, cap table). Chiedere solo il minimo che cambia la scelta o l'ordine delle skill, al massimo 3 domande per volta, una domanda per voce. Non presumere valuta, tassi, orizzonte, stadio, giurisdizione o perimetro e non dedurli dal tono del messaggio.
