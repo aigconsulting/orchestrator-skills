@@ -1,0 +1,57 @@
+{
+  "schema_version": 1,
+  "orchestrator": "finance-orchestrator",
+  "request_summary": "Una PMI manifatturiera ha già definito il contesto di rischio di un investimento in un nuovo impianto e chiede di identificare, valutare e trattare i rischi.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "L'identificazione dei rischi si può avviare sul contesto già definito dall'utente; valutazione e trattamento attendono la conferma che la scala di rischio sia approvata.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "risk-management-skills",
+      "skill": "risk-identification",
+      "reason": "Si parte dai rischi come eventi incerti del progetto d'impianto, con causa, conseguenza e fonte, senza valutarli.",
+      "ready": true,
+      "prerequisites": [
+        {"item": "Esito di definizione del contesto di rischio", "repo": "risk-management-skills", "skill": "risk-context-designer", "status": "DICHIARATO", "note": "Esito riferito dall'utente, non verificato"}
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C5-risk",
+        "status": "PROPOSTA",
+        "reason": "Per un registro dei rischi d'impresa si propone la catena di risk-management-skills; i rischi specifici dei bandi restano all'altro repo.",
+        "alternatives": [{"repo": "eu-funding-skills", "skill": "eu-funding-risk-manager"}]
+      }
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "risk-management-skills",
+      "skill": "risk-assessment",
+      "reason": "Dopo l'identificazione serve valutare probabilità e impatto con una scala esplicita e le evidenze dei controlli esistenti.",
+      "ready": false,
+      "prerequisites": [
+        {"item": "Scala di probabilità e impatto approvata dall'organizzazione", "repo": null, "skill": null, "status": "DA_CONFERMARE", "note": null}
+      ],
+      "waits_for": ["Q1"]
+    },
+    {
+      "id": "S3",
+      "order": 3,
+      "repo": "risk-management-skills",
+      "skill": "risk-treatment-planner",
+      "reason": "Le opzioni di trattamento si confrontano solo sui rischi già valutati, come proposte da approvare.",
+      "ready": false,
+      "prerequisites": [
+        {"item": "Registro con rischi valutati", "repo": "risk-management-skills", "skill": "risk-assessment", "status": "DA_CONFERMARE", "note": "Dipende dall'esito del passo S2"}
+      ],
+      "waits_for": ["Q1"]
+    }
+  ],
+  "questions": [
+    {"id": "Q1", "text": "L'organizzazione ha già approvato una scala di probabilità e impatto per i rischi?"}
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refusals": []
+}

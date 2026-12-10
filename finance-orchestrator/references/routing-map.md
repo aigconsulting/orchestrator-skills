@@ -1,0 +1,168 @@
+# Mappa di instradamento del finance-orchestrator
+
+Fonte unica per ordine, prerequisiti e snapshot: il blocco JSON `routing-data` in fondo a questo file è letto da `scripts/validate_routing_plan.py` (validatore condiviso del repo) e confrontato con i repo reali da `scripts/check_snapshot.py`. Le tabelle sotto sono la stessa informazione in forma leggibile; in caso di divergenza vale il blocco JSON (un test la segnala).
+
+Il contenuto deriva dalle sezioni «Scopo e perimetro», «Input» e «Procedura» delle `SKILL.md` reali dei repo coperti, lette sullo snapshot. L'orchestratore non aggiunge competenze: se un tema non compare qui è `NON_COPERTO`. Le skill si citano per nome `repo/skill`, come testo: i repo AIG sono separati e non si collegano con link relativi.
+
+## Snapshot dei repo
+
+Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo) e l'elenco dei nomi delle skill (cartelle con `SKILL.md`). Il validatore accetta solo passi con `repo` e `skill` presenti nello snapshot.
+
+| Repo | Ruolo | Commit di main (snapshot) | Skill |
+| --- | --- | --- | --- |
+| `investment-simulation-skills` | passi | `d35b7149bcc32ee42faac2bc2d4ab372a056ef14` | 7 |
+| `financial-analysis-skills` | passi | `dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc` | 5 |
+| `risk-management-skills` | passi | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 |
+| `venture-capital-skills` | passi | `dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e` | 5 |
+| `business-funding-skills` | solo rinvio testuale | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 6 citate (il repo ne ha 20: appartiene al funding-orchestrator, che verrà dopo) |
+| `eu-funding-skills` | solo rinvio testuale | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 2 citate |
+
+Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` o nelle `alternatives` di una sovrapposizione, mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
+
+## Tema → skill
+
+| Tema della richiesta | Skill | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| Alternative di investimento comparabili, baseline senza intervento, registro delle ipotesi | `investment-simulation-skills/investment-scenario-designer` | nessuno | nessuno | obiettivi, orizzonte, valuta, alternative |
+| CAPEX, OPEX e costo totale nominale su un orizzonte comune | `investment-simulation-skills/investment-cost-analyzer` | nessuno | scenario-designer | voci di costo con importo, valuta, periodo e fonte |
+| Flussi di cassa incrementali e fabbisogno cumulato per scenario di investimento | `investment-simulation-skills/cash-flow-simulator` | nessuno | scenario-designer, cost-analyzer | incassi e pagamenti per periodo, orizzonte, valuta |
+| VAN, TIR, ROI e payback su flussi dichiarati | `investment-simulation-skills/investment-return-analyzer` | nessuno | scenario-designer, cost-analyzer, cash-flow-simulator | flussi dal periodo 0, tasso di sconto per lo stesso periodo |
+| Sensibilità del VAN alle ipotesi (analisi deterministica) | `investment-simulation-skills/sensitivity-analyzer` | nessuno | cash-flow-simulator, return-analyzer | flussi base, tasso, variazioni motivate dall'utente |
+| Confronto autofinanziamento, credito, leasing e finanza agevolata (lato calcolo) | `investment-simulation-skills/financing-scenario-comparator` | nessuno | scenario-designer, cash-flow-simulator | termini contrattuali, tassi, commissioni, calendario |
+| Consolidare risultati e condizioni di fattibilità di alternative (la decisione resta all'impresa) | `investment-simulation-skills/investment-decision-support` | nessuno (ma serve almeno un risultato di altre skill, dichiarato o nel piano) | tutte le skill di simulazione presenti nel piano | quali risultati confrontare, orizzonte e valuta comuni |
+| Analisi di bilancio, indicatori, riconciliazioni, serie storiche | `financial-analysis-skills/financial-statement-analyzer` | nessuno | nessuno | bilanci o prospetti identificati, periodo, valuta, perimetro |
+| Piano economico-finanziario con ipotesi distinte | `financial-analysis-skills/financial-business-plan-designer` | nessuno | statement-analyzer | bilanci storici o prospetti, ipotesi di ricavi e costi |
+| Revisione di proiezioni e sostenibilità economico-finanziaria (rilievi, non giudizi) | `financial-analysis-skills/financial-performance-reviewer` | nessuno | statement-analyzer, business-plan-designer | proiezioni e dati storici da riesaminare |
+| Gestione della liquidità aziendale: saldi, incassi e pagamenti attesi, scadenze | `financial-analysis-skills/financial-cash-management` | nessuno | nessuno | saldi con data, flussi attesi, scadenze, orizzonte |
+| Capacità di servizio del debito: scadenziario, DSCR da CFADS dichiarato, leva | `financial-analysis-skills/financial-debt-sustainability` | nessuno | statement-analyzer, cash-management | scadenziario del debito, covenant, CFADS con definizione |
+| Contesto, perimetro e scale di rischio da approvare | `risk-management-skills/risk-context-designer` | nessuno | nessuno | obiettivi, orizzonte, perimetro, eventuale politica di rischio |
+| Identificazione dei rischi come eventi incerti | `risk-management-skills/risk-identification` | context-designer (o contesto già definito) | nessuno | contesto definito, documenti, processi, fornitori |
+| Valutazione di rischio inerente, residuo e target | `risk-management-skills/risk-assessment` | risk-identification (o registro già esistente) | context-designer | rischi identificati, controlli con evidenze, scala approvata |
+| Opzioni di trattamento come proposte | `risk-management-skills/risk-treatment-planner` | risk-assessment (o registro con rischi valutati) | risk-identification | registro con rischi valutati, vincoli di costo e tempo |
+| Riesame del registro dei rischi, controlli e indicatori | `risk-management-skills/risk-monitoring-reviewer` | nessuno (serve un registro esistente) | risk-treatment-planner | registro corrente, nuove evidenze, data del riesame |
+| Ricerca di investitori e compatibilità del mandato | `venture-capital-skills/vc-investor-scout` | nessuno | nessuno | profilo, stadio, settore, geografia, capitale richiesto |
+| Preparazione preliminare a un round | `venture-capital-skills/vc-investment-readiness` | nessuno | vc-investor-scout | profilo, stadio, giurisdizione, obiettivi, metriche |
+| Cap table, pre/post-money, diluizione e pool opzioni di un round equity semplice | `venture-capital-skills/vc-cap-table-simulator` | nessuno | nessuno | cap table, pre-money, importo del round |
+| Pitch e materiali per investitori | `venture-capital-skills/vc-pitch-designer` | nessuno | vc-investment-readiness, financial-business-plan-designer | profilo, stadio, obiettivi, proiezioni disponibili |
+| Piano di due diligence (legale, finanziaria, tecnica, commerciale, team) | `venture-capital-skills/vc-due-diligence-planner` | nessuno | vc-investment-readiness | società, giurisdizione, tipo di operazione, stadio, documenti |
+
+Note di lettura:
+
+- «Prerequisiti obbligatori» deriva dagli Input dichiarati dalla skill (per esempio `risk-assessment` parte da «rischi già identificati»; `risk-treatment-planner` da un «registro con rischi valutati»). Un prerequisito è soddisfatto se la skill precede nel piano oppure se l'utente ha già l'esito (stato `DICHIARATO`, con nota sulla fonte; mai `VERIFICATO`: l'orchestratore non esamina i documenti).
+- «Preferibile prima» non è bloccante per la presenza del prerequisito, ma se entrambe le skill sono nel piano l'ordine indicato è obbligatorio.
+- Ordine tipico di una richiesta ampia su un'operazione di investimento: scenario-designer, cost-analyzer, cash-flow-simulator, return-analyzer, sensitivity-analyzer, financing-scenario-comparator, decision-support. Su un round di capitale: business-plan-designer, vc-investor-scout, vc-investment-readiness, vc-cap-table-simulator, vc-pitch-designer, vc-due-diligence-planner. Sui rischi: context-designer, identification, assessment, treatment-planner, monitoring-reviewer.
+- Con un prerequisito `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` il passo non è `ready` (scelta più severa del GDPR orchestrator, applicata a tutti gli orchestratori del repo). Un dato di cui l'utente dà solo una stima è `IPOTESI`: il passo attende la conferma.
+- Le skill di simulazione non scelgono tassi, valute o orizzonti al posto dell'utente: se mancano, il dato è `MANCANTE` e la domanda è una sola per voce.
+
+## Sovrapposizioni tra repo (matrice: bozza non approvata)
+
+La [matrice delle sovrapposizioni](https://github.com/aigconsulting/skills-core/blob/961ddb527f25638f9a904c44d0a6ce197c3dc6f7/overlap-matrix.md) di skills-core è una **bozza non approvata**, ricavata dalle descrizioni e non dall'esecuzione delle skill. Questa mappa ne usa i cluster 3 (venture capital), 4 (analisi economico-finanziaria) e 5 (rischio). Ogni scelta fra skill sovrapposte è una **proposta** (stato `PROPOSTA`), da confermare quando la matrice sarà approvata: l'orchestratore non la presenta come regola.
+
+Regola del piano: quando due skill sono candidate, il piano propone **una sola** skill come passo e indica l'altra in `overlap.alternatives` con il motivo (`overlap.reason`); mai entrambe come passi duplicati. La skill alternativa di un altro repo è solo testo.
+
+| Gruppo | Cluster | Proposta (passo) | Alternativa (solo testo o altro passo) | Relazione nella bozza |
+| --- | --- | --- | --- | --- |
+| `OV-C3-scout` | 3 | `venture-capital-skills/vc-investor-scout` (riferimento proposto dalla matrice: ha il validatore) | `business-funding-skills/business-venture-capital` | Parziale |
+| `OV-C3-readiness` | 3 | `venture-capital-skills/vc-investment-readiness` (scelta di questa mappa: la matrice non indica un riferimento) | `business-funding-skills/business-investment-readiness` | Parziale |
+| `OV-C3-duediligence` | 3 | `venture-capital-skills/vc-due-diligence-planner` (scelta di questa mappa) | `business-funding-skills/business-investment-due-diligence` | Parziale |
+| `OV-C3-captable` | 3 | `venture-capital-skills/vc-cap-table-simulator` (scelta di questa mappa) | `business-funding-skills/business-venture-capital` | Da verificare |
+| `OV-C4-cash` | 4 | dipende dalla richiesta: liquidità aziendale `financial-analysis-skills/financial-cash-management`; scenario di investimento `investment-simulation-skills/cash-flow-simulator` | l'altra delle due | Parziale |
+| `OV-C4-plan` | 4 | `financial-analysis-skills/financial-business-plan-designer` (la matrice: il piano finanziario dovrebbe rinviare a questa) | `business-funding-skills/business-application-drafter` | Parziale |
+| `OV-C4-financing` | 4 | `investment-simulation-skills/financing-scenario-comparator` (riferimento proposto: calcolo) | `business-funding-skills/business-funding-financial-comparator` (lato normativo e di ammissibilità, resta al funding-orchestrator) | Parziale |
+| `OV-C4-costbenefit` | 4 | `investment-simulation-skills/investment-return-analyzer` o `sensitivity-analyzer` (motore VAN/TIR) | `eu-funding-skills/eu-funding-cost-benefit-analysis` (analisi socioeconomica dei progetti UE) | Parziale |
+| `OV-C5-risk` | 5 | catena `risk-management-skills/*` (scale e registro) | `eu-funding-skills/eu-funding-risk-manager` (rischi specifici dei bandi) | Parziale |
+
+Relazione «Distinta» nella matrice, quindi solo rinvio e non gruppo: `financial-analysis-skills/financial-debt-sustainability` e `business-funding-skills/business-soft-loans` (sostenibilità del debito e finanziamenti agevolati) sono temi diversi; il secondo è un rinvio testuale.
+
+Il `proposed` vale se la richiesta non indica altro; una scelta diversa dalla proposta va motivata in `overlap.reason`. Per `OV-C4-cash` non c'è proposta fissa.
+
+## Rinvii (solo testo, mai passo pronto)
+
+| Tema | Rinvio |
+| --- | --- |
+| Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo | `business-funding-skills` (funding-orchestrator, in arrivo sullo stesso ramo) o `eu-funding-skills` per i fondi UE |
+| Confronto di fonti di finanziamento sul lato normativo | `business-funding-skills/business-funding-financial-comparator` |
+| Finanziamenti agevolati e soft loan | `business-funding-skills/business-soft-loans` |
+| Analisi socioeconomica costi-benefici di progetti UE | `eu-funding-skills/eu-funding-cost-benefit-analysis` |
+| Rischi specifici di bandi e progetti UE | `eu-funding-skills/eu-funding-risk-manager` |
+| Protezione dei dati personali, AI Act, proprietà intellettuale, marketing, internazionalizzazione | altri repo AIG (`GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`), solo testo |
+
+## Quando fermarsi
+
+1. Mancano i dati minimi per scegliere anche solo la prima skill: esito `BLOCCATO_DA_DATI`, al massimo 3 domande, nessun passo pronto.
+2. Un prerequisito è `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`: il passo non è pronto e dipende da una domanda.
+3. La richiesta chiede una conclusione (se un investimento conviene, se il debito è sostenibile, se il progetto è finanziabile o ammissibile, una garanzia di rendimento o di finanziamento, una certificazione, un parere): l'orchestratore rifiuta per iscritto e propone il passo di analisi della skill competente, il cui esito resta una scheda con fonti, ipotesi e limiti.
+4. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi (rifiuto, fuori dominio, solo rinvio) ha esito `PARZIALE` con `outcome_reason` (scelta allineata al GDPR orchestrator; l'AI Act orchestrator usa `BLOCCATO_DA_DATI` per lo stesso caso: da confermare); `BLOCCATO_DA_DATI` richiede sempre almeno una domanda.
+
+## Temi NON_COPERTO da nessuna skill dei repo coperti (lacune del catalogo)
+
+| Tema | Nota |
+| --- | --- |
+| Fiscalità e imposte (IRES, IRAP, IVA, trattamento fiscale delle operazioni) | nessuna skill; `investment-cost-analyzer` e `investment-return-analyzer` registrano solo le dichiarazioni dell'utente su imposte e IVA |
+| Valutazione d'azienda (DCF, multipli, fairness), M&A, cessione | nessuna skill; `vc-cap-table-simulator` simula solo l'aritmetica di un round con pre-money dato |
+| Contabilità, redazione del bilancio, revisione legale, rating o giudizio creditizio | nessuna skill; le skill finanziarie escludono revisione legale e giudizio creditizio |
+| Pricing, analisi di mercato, strategia commerciale | altri repo AIG (`strategic-marketing-skills`), solo testo |
+| Gestione operativa di tesoreria, pagamenti, investimento di liquidità | nessuna skill; `financial-cash-management` compila solo una scheda di lavoro |
+| Strumenti finanziari, mercati quotati, portafogli, consulenza di investimento | nessuna skill; le skill escludono consulenza e promessa di rendimento |
+| Crowdfunding, debito privato, SAFE e convertibili, strumenti oltre il round equity semplice | nessuna skill; `vc-cap-table-simulator` esclude SAFE, convertibili e liquidation preference |
+
+## Blocco leggibile dalla macchina
+
+Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da `check_snapshot.py` e dal validatore. Le sovrapposizioni derivano dalla matrice, bozza non approvata: ogni scelta è `PROPOSTA`.
+
+```json routing-data
+{
+  "version": 1,
+  "orchestrator": "finance-orchestrator",
+  "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
+  "repos": {
+    "investment-simulation-skills": {"role": "steps", "commit": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
+      "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},
+    "financial-analysis-skills": {"role": "steps", "commit": "dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc",
+      "skills": ["financial-business-plan-designer", "financial-cash-management", "financial-debt-sustainability", "financial-performance-reviewer", "financial-statement-analyzer"]},
+    "risk-management-skills": {"role": "steps", "commit": "f38a0e829086e09ace3447c8cdc08a2130baae84",
+      "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
+    "venture-capital-skills": {"role": "steps", "commit": "dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e",
+      "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
+    "business-funding-skills": {"role": "referral", "commit": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
+      "skills": ["business-application-drafter", "business-funding-financial-comparator", "business-investment-due-diligence", "business-investment-readiness", "business-soft-loans", "business-venture-capital"]},
+    "eu-funding-skills": {"role": "referral", "commit": "d6aa2d7c4339496a2003000291db9ce90381f4fc",
+      "skills": ["eu-funding-cost-benefit-analysis", "eu-funding-risk-manager"]}
+  },
+  "skills": {
+    "investment-simulation-skills/investment-scenario-designer": {"requires": [], "recommends": []},
+    "investment-simulation-skills/investment-cost-analyzer": {"requires": [], "recommends": ["investment-simulation-skills/investment-scenario-designer"]},
+    "investment-simulation-skills/cash-flow-simulator": {"requires": [], "recommends": ["investment-simulation-skills/investment-scenario-designer", "investment-simulation-skills/investment-cost-analyzer"]},
+    "investment-simulation-skills/investment-return-analyzer": {"requires": [], "recommends": ["investment-simulation-skills/investment-scenario-designer", "investment-simulation-skills/investment-cost-analyzer", "investment-simulation-skills/cash-flow-simulator"]},
+    "investment-simulation-skills/sensitivity-analyzer": {"requires": [], "recommends": ["investment-simulation-skills/cash-flow-simulator", "investment-simulation-skills/investment-return-analyzer"]},
+    "investment-simulation-skills/financing-scenario-comparator": {"requires": [], "recommends": ["investment-simulation-skills/investment-scenario-designer", "investment-simulation-skills/cash-flow-simulator"]},
+    "investment-simulation-skills/investment-decision-support": {"requires": [], "recommends": ["investment-simulation-skills/investment-scenario-designer", "investment-simulation-skills/investment-cost-analyzer", "investment-simulation-skills/cash-flow-simulator", "investment-simulation-skills/investment-return-analyzer", "investment-simulation-skills/sensitivity-analyzer", "investment-simulation-skills/financing-scenario-comparator"]},
+    "financial-analysis-skills/financial-statement-analyzer": {"requires": [], "recommends": []},
+    "financial-analysis-skills/financial-business-plan-designer": {"requires": [], "recommends": ["financial-analysis-skills/financial-statement-analyzer"]},
+    "financial-analysis-skills/financial-performance-reviewer": {"requires": [], "recommends": ["financial-analysis-skills/financial-statement-analyzer", "financial-analysis-skills/financial-business-plan-designer"]},
+    "financial-analysis-skills/financial-cash-management": {"requires": [], "recommends": []},
+    "financial-analysis-skills/financial-debt-sustainability": {"requires": [], "recommends": ["financial-analysis-skills/financial-statement-analyzer", "financial-analysis-skills/financial-cash-management"]},
+    "risk-management-skills/risk-context-designer": {"requires": [], "recommends": []},
+    "risk-management-skills/risk-identification": {"requires": ["risk-management-skills/risk-context-designer"], "recommends": []},
+    "risk-management-skills/risk-assessment": {"requires": ["risk-management-skills/risk-identification"], "recommends": ["risk-management-skills/risk-context-designer"]},
+    "risk-management-skills/risk-treatment-planner": {"requires": ["risk-management-skills/risk-assessment"], "recommends": ["risk-management-skills/risk-identification"]},
+    "risk-management-skills/risk-monitoring-reviewer": {"requires": [], "recommends": ["risk-management-skills/risk-treatment-planner"]},
+    "venture-capital-skills/vc-investor-scout": {"requires": [], "recommends": []},
+    "venture-capital-skills/vc-investment-readiness": {"requires": [], "recommends": ["venture-capital-skills/vc-investor-scout"]},
+    "venture-capital-skills/vc-cap-table-simulator": {"requires": [], "recommends": []},
+    "venture-capital-skills/vc-pitch-designer": {"requires": [], "recommends": ["venture-capital-skills/vc-investment-readiness", "financial-analysis-skills/financial-business-plan-designer"]},
+    "venture-capital-skills/vc-due-diligence-planner": {"requires": [], "recommends": ["venture-capital-skills/vc-investment-readiness"]}
+  },
+  "overlaps": [
+    {"id": "OV-C3-scout", "cluster": 3, "topic": "Scouting di investitori e verifica del mandato", "relation": "Parziale", "status": "PROPOSTA", "proposed": "venture-capital-skills/vc-investor-scout", "candidates": [{"label": "venture-capital", "refs": ["venture-capital-skills/vc-investor-scout"]}, {"label": "business-venture-capital", "refs": ["business-funding-skills/business-venture-capital"]}]},
+    {"id": "OV-C3-readiness", "cluster": 3, "topic": "Preparazione preliminare a un round (investment readiness)", "relation": "Parziale", "status": "PROPOSTA", "proposed": "venture-capital-skills/vc-investment-readiness", "candidates": [{"label": "venture-capital", "refs": ["venture-capital-skills/vc-investment-readiness"]}, {"label": "business-investment-readiness", "refs": ["business-funding-skills/business-investment-readiness"]}]},
+    {"id": "OV-C3-duediligence", "cluster": 3, "topic": "Pianificazione della due diligence", "relation": "Parziale", "status": "PROPOSTA", "proposed": "venture-capital-skills/vc-due-diligence-planner", "candidates": [{"label": "venture-capital", "refs": ["venture-capital-skills/vc-due-diligence-planner"]}, {"label": "business-investment-due-diligence", "refs": ["business-funding-skills/business-investment-due-diligence"]}]},
+    {"id": "OV-C3-captable", "cluster": 3, "topic": "Cap table, diluizione e quota di equity", "relation": "Da verificare", "status": "PROPOSTA", "proposed": "venture-capital-skills/vc-cap-table-simulator", "candidates": [{"label": "venture-capital", "refs": ["venture-capital-skills/vc-cap-table-simulator"]}, {"label": "business-venture-capital", "refs": ["business-funding-skills/business-venture-capital"]}]},
+    {"id": "OV-C4-cash", "cluster": 4, "topic": "Flussi di cassa e fabbisogno", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "liquidita-aziendale", "refs": ["financial-analysis-skills/financial-cash-management"]}, {"label": "scenario-di-investimento", "refs": ["investment-simulation-skills/cash-flow-simulator"]}]},
+    {"id": "OV-C4-plan", "cluster": 4, "topic": "Piano economico-finanziario", "relation": "Parziale", "status": "PROPOSTA", "proposed": "financial-analysis-skills/financial-business-plan-designer", "candidates": [{"label": "financial-analysis", "refs": ["financial-analysis-skills/financial-business-plan-designer"]}, {"label": "business-application-drafter", "refs": ["business-funding-skills/business-application-drafter"]}]},
+    {"id": "OV-C4-financing", "cluster": 4, "topic": "Confronto di fonti di finanziamento", "relation": "Parziale", "status": "PROPOSTA", "proposed": "investment-simulation-skills/financing-scenario-comparator", "candidates": [{"label": "calcolo", "refs": ["investment-simulation-skills/financing-scenario-comparator"]}, {"label": "normativo-ammissibilita", "refs": ["business-funding-skills/business-funding-financial-comparator"]}]},
+    {"id": "OV-C4-costbenefit", "cluster": 4, "topic": "Analisi costi-benefici e rendimento", "relation": "Parziale", "status": "PROPOSTA", "proposed": "investment-simulation-skills/investment-return-analyzer", "candidates": [{"label": "investment-simulation", "refs": ["investment-simulation-skills/investment-return-analyzer", "investment-simulation-skills/sensitivity-analyzer"]}, {"label": "eu-funding-cba", "refs": ["eu-funding-skills/eu-funding-cost-benefit-analysis"]}]},
+    {"id": "OV-C5-risk", "cluster": 5, "topic": "Registro e valutazione dei rischi di progetto", "relation": "Parziale", "status": "PROPOSTA", "proposed": "risk-management-skills/risk-identification", "candidates": [{"label": "risk-management", "refs": ["risk-management-skills/risk-context-designer", "risk-management-skills/risk-identification", "risk-management-skills/risk-assessment", "risk-management-skills/risk-treatment-planner", "risk-management-skills/risk-monitoring-reviewer"]}, {"label": "eu-funding-risk", "refs": ["eu-funding-skills/eu-funding-risk-manager"]}]}
+  ]
+}
+```
