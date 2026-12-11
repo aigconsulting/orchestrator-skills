@@ -52,10 +52,33 @@ python3 scripts/validate_routing_plan.py */references/example-plan*.json   # tut
 python3 scripts/check_snapshot.py --repos-dir <cartella> --orchestrator funding-orchestrator
 python3 scripts/check_snapshot.py --repos-dir <cartella con i checkout dei repo> [--strict-commit]
 python3 scripts/check_skills.py                                 # struttura delle SKILL.md e dei link
+python3 scripts/build_catalog.py --repos-dir <cartella> [--check]   # catalogo (vedi «Catalogo e deriva»)
+python3 scripts/check_drift.py --repos-dir <cartella> [--fail-on-drift]
 python3 -m unittest discover -s tests -v
 ```
 
 `check_snapshot.py` confronta lo snapshot con i checkout: è un errore se una skill dello snapshot non esiste (e, con `--strict-commit`, se HEAD è diverso dal commit fissato); le skill nuove dei repo `steps` non presenti nello snapshot sono un avviso non bloccante. La CI esegue i test, `check_skills.py`, la validazione degli esempi, `check_snapshot.py` sui checkout pinned e il controllo del vocabolario skills-core.
+
+## Catalogo e deriva
+
+Il **catalogo** (`catalog/catalog.json` e `catalog/CATALOG.md`) elenca i repo di skill AIG: ruolo (`skills`, `core` per `skills-core`, `orchestrators` per questo repo), numero e nomi delle skill, SHA di `main` e orchestratori che li includono come `steps` o `referral` (letti dalle routing-map). Non contiene date: è deterministico dai dati. Lo SHA e le skill sono letti dall'albero git di `main` di ogni clone (non dalla working copy). Per `orchestrator-skills` lo SHA è quello di `main` di questo clone; se un repo non ha cartelle `*/SKILL.md` si usa `skills/*/SKILL.md` (campo `skills_path`, oggi `training-skills`). I repo non presenti in `--repos-dir` sono omessi dal catalogo e segnalati, mai inventati.
+
+La **deriva** dice quando una mappa è invecchiata: per ogni repo dello snapshot confronta lo SHA pinned con `main` del clone e riporta i commit in più, le skill nuove (solo repo `steps`), rimosse e rinominate; se il pinned non è nel clone lo segnala. La CI non può eseguirli sul catalogo completo (ha solo i repo pinned): si usano in locale.
+
+```
+python3 scripts/build_catalog.py --repos-dir <cartella con i clone>            # riscrive il catalogo
+python3 scripts/build_catalog.py --repos-dir <cartella con i clone> --check    # exit 1 se il catalogo scritto non coincide
+python3 scripts/check_drift.py --repos-dir <cartella con i clone> [--orchestrator NAME] [--fail-on-drift]
+```
+
+`check_drift.py` è un report: exit 0 anche con deriva; con `--fail-on-drift` exit 1 se c'è deriva, clone mancante o pinned assente. Nessun accesso di rete: i clone vanno aggiornati prima.
+
+Aggiornamento periodico (per esempio a ogni rilascio di un repo di skill o una volta al mese):
+
+1. `git -C <clone> checkout main && git -C <clone> pull` per ogni repo (solo se il clone è pulito).
+2. `python3 scripts/check_drift.py --repos-dir <cartella>`: se il report non è vuoto, aggiornare lo snapshot delle mappe interessate seguendo «Aggiornare lo snapshot» e rivedere le skill nuove, rimosse o rinominate.
+3. `python3 scripts/build_catalog.py --repos-dir <cartella>` e commit del catalogo rigenerato; `--check` deve poi dare exit 0.
+4. Un tag `v0.1.0` (o successivo) di un repo si crea a mano sullo SHA di `main` indicato dal catalogo: gli script non creano tag né rilasci.
 
 ## Regole del validatore condiviso
 

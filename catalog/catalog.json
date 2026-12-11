@@ -1,0 +1,427 @@
+{
+  "repos": [
+    {
+      "main": "7e251ae0447ec85b5368d956bb5e508cd0805546",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator",
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "GDPR-skills",
+      "role": "skills",
+      "skill_count": 14,
+      "skills": [
+        "gdpr-breach",
+        "gdpr-cookies-marketing",
+        "gdpr-data-subject-rights",
+        "gdpr-dpia",
+        "gdpr-dpo",
+        "gdpr-international-transfers",
+        "gdpr-italy",
+        "gdpr-lawful-basis",
+        "gdpr-notices",
+        "gdpr-orchestrator",
+        "gdpr-processors",
+        "gdpr-ropa",
+        "gdpr-scope-roles",
+        "gdpr-security"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "26a234726d40afeddaa3fa06a89baf67aede7793",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator",
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "ai-act-skills",
+      "role": "skills",
+      "skill_count": 15,
+      "skills": [
+        "ai-act-agid-pa",
+        "ai-act-conformity",
+        "ai-act-deadlines",
+        "ai-act-fria",
+        "ai-act-governance",
+        "ai-act-gpai",
+        "ai-act-high-risk-controls",
+        "ai-act-italy",
+        "ai-act-monitoring-incidents",
+        "ai-act-operator-roles",
+        "ai-act-orchestrator",
+        "ai-act-prohibited-practices",
+        "ai-act-risk-classifier",
+        "ai-act-scope",
+        "ai-act-transparency"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator"
+        ],
+        "steps": [
+          "funding-orchestrator"
+        ]
+      },
+      "repo": "business-funding-skills",
+      "role": "skills",
+      "skill_count": 20,
+      "skills": [
+        "business-application-drafter",
+        "business-application-planner",
+        "business-application-reviewer",
+        "business-award-contract-manager",
+        "business-closure-obligations",
+        "business-execution-reporting",
+        "business-funding-classifier",
+        "business-funding-eligibility-checker",
+        "business-funding-financial-comparator",
+        "business-funding-opportunity-finder",
+        "business-grants",
+        "business-internationalization",
+        "business-investment-due-diligence",
+        "business-investment-readiness",
+        "business-post-submission-tracker",
+        "business-project-designer",
+        "business-soft-loans",
+        "business-startup-incubation",
+        "business-submission-checker",
+        "business-venture-capital"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "01ecb4c97b8a1570f3d9e958b6dff2533845a50d",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "design-italia-skills",
+      "role": "skills",
+      "skill_count": 16,
+      "skills": [
+        "italia-accessibility",
+        "italia-ai-assistant-designer",
+        "italia-app-designer",
+        "italia-content-design",
+        "italia-conversational-ui",
+        "italia-data-visualization",
+        "italia-design-orchestrator",
+        "italia-design-reviewer",
+        "italia-design-system",
+        "italia-document-designer",
+        "italia-infographic-designer",
+        "italia-presentation-designer",
+        "italia-responsive-design",
+        "italia-ui-components",
+        "italia-visual-communication",
+        "italia-web-designer"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "3cb340baafc0900ae0eba31f7a70db833ff3cbc6",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "digital-transformation-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "digital-adoption-reviewer",
+        "digital-architecture-planner",
+        "digital-maturity-assessor",
+        "digital-process-designer",
+        "digital-roadmap-designer"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "d6aa2d7c4339496a2003000291db9ce90381f4fc",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator"
+        ],
+        "steps": [
+          "funding-orchestrator"
+        ]
+      },
+      "repo": "eu-funding-skills",
+      "role": "skills",
+      "skill_count": 43,
+      "skills": [
+        "eu-funding-application-planner",
+        "eu-funding-audit-readiness",
+        "eu-funding-business-model-designer",
+        "eu-funding-call-finder",
+        "eu-funding-closure-manager",
+        "eu-funding-cost-benefit-analysis",
+        "eu-funding-data-management",
+        "eu-funding-dissemination-planner",
+        "eu-funding-dnsh-checker",
+        "eu-funding-eligibility-checker",
+        "eu-funding-ethics-assessment",
+        "eu-funding-evaluator-simulator",
+        "eu-funding-financial-checker",
+        "eu-funding-gender-equality",
+        "eu-funding-grant-agreement-manager",
+        "eu-funding-hierarchy",
+        "eu-funding-impact-assessment",
+        "eu-funding-innovation-assessment",
+        "eu-funding-ipr-manager",
+        "eu-funding-logical-framework",
+        "eu-funding-monitoring-evaluation",
+        "eu-funding-needs-assessment",
+        "eu-funding-partnership-designer",
+        "eu-funding-policy-alignment",
+        "eu-funding-post-submission-tracker",
+        "eu-funding-procurement-checker",
+        "eu-funding-programme-finder",
+        "eu-funding-project-designer",
+        "eu-funding-project-intelligence",
+        "eu-funding-project-manager",
+        "eu-funding-proposal-drafter",
+        "eu-funding-proposal-reviewer",
+        "eu-funding-replication-scaling",
+        "eu-funding-reporting-manager",
+        "eu-funding-risk-manager",
+        "eu-funding-stakeholder-analysis",
+        "eu-funding-state-aid-checker",
+        "eu-funding-submission-checker",
+        "eu-funding-sustainability-planner",
+        "eu-funding-synergy-designer",
+        "eu-funding-theory-of-change",
+        "eu-funding-work-package-designer",
+        "eu-institutional-framework"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc",
+      "orchestrators": {
+        "referral": [],
+        "steps": [
+          "finance-orchestrator"
+        ]
+      },
+      "repo": "financial-analysis-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "financial-business-plan-designer",
+        "financial-cash-management",
+        "financial-debt-sustainability",
+        "financial-performance-reviewer",
+        "financial-statement-analyzer"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7",
+      "orchestrators": {
+        "referral": [
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "innovation-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "innovation-concept-designer",
+        "innovation-feasibility-planner",
+        "innovation-needs-assessor",
+        "innovation-technology-readiness",
+        "innovation-transfer-strategist"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "1654a92f63bba278ae2e51b2608c2c112dcb95f8",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator",
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "intellectual-property-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "ip-asset-inventory",
+        "ip-licensing-reviewer",
+        "ip-patent-landscape",
+        "ip-protection-strategist",
+        "ip-trademark-design-navigator"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "8a094746c56affde1b67c0a42d03a516d76bd89b",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator",
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "internationalization-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "export-compliance-navigator",
+        "export-plan-designer",
+        "export-readiness-assessor",
+        "international-market-analyzer",
+        "market-entry-strategist"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
+      "orchestrators": {
+        "referral": [],
+        "steps": [
+          "finance-orchestrator"
+        ]
+      },
+      "repo": "investment-simulation-skills",
+      "role": "skills",
+      "skill_count": 7,
+      "skills": [
+        "cash-flow-simulator",
+        "financing-scenario-comparator",
+        "investment-cost-analyzer",
+        "investment-decision-support",
+        "investment-return-analyzer",
+        "investment-scenario-designer",
+        "sensitivity-analyzer"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "a4d7d33d5fc67c1ce927b132d1abe70acb93ec1d",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "orchestrator-skills",
+      "role": "orchestrators",
+      "skill_count": 2,
+      "skills": [
+        "finance-orchestrator",
+        "funding-orchestrator"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "f38a0e829086e09ace3447c8cdc08a2130baae84",
+      "orchestrators": {
+        "referral": [
+          "funding-orchestrator"
+        ],
+        "steps": [
+          "finance-orchestrator"
+        ]
+      },
+      "repo": "risk-management-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "risk-assessment",
+        "risk-context-designer",
+        "risk-identification",
+        "risk-monitoring-reviewer",
+        "risk-treatment-planner"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "961ddb527f25638f9a904c44d0a6ce197c3dc6f7",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "skills-core",
+      "role": "core",
+      "skill_count": 0,
+      "skills": [],
+      "skills_path": "."
+    },
+    {
+      "main": "e0c26ac7ab8d3da79f5c33fe84fb7326fac05b0b",
+      "orchestrators": {
+        "referral": [
+          "finance-orchestrator",
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "strategic-marketing-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "marketing-commercial-plan",
+        "marketing-competitive-analyzer",
+        "marketing-market-analyzer",
+        "marketing-positioning-strategist",
+        "marketing-segmentation-designer"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "186bab13754f009df246ddb203e010de22c8c864",
+      "orchestrators": {
+        "referral": [
+          "funding-orchestrator"
+        ],
+        "steps": []
+      },
+      "repo": "training-skills",
+      "role": "skills",
+      "skill_count": 8,
+      "skills": [
+        "adaptive-learning",
+        "ai-tutor",
+        "assessment-design",
+        "learning-analytics",
+        "learning-design",
+        "learning-evaluation",
+        "training-certification",
+        "training-orchestrator"
+      ],
+      "skills_path": "skills"
+    },
+    {
+      "main": "dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e",
+      "orchestrators": {
+        "referral": [],
+        "steps": [
+          "finance-orchestrator"
+        ]
+      },
+      "repo": "venture-capital-skills",
+      "role": "skills",
+      "skill_count": 5,
+      "skills": [
+        "vc-cap-table-simulator",
+        "vc-due-diligence-planner",
+        "vc-investment-readiness",
+        "vc-investor-scout",
+        "vc-pitch-designer"
+      ],
+      "skills_path": "."
+    }
+  ],
+  "version": 1
+}
