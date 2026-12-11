@@ -1,7 +1,7 @@
 {
   "repos": [
     {
-      "main": "7e251ae0447ec85b5368d956bb5e508cd0805546",
+      "main": "e78d0739c87b1fa732c7cd6410187dbee4825075",
       "orchestrators": {
         "referral": [
           "finance-orchestrator",
@@ -11,13 +11,14 @@
       },
       "repo": "GDPR-skills",
       "role": "skills",
-      "skill_count": 14,
+      "skill_count": 15,
       "skills": [
         "gdpr-breach",
         "gdpr-cookies-marketing",
         "gdpr-data-subject-rights",
         "gdpr-dpia",
         "gdpr-dpo",
+        "gdpr-garante-proceedings",
         "gdpr-international-transfers",
         "gdpr-italy",
         "gdpr-lawful-basis",
@@ -31,7 +32,7 @@
       "skills_path": "."
     },
     {
-      "main": "26a234726d40afeddaa3fa06a89baf67aede7793",
+      "main": "7ca4c57c57befa781bdb826bf9fa8ff25ec26480",
       "orchestrators": {
         "referral": [
           "finance-orchestrator",
@@ -41,11 +42,12 @@
       },
       "repo": "ai-act-skills",
       "role": "skills",
-      "skill_count": 15,
+      "skill_count": 16,
       "skills": [
         "ai-act-agid-pa",
         "ai-act-conformity",
         "ai-act-deadlines",
+        "ai-act-enforcement",
         "ai-act-fria",
         "ai-act-governance",
         "ai-act-gpai",
@@ -128,7 +130,7 @@
       "skills_path": "."
     },
     {
-      "main": "3cb340baafc0900ae0eba31f7a70db833ff3cbc6",
+      "main": "f11764b173d9042208d957ae5e3f2466c7f44608",
       "orchestrators": {
         "referral": [],
         "steps": []
@@ -206,7 +208,7 @@
       "skills_path": "."
     },
     {
-      "main": "dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc",
+      "main": "698f372156220856d4494c92b7cce257b17b4eff",
       "orchestrators": {
         "referral": [],
         "steps": [
@@ -226,7 +228,7 @@
       "skills_path": "."
     },
     {
-      "main": "3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7",
+      "main": "c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e",
       "orchestrators": {
         "referral": [
           "funding-orchestrator"
@@ -246,7 +248,7 @@
       "skills_path": "."
     },
     {
-      "main": "1654a92f63bba278ae2e51b2608c2c112dcb95f8",
+      "main": "59be3af9a5bb13fd6719d387af97ebca62f8ef9e",
       "orchestrators": {
         "referral": [
           "finance-orchestrator",
@@ -267,7 +269,7 @@
       "skills_path": "."
     },
     {
-      "main": "8a094746c56affde1b67c0a42d03a516d76bd89b",
+      "main": "51fd37f967a9c32ebf8e308eb3727698607dce6f",
       "orchestrators": {
         "referral": [
           "finance-orchestrator",
@@ -288,7 +290,7 @@
       "skills_path": "."
     },
     {
-      "main": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
+      "main": "9982f717ba29fbcdb1c1d30a998675696d73457c",
       "orchestrators": {
         "referral": [],
         "steps": [
@@ -359,7 +361,7 @@
       "skills_path": "."
     },
     {
-      "main": "e0c26ac7ab8d3da79f5c33fe84fb7326fac05b0b",
+      "main": "83cd2eeca188dfbb8ff27446a6f308409630da32",
       "orchestrators": {
         "referral": [
           "finance-orchestrator",
@@ -403,7 +405,7 @@
       "skills_path": "skills"
     },
     {
-      "main": "dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e",
+      "main": "536b52c5f0f1def0c6dda1a5002d36b163280435",
       "orchestrators": {
         "referral": [],
         "steps": [

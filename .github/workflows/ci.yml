@@ -19,13 +19,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/investment-simulation-skills
-          ref: d35b7149bcc32ee42faac2bc2d4ab372a056ef14
+          ref: 9982f717ba29fbcdb1c1d30a998675696d73457c
           path: .snapshot/investment-simulation-skills
       - name: Checkout financial-analysis-skills (snapshot)
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/financial-analysis-skills
-          ref: dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc
+          ref: 698f372156220856d4494c92b7cce257b17b4eff
           path: .snapshot/financial-analysis-skills
       - name: Checkout risk-management-skills (snapshot)
         uses: actions/checkout@v4
@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/venture-capital-skills
-          ref: dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e
+          ref: 536b52c5f0f1def0c6dda1a5002d36b163280435
           path: .snapshot/venture-capital-skills
       - name: Checkout business-funding-skills (snapshot)
         uses: actions/checkout@v4
@@ -55,19 +55,19 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/internationalization-skills
-          ref: 8a094746c56affde1b67c0a42d03a516d76bd89b
+          ref: 51fd37f967a9c32ebf8e308eb3727698607dce6f
           path: .snapshot/internationalization-skills
       - name: Checkout innovation-skills (snapshot)
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/innovation-skills
-          ref: 3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7
+          ref: c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e
           path: .snapshot/innovation-skills
       - name: Checkout intellectual-property-skills (snapshot)
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/intellectual-property-skills
-          ref: 1654a92f63bba278ae2e51b2608c2c112dcb95f8
+          ref: 59be3af9a5bb13fd6719d387af97ebca62f8ef9e
           path: .snapshot/intellectual-property-skills
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4

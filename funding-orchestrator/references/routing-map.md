@@ -13,9 +13,9 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `business-funding-skills` | passi | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 20 |
 | `eu-funding-skills` | passi | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 43 (il README del repo dichiara 43: 18 del ciclo principale e 25 specialistiche) |
 | `risk-management-skills` | solo rinvio testuale | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 citate |
-| `internationalization-skills` | solo rinvio testuale | `8a094746c56affde1b67c0a42d03a516d76bd89b` | 4 citate |
-| `innovation-skills` | solo rinvio testuale | `3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7` | 2 citate |
-| `intellectual-property-skills` | solo rinvio testuale | `1654a92f63bba278ae2e51b2608c2c112dcb95f8` | 2 citate |
+| `internationalization-skills` | solo rinvio testuale | `51fd37f967a9c32ebf8e308eb3727698607dce6f` | 4 citate |
+| `innovation-skills` | solo rinvio testuale | `c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e` | 2 citate |
+| `intellectual-property-skills` | solo rinvio testuale | `59be3af9a5bb13fd6719d387af97ebca62f8ef9e` | 2 citate |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` (o come alternative testuali), mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
 
@@ -324,11 +324,11 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["eu-funding-application-planner", "eu-funding-audit-readiness", "eu-funding-business-model-designer", "eu-funding-call-finder", "eu-funding-closure-manager", "eu-funding-cost-benefit-analysis", "eu-funding-data-management", "eu-funding-dissemination-planner", "eu-funding-dnsh-checker", "eu-funding-eligibility-checker", "eu-funding-ethics-assessment", "eu-funding-evaluator-simulator", "eu-funding-financial-checker", "eu-funding-gender-equality", "eu-funding-grant-agreement-manager", "eu-funding-hierarchy", "eu-funding-impact-assessment", "eu-funding-innovation-assessment", "eu-funding-ipr-manager", "eu-funding-logical-framework", "eu-funding-monitoring-evaluation", "eu-funding-needs-assessment", "eu-funding-partnership-designer", "eu-funding-policy-alignment", "eu-funding-post-submission-tracker", "eu-funding-procurement-checker", "eu-funding-programme-finder", "eu-funding-project-designer", "eu-funding-project-intelligence", "eu-funding-project-manager", "eu-funding-proposal-drafter", "eu-funding-proposal-reviewer", "eu-funding-replication-scaling", "eu-funding-reporting-manager", "eu-funding-risk-manager", "eu-funding-stakeholder-analysis", "eu-funding-state-aid-checker", "eu-funding-submission-checker", "eu-funding-sustainability-planner", "eu-funding-synergy-designer", "eu-funding-theory-of-change", "eu-funding-work-package-designer", "eu-institutional-framework"]},
     "risk-management-skills": {"role": "referral", "commit": "f38a0e829086e09ace3447c8cdc08a2130baae84",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
-    "internationalization-skills": {"role": "referral", "commit": "8a094746c56affde1b67c0a42d03a516d76bd89b",
+    "internationalization-skills": {"role": "referral", "commit": "51fd37f967a9c32ebf8e308eb3727698607dce6f",
       "skills": ["export-compliance-navigator", "export-plan-designer", "export-readiness-assessor", "market-entry-strategist"]},
-    "innovation-skills": {"role": "referral", "commit": "3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7",
+    "innovation-skills": {"role": "referral", "commit": "c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e",
       "skills": ["innovation-needs-assessor", "innovation-technology-readiness"]},
-    "intellectual-property-skills": {"role": "referral", "commit": "1654a92f63bba278ae2e51b2608c2c112dcb95f8",
+    "intellectual-property-skills": {"role": "referral", "commit": "59be3af9a5bb13fd6719d387af97ebca62f8ef9e",
       "skills": ["ip-asset-inventory", "ip-protection-strategist"]}
   },
   "skills": {
