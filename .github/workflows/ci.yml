@@ -1,0 +1,93 @@
+name: Catalog checks
+on: [pull_request, push]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      # Repo dello snapshot al commit fissato (pubblici). actions/checkout accetta solo percorsi
+      # dentro il workspace: i checkout finiscono in .snapshot/ e vengono spostati sotto $RUNNER_TEMP/repos.
+      # Aggiungere un passo per ogni repo nuovo di un orchestratore; il SHA deve coincidere con la routing-map.
+      # I repo condivisi fra orchestratori (per esempio risk-management-skills, business-funding-skills,
+      # eu-funding-skills) hanno un solo passo e un solo SHA: un test verifica che coincidano in tutte le mappe.
+      - name: Checkout investment-simulation-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/investment-simulation-skills
+          ref: d35b7149bcc32ee42faac2bc2d4ab372a056ef14
+          path: .snapshot/investment-simulation-skills
+      - name: Checkout financial-analysis-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/financial-analysis-skills
+          ref: dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc
+          path: .snapshot/financial-analysis-skills
+      - name: Checkout risk-management-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/risk-management-skills
+          ref: f38a0e829086e09ace3447c8cdc08a2130baae84
+          path: .snapshot/risk-management-skills
+      - name: Checkout venture-capital-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/venture-capital-skills
+          ref: dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e
+          path: .snapshot/venture-capital-skills
+      - name: Checkout business-funding-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/business-funding-skills
+          ref: ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e
+          path: .snapshot/business-funding-skills
+      - name: Checkout eu-funding-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/eu-funding-skills
+          ref: d6aa2d7c4339496a2003000291db9ce90381f4fc
+          path: .snapshot/eu-funding-skills
+      - name: Checkout internationalization-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/internationalization-skills
+          ref: 8a094746c56affde1b67c0a42d03a516d76bd89b
+          path: .snapshot/internationalization-skills
+      - name: Checkout innovation-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/innovation-skills
+          ref: 3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7
+          path: .snapshot/innovation-skills
+      - name: Checkout intellectual-property-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/intellectual-property-skills
+          ref: 1654a92f63bba278ae2e51b2608c2c112dcb95f8
+          path: .snapshot/intellectual-property-skills
+      - name: Vocabolario di stati (skills-core, commit fissato)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/skills-core
+          ref: 63b2779f2b6e09548ee006d0ac3c1d9373be2d90
+          path: .skills-core
+      - name: Sposta i checkout fuori dal workspace
+        run: |
+          mkdir -p "$RUNNER_TEMP/repos"
+          for d in .snapshot/*; do mv "$d" "$RUNNER_TEMP/repos/"; done
+          rmdir .snapshot
+          mv .skills-core "$RUNNER_TEMP/skills-core"
+      - name: Snapshot contro i repo al commit fissato
+        run: python3 scripts/check_snapshot.py --repos-dir "$RUNNER_TEMP/repos" --strict-commit
+      - name: Struttura delle skill orchestratore
+        run: python3 scripts/check_skills.py
+      - name: Validazione dei piani di esempio
+        run: python3 scripts/validate_routing_plan.py */references/example-plan*.json
+      - name: Test
+        run: python3 -m unittest discover -s tests -v
+      - name: Verifica vocabolario
+        run: python3 "$RUNNER_TEMP/skills-core/scripts/check_status_vocabulary.py" . --strict

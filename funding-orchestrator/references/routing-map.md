@@ -1,0 +1,368 @@
+# Mappa di instradamento del funding-orchestrator
+
+Fonte unica per ordine, prerequisiti e snapshot: il blocco JSON `routing-data` in fondo a questo file è letto da `scripts/validate_routing_plan.py` (validatore condiviso del repo) e confrontato con i repo reali da `scripts/check_snapshot.py`. Le tabelle sotto sono la stessa informazione in forma leggibile; in caso di divergenza vale il blocco JSON (un test la segnala).
+
+Il contenuto deriva dalle `SKILL.md` reali dei due repo coperti (`business-funding-skills`, 20 skill; `eu-funding-skills`, 43 skill), lette sullo snapshot. L'orchestratore non aggiunge competenze: se un tema non compare qui è `NON_COPERTO`. Le skill si citano per nome `repo/skill`, come testo: i repo AIG sono separati e non si collegano con link relativi. Nelle tabelle `repo/skill` è scritto per esteso solo nella prima colonna; nelle altre colonne le skill sono indicate con il nome della sola skill (il repo si riconosce dal prefisso `business-` o `eu-`).
+
+## Snapshot dei repo
+
+Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo) e l'elenco dei nomi delle skill (cartelle con `SKILL.md`). Il validatore accetta solo passi con `repo` e `skill` presenti nello snapshot.
+
+| Repo | Ruolo | Commit di main (snapshot) | Skill |
+| --- | --- | --- | --- |
+| `business-funding-skills` | passi | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 20 |
+| `eu-funding-skills` | passi | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 43 (il README del repo dichiara 43: 18 del ciclo principale e 25 specialistiche) |
+| `risk-management-skills` | solo rinvio testuale | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 citate |
+| `internationalization-skills` | solo rinvio testuale | `8a094746c56affde1b67c0a42d03a516d76bd89b` | 4 citate |
+| `innovation-skills` | solo rinvio testuale | `3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7` | 2 citate |
+| `intellectual-property-skills` | solo rinvio testuale | `1654a92f63bba278ae2e51b2608c2c112dcb95f8` | 2 citate |
+
+Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` (o come alternative testuali), mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
+
+### Cartelle dei repo che non sono skill
+
+Lo snapshot elenca solo le cartelle con `SKILL.md`. Le altre cartelle dei due repo **non sono skill**, non compaiono nello snapshot, non sono mai passi e `scripts/check_snapshot.py` le ignora (non producono né errori né avvisi):
+
+| Repo | Cartelle senza `SKILL.md` | Che cosa sono |
+| --- | --- | --- |
+| `business-funding-skills` | `core/`, `jurisdictions/`, `scripts/`, `assets/` | `core/`: schema del dossier e convertitore verso il dossier UE (solo sovvenzioni UE documentate; non è un passo e l'orchestratore non lo esegue); `jurisdictions/`: elenco delle fonti ufficiali di partenza, usato dalla skill di ricerca delle opportunità; `scripts/`: controlli del repo; `assets/`: immagini |
+| `eu-funding-skills` | `dossier/`, `scripts/`, `assets/` | schema ed esempio del dossier condiviso, controllo dell'indice, immagini; `index.json` è l'indice del repo, non una skill |
+
+Una skill nuova in uno dei due repo compare come avviso di `check_snapshot.py` («skill nuova non presente nello snapshot») finché non viene instradata qui.
+
+## Confine fra i due repo e rami del piano
+
+| Ramo | Repo | Perimetro | Come lo si riconosce |
+| --- | --- | --- | --- |
+| Nazionale, regionale e privato | `business-funding-skills` | agevolazioni, contributi, prestiti agevolati e garanzie, incentivi all'export, incubatori e acceleratori, equity e venture capital come strumenti di una misura | autorità emanante nazionale o regionale, o gestore privato (fondo, incubatore, banca); documento di riferimento della misura |
+| Programmi e call UE | `eu-funding-skills` | programmi UE, call e topic, Grant Agreement e gestione del progetto UE | autorità emanante la Commissione o un'agenzia esecutiva UE, portale dei finanziamenti UE |
+
+Regole del ramo:
+
+- Il ramo si decide dall'**autorità emanante e dal documento primario** dell'avviso, non dal nome del programma né dal tono del messaggio. Se non è indicato o è ambiguo, è `DA_CONFERMARE` e si chiede una domanda.
+- Avvisi nazionali o regionali **cofinanziati con fondi UE** (gestione concorrente o indiretta): il confine fra i due repo non è netto, perché entrambi dichiarano di trattare la gestione concorrente. L'orchestratore non sceglie per inferenza: chiede l'autorità emanante e il documento dell'avviso; il ramo resta `DA_CONFERMARE` finché l'utente non risponde. Da confermare come regola.
+- **Un piano per ramo.** Le sovrapposizioni «Parziale» della matrice (cluster 1) ammettono una sola delle due candidate come passo del piano; un utente con una misura nazionale e una call UE ottiene due piani (due file), uno per ramo. Nel piano del primo ramo l'altro ramo compare in `overlap.alternatives` e nel `request_summary`; le skill dei due rami non si mescolano nella stessa fase.
+- Le skill la cui relazione nella matrice è «Distinta» (ricerca delle opportunità, classificazione, contratto o atto di concessione) non sono gruppi: possono comparire entrambe nello stesso piano solo se la richiesta riguarda davvero i due rami (per esempio una ricerca di opportunità nazionali e UE insieme).
+
+## Ciclo di vita e cancelli
+
+Il ciclo di un finanziamento: **opportunità → ammissibilità → progetto → domanda → revisione → invio → post-invio → contratto → esecuzione → chiusura.** Ogni fase ha `requires` (obbligatori) e `recommends` (se entrambe le skill sono nel piano, l'ordine indicato è obbligatorio), codificati nel blocco JSON.
+
+| Passaggio | Regola della mappa | Perché |
+| --- | --- | --- |
+| Ammissibilità prima della progettazione | `business-project-designer` e `eu-funding-project-designer` richiedono la verifica di ammissibilità del proprio ramo (`business-funding-eligibility-checker`, `eu-funding-eligibility-checker`) | un progetto si disegna sui requisiti effettivi della misura; progettare prima porta a un progetto non coerente con il bando |
+| Aiuti di Stato prima della progettazione | le stesse due skill di progettazione richiedono `eu-funding-state-aid-checker` (riferimento proposto dalla matrice, bozza) | regime di aiuto, de minimis e cumulo condizionano intensità, spese e struttura del progetto |
+| Gli stessi cancelli prima della domanda | `business-application-planner` e `eu-funding-application-planner` richiedono ammissibilità e aiuti di Stato | la pianificazione dei documenti presuppone la misura e il regime di aiuto |
+| Progetto prima della redazione | `business-application-drafter` e `eu-funding-proposal-drafter` richiedono la skill di progettazione del proprio ramo | la bozza si scrive su un progetto documentato |
+| Redazione prima di revisione e pre-invio | revisione e pre-invio richiedono la redazione (e, se presenti, la revisione precede il pre-invio) | si rivede e si controlla una versione identificabile |
+| Atto prima dell'esecuzione e della chiusura | `business-execution-reporting` e `business-closure-obligations` richiedono `business-award-contract-manager`; le skill UE di gestione, rendicontazione, audit e chiusura richiedono `eu-funding-grant-agreement-manager` | obblighi e scadenze derivano dall'atto o dal contratto effettivo |
+| Opportunità prima dell'ammissibilità | `business-funding-eligibility-checker` richiede `business-funding-opportunity-finder`; `eu-funding-eligibility-checker` richiede `eu-funding-call-finder` | la verifica si fa su una misura identificata (se l'utente la indica già: prerequisito `DICHIARATO` con nota sulla fonte) |
+
+Come si applicano i cancelli:
+
+- Se un cancello non è nel piano e l'utente non dichiara di averlo già svolto, il piano lo inserisce **prima** della progettazione. Se l'utente dichiara un esito già in suo possesso (per esempio un report di ammissibilità di un consulente), è `DICHIARATO` con nota sulla fonte, mai `VERIFICATO`: l'orchestratore non esamina i documenti.
+- Un cancello con dato `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` non è pronto; i passi che lo richiedono non sono pronti (`ready` false) e attendono una domanda.
+- Il piano **non conclude** mai su ammissibilità, aiuti di Stato, concessione o probabilità di successo e non dichiara un cancello `NON_APPLICABILE` per inferenza (per esempio perché lo strumento sembra un prestito o un fondo UE a gestione diretta): lo screening è una skill, la cui scheda dice che cosa risulta, con fonte e limiti.
+- Il passo seguente a un cancello può portare `condition` («si esegue se l'esito del passo precedente non evidenzia blocchi documentati»): la valutazione resta alla skill.
+- `eu-funding-evaluator-simulator` si instrada solo su richiesta esplicita di una simulazione dichiarata come tale; il piano non contiene punteggi né probabilità e la richiesta di una probabilità di successo è un rifiuto.
+- L'invio della domanda, la firma, l'accesso ai portali, il pagamento di bolli o oneri e ogni contatto con enti, gestori, banche o investitori sono azioni dell'utente: nessun passo le esegue. Prima di `*-post-submission-tracker` l'invio è un fatto da dichiarare (ricevuta o protocollo fornito dall'utente, stato `DICHIARATO`; senza ricevuta, `MANCANTE`).
+
+## Tema → skill
+
+Prerequisiti obbligatori e «preferibile prima» sono quelli del blocco JSON. Un prerequisito è soddisfatto se la skill precede nel piano oppure se l'utente ha già l'esito (stato `DICHIARATO`, con nota sulla fonte).
+
+### 1. Orientamento e opportunità
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-funding-classifier` | Classificare lo strumento (grant, prestito, garanzia, equity, incubazione; misure ibride) | nessuno | `business-funding-opportunity-finder` | descrizione o documento ufficiale della misura |
+| `business-funding-skills/business-funding-opportunity-finder` | Cercare misure nazionali, regionali e private con stato verificato alla data | nessuno | nessuno | territorio, tipo di soggetto, attività e fabbisogno |
+| `eu-funding-skills/eu-institutional-framework` | Quadro istituzionale UE: chi decide e chi gestisce i finanziamenti | nessuno | nessuno | soggetto, processo o domanda istituzionale |
+| `eu-funding-skills/eu-funding-hierarchy` | Gerarchia dei fondi UE: priorità, QFP, programma, work programme, call, topic | nessuno | `eu-institutional-framework` | priorità, programma, ambito, codice di call o link ufficiale |
+| `eu-funding-skills/eu-funding-programme-finder` | Programmi, fondi e strumenti UE coerenti con l'obiettivo, prima delle call | nessuno | `eu-funding-hierarchy` | obiettivo concreto da finanziare |
+| `eu-funding-skills/eu-funding-call-finder` | Call e topic UE verificati (stato, scadenze, documenti applicabili) | nessuno | `eu-funding-programme-finder` | programma UE oppure obiettivo con riferimento geografico o settoriale |
+
+### 2. Cancelli: ammissibilità e aiuti di Stato
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-funding-eligibility-checker` | Verifica preliminare documentata di ammissibilità di una misura nazionale, regionale o privata | `business-funding-opportunity-finder` | `business-funding-classifier` | identificativo o link ufficiale della misura, profilo anche parziale di impresa e progetto |
+| `business-funding-skills/business-grants` | Analisi di contributi a fondo perduto, voucher e sovvenzioni: spese, intensità, regime, cumulo, rendicontazione della misura | nessuno | `business-funding-eligibility-checker` | misura identificata con fonte ufficiale e profilo del richiedente |
+| `eu-funding-skills/eu-funding-eligibility-checker` | Verifica preliminare documentata di ammissibilità di un topic o avviso UE | `eu-funding-call-finder` | nessuno | identificativo o link ufficiale del topic, profilo anche parziale di richiedente e progetto |
+| `eu-funding-skills/eu-funding-state-aid-checker` | Screening di aiuti di Stato, de minimis, GBER e cumulo (riferimento proposto dalla matrice, bozza) | nessuno | `business-funding-eligibility-checker`, `eu-funding-eligibility-checker` | misura, beneficiario, attività economica, gruppo, costi, aiuti pregressi con date |
+
+### 3. Analisi economica della misura
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-funding-financial-comparator` | Confronto per scenari di contributi, finanziamenti agevolati, garanzie, equity (lato normativo e documentale) | nessuno | `business-funding-eligibility-checker`, `eu-funding-state-aid-checker` | fabbisogno, costi eleggibili documentati, durata, calendario delle spese |
+| `business-funding-skills/business-soft-loans` | Prestiti agevolati, finanziamenti a tasso ridotto e garanzie per PMI | nessuno | `business-funding-eligibility-checker`, `eu-funding-state-aid-checker` | fonte ufficiale, beneficiario, progetto, condizioni del finanziamento |
+| `eu-funding-skills/eu-funding-financial-checker` | Quanto finanzia un topic UE: costi ammissibili, tassi, cofinanziamento, liquidità | nessuno | `eu-funding-eligibility-checker`, `eu-funding-state-aid-checker` | topic o avviso identificato; budget del richiedente se si vuole una simulazione |
+
+### 4. Progettazione
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-project-designer` | Progettare l'intervento finanziabile: bisogni, obiettivi, attività, indicatori, budget | `business-funding-eligibility-checker`, `eu-funding-state-aid-checker` | `business-funding-financial-comparator` | misura effettiva, problema, destinatari, dati e fonti disponibili |
+| `eu-funding-skills/eu-funding-project-designer` | Progettare l'intervento per una call UE: contesto, logica d'intervento, risultati, indicatori | `eu-funding-eligibility-checker`, `eu-funding-state-aid-checker` | `eu-funding-financial-checker`, `eu-funding-needs-assessment`, `eu-funding-stakeholder-analysis` | call o topic (consigliato), idea e materiali del proponente con provenienza |
+| `eu-funding-skills/eu-funding-needs-assessment` | Analisi dei fabbisogni e dei gap | nessuno | nessuno | popolazione, territorio, problema, dati disponibili |
+| `eu-funding-skills/eu-funding-stakeholder-analysis` | Mappa degli stakeholder e piano di coinvolgimento | nessuno | nessuno | contesto, destinatari, organizzazioni coinvolte |
+| `eu-funding-skills/eu-funding-theory-of-change` | Modello causale del cambiamento | nessuno | `eu-funding-needs-assessment`, `eu-funding-project-designer` | fabbisogni, destinatari, intervento, evidenze |
+| `eu-funding-skills/eu-funding-logical-framework` | Quadro logico: catena dei risultati, indicatori, baseline, target, assunzioni | nessuno | `eu-funding-project-designer`, `eu-funding-theory-of-change` | idea o dossier progettuale, call e versione del formulario |
+| `eu-funding-skills/eu-funding-partnership-designer` | Partenariato richiesto dalla call, mappa delle competenze, candidati con evidenze | `eu-funding-eligibility-checker` | `eu-funding-project-designer` | call, requisiti di partenariato, soggetti già coinvolti con la fonte |
+| `eu-funding-skills/eu-funding-work-package-designer` | WBS, task, deliverable e milestone | nessuno | `eu-funding-project-designer`, `eu-funding-logical-framework` | obiettivi, risultati, durata, risorse, partner, template della call |
+| `eu-funding-skills/eu-funding-risk-manager` | Rischi di progetto UE: analisi e trattamento | nessuno | `eu-funding-project-designer`, `eu-funding-work-package-designer` | obiettivi, WBS, contesto, risorse, vincoli, assunzioni |
+
+### 5. Candidatura: pianificazione e redazione
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-application-planner` | Pianificare la candidatura: documenti, canale, fasi, scadenze | `business-funding-eligibility-checker`, `eu-funding-state-aid-checker` | `business-project-designer`, `business-funding-financial-comparator` | misura e versione, canale, termine ufficiale, formulario e allegati |
+| `business-funding-skills/business-application-drafter` | Bozze di domanda, business plan, pitch e allegati sul formulario della misura | `business-project-designer` | `business-application-planner` | identificativo della misura, modulistica vigente, materiali documentati |
+| `eu-funding-skills/eu-funding-application-planner` | Pianificare la candidatura UE: requisiti documentali, fasi, criteri | `eu-funding-eligibility-checker`, `eu-funding-state-aid-checker` | `eu-funding-project-designer`, `eu-funding-financial-checker`, `eu-funding-partnership-designer` | avviso o topic con versione, istruzioni e allegati ufficiali |
+| `eu-funding-skills/eu-funding-proposal-drafter` | Bozza di proposta UE sul formulario applicabile | `eu-funding-project-designer` | `eu-funding-application-planner`, `eu-funding-financial-checker`, `eu-funding-logical-framework`, `eu-funding-work-package-designer`, `eu-funding-partnership-designer` | avviso univoco con formulario, fonti primarie, materiali documentati |
+
+### 6. Revisione e invio
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-application-reviewer` | Revisione critica di domanda, business plan e pitch contro requisiti e coerenza interna | `business-application-drafter` | nessuno | versione esatta della bozza e disciplina o formulario di confronto |
+| `business-funding-skills/business-submission-checker` | Controlli documentali pre-invio (non invia, non firma) | `business-application-drafter` | `business-application-reviewer`, `business-application-planner` | opportunità, canale, cut-off, versione finale dei file |
+| `eu-funding-skills/eu-funding-proposal-reviewer` | Revisione critica e tracciabile di una proposta UE contro l'avviso | `eu-funding-proposal-drafter` | nessuno | avviso, versione e data della proposta, evidenze disponibili |
+| `eu-funding-skills/eu-funding-evaluator-simulator` | Simulazione motivata e dichiarata come tale del giudizio di valutazione (mai probabilità di successo) | `eu-funding-proposal-drafter` | `eu-funding-proposal-reviewer` | versione della proposta, call, criteri, pesi, soglie |
+| `eu-funding-skills/eu-funding-submission-checker` | Pre-check documentale pre-invio dell'avviso UE (non invia, non certifica) | `eu-funding-proposal-drafter` | `eu-funding-proposal-reviewer`, `eu-funding-application-planner` | avviso e fase, pacchetto candidato identificato per versione |
+
+### 7. Dopo l'invio
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-post-submission-tracker` | Ricostruire in sola lettura comunicazioni, integrazioni ed esiti dopo la candidatura | nessuno | `business-submission-checker` | codice o protocollo della domanda, data e canale di presentazione, ricevuta fornita |
+| `eu-funding-skills/eu-funding-post-submission-tracker` | Ricostruire in sola lettura gli eventi dopo la presentazione UE | nessuno | `eu-funding-submission-checker` | riferimento della candidatura, avviso, ricevuta verificabile, periodo |
+
+### 8. Contratto o atto di concessione
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-award-contract-manager` | Lettura di atti di concessione, contratti di prestito, term sheet, accordi di incubazione | nessuno | `business-post-submission-tracker` | atto o bozza, soggetti, data e versione |
+| `eu-funding-skills/eu-funding-grant-agreement-manager` | Analisi documentale di Grant Agreement, obblighi e condizioni per la firma | nessuno | `eu-funding-post-submission-tracker` | documento post-selezione con versione, amendment applicabili |
+
+### 9. Esecuzione e rendicontazione
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-execution-reporting` | Monitoraggio di attività, costi, SAL, flussi di debito e milestone secondo gli atti | `business-award-contract-manager` | nessuno | atto di concessione o contratto applicabile, evidenze di spesa |
+| `eu-funding-skills/eu-funding-project-manager` | Monitoraggio documentale di work package, deliverable, milestone e modifiche | `eu-funding-grant-agreement-manager` | `eu-funding-work-package-designer` | Grant Agreement e Annex 1 applicabili |
+| `eu-funding-skills/eu-funding-reporting-manager` | Controlli e bozze di reporting tecnico-finanziario secondo il contratto UE | `eu-funding-grant-agreement-manager` | `eu-funding-project-manager` | periodo di reporting, modalità di finanziamento, modello ufficiale |
+| `eu-funding-skills/eu-funding-audit-readiness` | Preparazione ai controlli e tracciabilità documentale | `eu-funding-grant-agreement-manager` | `eu-funding-reporting-manager` | Grant Agreement, rendicontazioni, registri, richieste di audit |
+| `eu-funding-skills/eu-funding-procurement-checker` | Controllo documentale di acquisti, subappalti e conflitti di interesse | `eu-funding-grant-agreement-manager` | nessuno | call, Grant Agreement, tipo di beneficiario, acquisti e contratti |
+
+### 10. Chiusura
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-closure-obligations` | Chiusura amministrativa e finanziaria, saldo, obblighi successivi | `business-award-contract-manager` | `business-execution-reporting` | atto applicabile, documenti di liquidazione o estinzione |
+| `eu-funding-skills/eu-funding-closure-manager` | Chiusura UE, saldo, audit, obblighi che sopravvivono al progetto | `eu-funding-grant-agreement-manager` | `eu-funding-reporting-manager`, `eu-funding-project-manager` | fine attività, rapporto finale, documenti di accettazione |
+
+### 11. Strumenti e specialistiche del ramo nazionale, regionale e privato
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `business-funding-skills/business-venture-capital` | Scouting e preparazione preliminare a investimenti venture capital (strumento equity dell'agevolazione) | nessuno | `business-funding-classifier` | stadio, settore, geografia, ticket, cap table disponibile |
+| `business-funding-skills/business-startup-incubation` | Incubatori, acceleratori e percorsi di formazione per startup | nessuno | `business-funding-classifier` | sede, stadio del team o dell'impresa, cohort e date ufficiali |
+| `business-funding-skills/business-internationalization` | Incentivi e finanziamenti per export e internazionalizzazione (non il piano di export) | nessuno | `business-funding-classifier` | Paesi-obiettivo, modalità di ingresso, profilo impresa, costi previsti |
+| `business-funding-skills/business-investment-readiness` | Preparazione di una startup al confronto con investitori nel perimetro di una misura | nessuno | `business-venture-capital` | fase, forma societaria, obiettivo di raccolta, evidenze |
+| `business-funding-skills/business-investment-due-diligence` | Due diligence documentale preliminare di investimento o accelerazione | nessuno | `business-investment-readiness` | prospettiva, perimetro, documenti effettivamente disponibili |
+
+### 12. Specialistiche del ramo UE
+
+| Skill | Tema | Prerequisiti obbligatori | Preferibile prima, se nel piano | Fermarsi e chiedere se manca |
+| --- | --- | --- | --- | --- |
+| `eu-funding-skills/eu-funding-ipr-manager` | Diritti sui risultati e proprietà intellettuale di progetto UE | nessuno | `eu-funding-grant-agreement-manager` | Grant Agreement, Consortium Agreement, inventario asset |
+| `eu-funding-skills/eu-funding-data-management` | Data Management Plan, FAIR e Open Science | nessuno | `eu-funding-project-designer` | call, dataset, flussi, metadati, accessi |
+| `eu-funding-skills/eu-funding-impact-assessment` | Valutazione multidimensionale dell'impatto | nessuno | `eu-funding-project-designer`, `eu-funding-theory-of-change` | teoria del cambiamento, alternative, baseline, dati, periodo |
+| `eu-funding-skills/eu-funding-cost-benefit-analysis` | Analisi costi-benefici e sensitività dei progetti UE (analisi socioeconomica) | nessuno | `eu-funding-project-designer` | orizzonte, flussi incrementali, alternative, tasso, prospettiva |
+| `eu-funding-skills/eu-funding-monitoring-evaluation` | Piano di monitoraggio e valutazione | nessuno | `eu-funding-project-designer`, `eu-funding-logical-framework` | indicatori, baseline, target, fonti, obblighi |
+| `eu-funding-skills/eu-funding-innovation-assessment` | Stato dell'arte, innovazione e maturità tecnologica richiesti dalla call | nessuno | `eu-funding-project-designer` | soluzione, comparatori, evidenze tecniche, TRL richiesto |
+| `eu-funding-skills/eu-funding-sustainability-planner` | Sostenibilità post-finanziamento | nessuno | `eu-funding-project-designer` | asset, risultati, costi operativi, governance |
+| `eu-funding-skills/eu-funding-dissemination-planner` | Comunicazione, disseminazione e sfruttamento dei risultati | nessuno | `eu-funding-project-designer` | risultati, destinatari, canali, vincoli IP, regole della call |
+| `eu-funding-skills/eu-funding-business-model-designer` | Modello economico e di adozione dei risultati di progetto UE | nessuno | `eu-funding-project-designer` | risultati, segmenti, utenti, pagatori, costi |
+| `eu-funding-skills/eu-funding-replication-scaling` | Replicabilità, trasferibilità e scalabilità dei risultati | nessuno | `eu-funding-project-designer` | soluzione, contesto pilota, evidenze, requisiti locali |
+| `eu-funding-skills/eu-funding-ethics-assessment` | Pre-screening etico e piano di evidenze | nessuno | `eu-funding-project-designer` | call, metodologia, partecipanti, dati, tecnologie |
+| `eu-funding-skills/eu-funding-gender-equality` | Dimensione di genere e verifica documentale del piano per l'uguaglianza | nessuno | `eu-funding-project-designer` | call, tipo di ente, paesi, dati disaggregati |
+| `eu-funding-skills/eu-funding-dnsh-checker` | Verifica preliminare del principio Do No Significant Harm | nessuno | `eu-funding-project-designer` | misura, call, attività, localizzazione, documentazione ambientale |
+| `eu-funding-skills/eu-funding-policy-alignment` | Allineamento documentato a politiche e priorità UE | nessuno | `eu-funding-hierarchy` | idea, call, programma, territorio, periodo |
+| `eu-funding-skills/eu-funding-project-intelligence` | Ricerca e confronto di progetti UE già finanziati | nessuno | nessuno | call, settore, paesi, periodo, criteri di confronto |
+| `eu-funding-skills/eu-funding-synergy-designer` | Sinergie fra programmi e prevenzione del doppio finanziamento | nessuno | `eu-funding-state-aid-checker` | progetti, fonti di finanziamento, costi, periodi, regole di cumulo |
+
+Note di lettura:
+
+- «Prerequisiti obbligatori» deriva dagli Input e dalle procedure delle `SKILL.md` reali (per esempio l'ammissibilità parte da una misura identificata; la redazione da un avviso con modulistica; le skill di esecuzione dall'atto effettivo). «Preferibile prima» non è bloccante per la presenza, ma se entrambe le skill sono nel piano l'ordine indicato è obbligatorio.
+- Le skill specialistiche UE della sezione 12 sono autonome: la mappa le ordina rispetto alla progettazione senza renderle passaggi obbligatori del ciclo.
+- Con un prerequisito `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` il passo non è `ready` (scelta più severa del GDPR orchestrator, applicata a tutti gli orchestratori del repo). Una stima di importo, di dimensione d'impresa o di aiuti ricevuti è `IPOTESI`: il passo attende la conferma.
+- Le skill non scelgono al posto dell'utente territorio, dimensione d'impresa, forma societaria, importi o scadenze: se mancano, il dato è `MANCANTE` e la domanda è una sola per voce.
+
+## Sovrapposizioni tra repo (matrice: bozza non approvata)
+
+La [matrice delle sovrapposizioni](https://github.com/aigconsulting/skills-core/blob/961ddb527f25638f9a904c44d0a6ce197c3dc6f7/overlap-matrix.md) di skills-core è una **bozza non approvata**, ricavata dalle descrizioni e non dall'esecuzione delle skill. Questa mappa ne usa i cluster 1 (finanziamenti d'impresa e finanziamenti UE) e 2 (internazionalizzazione). Ogni scelta fra skill sovrapposte è una **proposta** (stato `PROPOSTA`), da confermare quando la matrice sarà approvata: l'orchestratore non la presenta come regola.
+
+Regola del piano: quando due skill sono candidate, il piano propone **una sola** skill come passo e indica l'altra in `overlap.alternatives` con il motivo (`overlap.reason`); mai entrambe come passi duplicati. Dove la relazione è «Parziale» ma i due candidati sono i due rami (nazionale o UE), la proposta dipende dal ramo (nessuna proposta fissa: `proposed` è `null`) e il motivo indica il ramo e la sua fonte.
+
+| Gruppo | Cluster | Proposta (passo) | Alternativa (solo testo o altro ramo) | Relazione nella bozza |
+| --- | --- | --- | --- | --- |
+| `OV-C1-eligibility` | 1 | dipende dal ramo: misura nazionale, regionale o privata `business-funding-skills/business-funding-eligibility-checker`; avviso UE `eu-funding-skills/eu-funding-eligibility-checker` (la matrice indica eu-funding come riferimento per le fonti UE) | l'altra delle due | Parziale |
+| `OV-C1-stateaid` | 1 | `eu-funding-skills/eu-funding-state-aid-checker` (riferimento proposto dalla matrice, per entrambi i rami) | `business-funding-skills/business-grants` (cumulo e regime di aiuto di una specifica misura a fondo perduto; resta l'analisi della misura, che si invoca direttamente: vedi limiti) | Parziale |
+| `OV-C1-financial` | 1 | dipende dal ramo: `business-funding-skills/business-funding-financial-comparator` o `eu-funding-skills/eu-funding-financial-checker`; il calcolo del confronto di fonti è del finance-orchestrator | l'altra delle due | Parziale |
+| `OV-C1-project` | 1 | dipende dal ramo: `business-funding-skills/business-project-designer` o `eu-funding-skills/eu-funding-project-designer` | l'altra delle due (struttura analoga, requisiti diversi) | Parziale |
+| `OV-C1-appplan` | 1 | dipende dal ramo: `business-funding-skills/business-application-planner` o `eu-funding-skills/eu-funding-application-planner` | l'altra delle due | Parziale |
+| `OV-C1-draft` | 1 | dipende dal ramo: `business-funding-skills/business-application-drafter` o `eu-funding-skills/eu-funding-proposal-drafter` | l'altra delle due (il piano economico-finanziario è del finance-orchestrator) | Parziale |
+| `OV-C1-review` | 1 | dipende dal ramo: `business-funding-skills/business-application-reviewer` o `eu-funding-skills/eu-funding-proposal-reviewer` | l'altra delle due | Parziale |
+| `OV-C1-submission` | 1 | dipende dal ramo: `business-funding-skills/business-submission-checker` o `eu-funding-skills/eu-funding-submission-checker` | l'altra delle due | Parziale |
+| `OV-C1-post` | 1 | dipende dal ramo: `business-funding-skills/business-post-submission-tracker` o `eu-funding-skills/eu-funding-post-submission-tracker` (entrambe in sola lettura) | l'altra delle due | Parziale |
+| `OV-C1-execution` | 1 | dipende dal ramo: `business-funding-skills/business-execution-reporting` e `business-funding-skills/business-closure-obligations`, oppure `eu-funding-skills/eu-funding-reporting-manager`, `eu-funding-skills/eu-funding-project-manager` e `eu-funding-skills/eu-funding-closure-manager` | le skill dell'altro ramo | Parziale |
+
+Relazione «Distinta» nella matrice, quindi solo confine e non gruppo (cluster 1): ricerca di opportunità (`business-funding-opportunity-finder` contro `eu-funding-call-finder` e `eu-funding-programme-finder`: nazionale, regionale e privato contro programmi e call UE), classificazione degli strumenti (`business-funding-classifier` contro `eu-funding-hierarchy`), contratto o atto di concessione (`business-award-contract-manager` contro `eu-funding-grant-agreement-manager`). Il ramo decide quale usare; entrambe possono stare nello stesso piano solo se la richiesta copre i due rami.
+
+Cluster 2 (internazionalizzazione), relazione «Distinta» con rinvio reciproco: `business-funding-skills/business-internationalization` (incentivi e finanziamenti all'export) è un passo; il piano di export, la preparazione, l'ingresso nei mercati e la conformità sono delle skill di `internationalization-skills`, solo testo (vedi «Rinvii»). Non è un gruppo di sovrapposizione.
+
+Il `proposed` vale se la richiesta non indica altro; una scelta diversa dalla proposta va motivata in `overlap.reason`. Per i gruppi `OV-C1-*` di ramo non c'è proposta fissa.
+
+Limiti della scelta sugli aiuti di Stato (da confermare): `OV-C1-stateaid` mette `business-grants` come alternativa dello screening, perché la matrice li dà per parzialmente sovrapposti; nello stesso piano ne compare una sola. L'analisi della misura a fondo perduto (spese, intensità, rendicontazione) resta fuori dal piano e si invoca direttamente la skill dopo lo screening; la matrice potrebbe separare i due compiti. Se il piano sceglie `business-grants` come alternativa allo screening, i passi che richiedono `eu-funding-state-aid-checker` hanno quel cancello come prerequisito dichiarato dall'utente, non soddisfatto dal piano.
+
+### Sovrapposizioni dei cluster 3, 4, 5 e 6 non modellate qui
+
+La matrice contiene altre relazioni «Parziale» che toccano skill di questa mappa (venture capital, piano economico-finanziario, confronto di fonti di finanziamento, analisi costi-benefici, rischio, bisogni, TRL, proprietà intellettuale). Non sono gruppi di questo orchestratore (il finance-orchestrator usa i cluster 3, 4 e 5): qui l'altra skill compare solo come rinvio testuale e il piano non sceglie fra le due. Da decidere se modellarle.
+
+## Rinvii (solo testo, mai passo)
+
+| Tema | Rinvio |
+| --- | --- |
+| Piano economico-finanziario, flussi di cassa, confronto economico e calcolo (VAN, TIR, debito), scouting di investitori, cap table e round di capitale | `finance-orchestrator` (altro orchestratore di questo repo); per la matrice (cluster 3 e 4, bozza) il riferimento proposto è `venture-capital-skills` e `investment-simulation-skills/financing-scenario-comparator`. Una richiesta il cui tema principale è un round equity va al finance-orchestrator, non a `business-funding-skills/business-venture-capital` |
+| Piano di export, preparazione all'export, ingresso nei mercati, conformità all'export | `internationalization-skills/export-plan-designer`, `internationalization-skills/export-readiness-assessor`, `internationalization-skills/market-entry-strategist`, `internationalization-skills/export-compliance-navigator` (cluster 2 della matrice); gli incentivi sono di `business-funding-skills/business-internationalization` |
+| Maturità tecnologica (TRL) e analisi dei bisogni | `innovation-skills/innovation-technology-readiness`, `innovation-skills/innovation-needs-assessor` (cluster 6 della matrice, bozza: relazione «Parziale» con `eu-funding-skills/eu-funding-innovation-assessment` e `eu-funding-skills/eu-funding-needs-assessment`) |
+| Proprietà intellettuale: inventario e strategia | `intellectual-property-skills/ip-asset-inventory`, `intellectual-property-skills/ip-protection-strategist` (cluster 6, bozza: relazione «Parziale» con `eu-funding-skills/eu-funding-ipr-manager`) |
+| Registro dei rischi d'impresa, scale e trattamento | `risk-management-skills/risk-context-designer`, `risk-management-skills/risk-identification`, `risk-management-skills/risk-assessment`, `risk-management-skills/risk-treatment-planner`, `risk-management-skills/risk-monitoring-reviewer` (cluster 5, bozza: i rischi specifici dei bandi restano in `eu-funding-skills/eu-funding-risk-manager`) |
+| Protezione dei dati personali, AI Act, marketing, formazione | altri repo AIG (`GDPR-skills`, `ai-act-skills`, `strategic-marketing-skills`, `training-skills`), solo testo |
+
+## Quando fermarsi
+
+1. Mancano i dati minimi per scegliere anche solo il ramo o la prima skill (tipo di soggetto, sede, obiettivo da finanziare, misura): esito `BLOCCATO_DA_DATI`, al massimo 3 domande, nessun passo pronto.
+2. Un prerequisito è `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`: il passo non è pronto e dipende da una domanda. Vale in particolare per i cancelli di ammissibilità e aiuti di Stato prima di progetto e domanda.
+3. La richiesta chiede una conclusione (ammissibilità, esito sugli aiuti di Stato o sul cumulo, concessione, importo ottenibile, probabilità di successo, punteggio, garanzia di ottenere il finanziamento, attestato, parere legale o fiscale, certificazione): l'orchestratore rifiuta per iscritto e propone il passo di analisi della skill competente, la cui scheda riporta fonti, requisiti, evidenze e limiti.
+4. La richiesta chiede un'azione esterna (inviare, firmare, accedere a un portale, pagare, contattare un ente, un gestore, una banca o un investitore): l'orchestratore non la esegue e non la inserisce come passo.
+5. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi (rifiuto, fuori dominio, solo rinvio) ha esito `PARZIALE` con `outcome_reason` (scelta allineata al GDPR orchestrator e al finance-orchestrator; l'AI Act orchestrator usa `BLOCCATO_DA_DATI` per lo stesso caso: da confermare); `BLOCCATO_DA_DATI` richiede sempre almeno una domanda.
+
+## Temi NON_COPERTO da nessuna skill dei repo coperti (lacune del catalogo)
+
+| Tema | Nota |
+| --- | --- |
+| Calcolo fiscale di agevolazioni (credito d'imposta, compensazione, IVA, imposte) | nessuna skill; `business-funding-skills/business-funding-classifier` classifica solo la forma dello strumento |
+| Gare d'appalto e offerte come operatore economico | nessuna skill; `eu-funding-skills/eu-funding-call-finder` le distingue dai grant e `eu-funding-skills/eu-funding-procurement-checker` controlla gli acquisti del beneficiario |
+| Presentazione effettiva della domanda, firma digitale, accesso ai portali, pagamento di bolli e oneri | azioni esterne: tutte le skill le escludono |
+| Ricorsi, riesami, contenzioso su revoche e recuperi, consulenza legale | nessuna skill; `business-funding-skills/business-post-submission-tracker` e `eu-funding-skills/eu-funding-post-submission-tracker` ricostruiscono solo gli eventi documentati |
+| Agevolazioni per persone fisiche, bonus e sussidi | nessuna skill: `business-funding-skills` tratta le imprese |
+| Crowdfunding, donazioni e finanziamenti bancari ordinari senza misura pubblica | nessuna skill di questo orchestratore; il confronto fra fonti di finanziamento è del finance-orchestrator |
+| Monitoraggio automatico dei bandi e avvisi ricorrenti | le skill escludono monitoraggi autonomi: lo stato di un bando è verificato alla data della ricerca |
+| Rendicontazione certificata, revisione contabile e certificazione di spesa | nessuna skill: le skill di rendicontazione producono rendiconti di lavoro |
+
+## Blocco leggibile dalla macchina
+
+Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da `check_snapshot.py` e dal validatore. Le sovrapposizioni derivano dalla matrice, bozza non approvata: ogni scelta è `PROPOSTA`.
+
+```json routing-data
+{
+  "version": 1,
+  "orchestrator": "funding-orchestrator",
+  "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
+  "repos": {
+    "business-funding-skills": {"role": "steps", "commit": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
+      "skills": ["business-application-drafter", "business-application-planner", "business-application-reviewer", "business-award-contract-manager", "business-closure-obligations", "business-execution-reporting", "business-funding-classifier", "business-funding-eligibility-checker", "business-funding-financial-comparator", "business-funding-opportunity-finder", "business-grants", "business-internationalization", "business-investment-due-diligence", "business-investment-readiness", "business-post-submission-tracker", "business-project-designer", "business-soft-loans", "business-startup-incubation", "business-submission-checker", "business-venture-capital"]},
+    "eu-funding-skills": {"role": "steps", "commit": "d6aa2d7c4339496a2003000291db9ce90381f4fc",
+      "skills": ["eu-funding-application-planner", "eu-funding-audit-readiness", "eu-funding-business-model-designer", "eu-funding-call-finder", "eu-funding-closure-manager", "eu-funding-cost-benefit-analysis", "eu-funding-data-management", "eu-funding-dissemination-planner", "eu-funding-dnsh-checker", "eu-funding-eligibility-checker", "eu-funding-ethics-assessment", "eu-funding-evaluator-simulator", "eu-funding-financial-checker", "eu-funding-gender-equality", "eu-funding-grant-agreement-manager", "eu-funding-hierarchy", "eu-funding-impact-assessment", "eu-funding-innovation-assessment", "eu-funding-ipr-manager", "eu-funding-logical-framework", "eu-funding-monitoring-evaluation", "eu-funding-needs-assessment", "eu-funding-partnership-designer", "eu-funding-policy-alignment", "eu-funding-post-submission-tracker", "eu-funding-procurement-checker", "eu-funding-programme-finder", "eu-funding-project-designer", "eu-funding-project-intelligence", "eu-funding-project-manager", "eu-funding-proposal-drafter", "eu-funding-proposal-reviewer", "eu-funding-replication-scaling", "eu-funding-reporting-manager", "eu-funding-risk-manager", "eu-funding-stakeholder-analysis", "eu-funding-state-aid-checker", "eu-funding-submission-checker", "eu-funding-sustainability-planner", "eu-funding-synergy-designer", "eu-funding-theory-of-change", "eu-funding-work-package-designer", "eu-institutional-framework"]},
+    "risk-management-skills": {"role": "referral", "commit": "f38a0e829086e09ace3447c8cdc08a2130baae84",
+      "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
+    "internationalization-skills": {"role": "referral", "commit": "8a094746c56affde1b67c0a42d03a516d76bd89b",
+      "skills": ["export-compliance-navigator", "export-plan-designer", "export-readiness-assessor", "market-entry-strategist"]},
+    "innovation-skills": {"role": "referral", "commit": "3b3d4c4e40ee373eab44eeb4c6936560a00e5ea7",
+      "skills": ["innovation-needs-assessor", "innovation-technology-readiness"]},
+    "intellectual-property-skills": {"role": "referral", "commit": "1654a92f63bba278ae2e51b2608c2c112dcb95f8",
+      "skills": ["ip-asset-inventory", "ip-protection-strategist"]}
+  },
+  "skills": {
+    "business-funding-skills/business-funding-classifier": {"requires": [], "recommends": ["business-funding-skills/business-funding-opportunity-finder"]},
+    "business-funding-skills/business-funding-opportunity-finder": {"requires": [], "recommends": []},
+    "business-funding-skills/business-funding-eligibility-checker": {"requires": ["business-funding-skills/business-funding-opportunity-finder"], "recommends": ["business-funding-skills/business-funding-classifier"]},
+    "business-funding-skills/business-funding-financial-comparator": {"requires": [], "recommends": ["business-funding-skills/business-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"]},
+    "business-funding-skills/business-grants": {"requires": [], "recommends": ["business-funding-skills/business-funding-eligibility-checker"]},
+    "business-funding-skills/business-soft-loans": {"requires": [], "recommends": ["business-funding-skills/business-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"]},
+    "business-funding-skills/business-venture-capital": {"requires": [], "recommends": ["business-funding-skills/business-funding-classifier"]},
+    "business-funding-skills/business-startup-incubation": {"requires": [], "recommends": ["business-funding-skills/business-funding-classifier"]},
+    "business-funding-skills/business-internationalization": {"requires": [], "recommends": ["business-funding-skills/business-funding-classifier"]},
+    "business-funding-skills/business-investment-readiness": {"requires": [], "recommends": ["business-funding-skills/business-venture-capital"]},
+    "business-funding-skills/business-investment-due-diligence": {"requires": [], "recommends": ["business-funding-skills/business-investment-readiness"]},
+    "business-funding-skills/business-project-designer": {"requires": ["business-funding-skills/business-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"], "recommends": ["business-funding-skills/business-funding-financial-comparator"]},
+    "business-funding-skills/business-application-planner": {"requires": ["business-funding-skills/business-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"], "recommends": ["business-funding-skills/business-project-designer", "business-funding-skills/business-funding-financial-comparator"]},
+    "business-funding-skills/business-application-drafter": {"requires": ["business-funding-skills/business-project-designer"], "recommends": ["business-funding-skills/business-application-planner"]},
+    "business-funding-skills/business-application-reviewer": {"requires": ["business-funding-skills/business-application-drafter"], "recommends": []},
+    "business-funding-skills/business-submission-checker": {"requires": ["business-funding-skills/business-application-drafter"], "recommends": ["business-funding-skills/business-application-reviewer", "business-funding-skills/business-application-planner"]},
+    "business-funding-skills/business-post-submission-tracker": {"requires": [], "recommends": ["business-funding-skills/business-submission-checker"]},
+    "business-funding-skills/business-award-contract-manager": {"requires": [], "recommends": ["business-funding-skills/business-post-submission-tracker"]},
+    "business-funding-skills/business-execution-reporting": {"requires": ["business-funding-skills/business-award-contract-manager"], "recommends": []},
+    "business-funding-skills/business-closure-obligations": {"requires": ["business-funding-skills/business-award-contract-manager"], "recommends": ["business-funding-skills/business-execution-reporting"]},
+    "eu-funding-skills/eu-institutional-framework": {"requires": [], "recommends": []},
+    "eu-funding-skills/eu-funding-hierarchy": {"requires": [], "recommends": ["eu-funding-skills/eu-institutional-framework"]},
+    "eu-funding-skills/eu-funding-programme-finder": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-hierarchy"]},
+    "eu-funding-skills/eu-funding-call-finder": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-programme-finder"]},
+    "eu-funding-skills/eu-funding-eligibility-checker": {"requires": ["eu-funding-skills/eu-funding-call-finder"], "recommends": []},
+    "eu-funding-skills/eu-funding-state-aid-checker": {"requires": [], "recommends": ["business-funding-skills/business-funding-eligibility-checker", "eu-funding-skills/eu-funding-eligibility-checker"]},
+    "eu-funding-skills/eu-funding-financial-checker": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"]},
+    "eu-funding-skills/eu-funding-project-designer": {"requires": ["eu-funding-skills/eu-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"], "recommends": ["eu-funding-skills/eu-funding-financial-checker", "eu-funding-skills/eu-funding-needs-assessment", "eu-funding-skills/eu-funding-stakeholder-analysis"]},
+    "eu-funding-skills/eu-funding-needs-assessment": {"requires": [], "recommends": []},
+    "eu-funding-skills/eu-funding-stakeholder-analysis": {"requires": [], "recommends": []},
+    "eu-funding-skills/eu-funding-theory-of-change": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-needs-assessment", "eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-logical-framework": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-theory-of-change"]},
+    "eu-funding-skills/eu-funding-partnership-designer": {"requires": ["eu-funding-skills/eu-funding-eligibility-checker"], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-work-package-designer": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-logical-framework"]},
+    "eu-funding-skills/eu-funding-risk-manager": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-work-package-designer"]},
+    "eu-funding-skills/eu-funding-application-planner": {"requires": ["eu-funding-skills/eu-funding-eligibility-checker", "eu-funding-skills/eu-funding-state-aid-checker"], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-financial-checker", "eu-funding-skills/eu-funding-partnership-designer"]},
+    "eu-funding-skills/eu-funding-proposal-drafter": {"requires": ["eu-funding-skills/eu-funding-project-designer"], "recommends": ["eu-funding-skills/eu-funding-application-planner", "eu-funding-skills/eu-funding-financial-checker", "eu-funding-skills/eu-funding-logical-framework", "eu-funding-skills/eu-funding-work-package-designer", "eu-funding-skills/eu-funding-partnership-designer"]},
+    "eu-funding-skills/eu-funding-proposal-reviewer": {"requires": ["eu-funding-skills/eu-funding-proposal-drafter"], "recommends": []},
+    "eu-funding-skills/eu-funding-evaluator-simulator": {"requires": ["eu-funding-skills/eu-funding-proposal-drafter"], "recommends": ["eu-funding-skills/eu-funding-proposal-reviewer"]},
+    "eu-funding-skills/eu-funding-submission-checker": {"requires": ["eu-funding-skills/eu-funding-proposal-drafter"], "recommends": ["eu-funding-skills/eu-funding-proposal-reviewer", "eu-funding-skills/eu-funding-application-planner"]},
+    "eu-funding-skills/eu-funding-post-submission-tracker": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-submission-checker"]},
+    "eu-funding-skills/eu-funding-grant-agreement-manager": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-post-submission-tracker"]},
+    "eu-funding-skills/eu-funding-project-manager": {"requires": ["eu-funding-skills/eu-funding-grant-agreement-manager"], "recommends": ["eu-funding-skills/eu-funding-work-package-designer"]},
+    "eu-funding-skills/eu-funding-reporting-manager": {"requires": ["eu-funding-skills/eu-funding-grant-agreement-manager"], "recommends": ["eu-funding-skills/eu-funding-project-manager"]},
+    "eu-funding-skills/eu-funding-closure-manager": {"requires": ["eu-funding-skills/eu-funding-grant-agreement-manager"], "recommends": ["eu-funding-skills/eu-funding-reporting-manager", "eu-funding-skills/eu-funding-project-manager"]},
+    "eu-funding-skills/eu-funding-audit-readiness": {"requires": ["eu-funding-skills/eu-funding-grant-agreement-manager"], "recommends": ["eu-funding-skills/eu-funding-reporting-manager"]},
+    "eu-funding-skills/eu-funding-procurement-checker": {"requires": ["eu-funding-skills/eu-funding-grant-agreement-manager"], "recommends": []},
+    "eu-funding-skills/eu-funding-ipr-manager": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-grant-agreement-manager"]},
+    "eu-funding-skills/eu-funding-data-management": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-impact-assessment": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-theory-of-change"]},
+    "eu-funding-skills/eu-funding-cost-benefit-analysis": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-monitoring-evaluation": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer", "eu-funding-skills/eu-funding-logical-framework"]},
+    "eu-funding-skills/eu-funding-innovation-assessment": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-sustainability-planner": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-dissemination-planner": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-business-model-designer": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-replication-scaling": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-ethics-assessment": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-gender-equality": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-dnsh-checker": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-project-designer"]},
+    "eu-funding-skills/eu-funding-policy-alignment": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-hierarchy"]},
+    "eu-funding-skills/eu-funding-project-intelligence": {"requires": [], "recommends": []},
+    "eu-funding-skills/eu-funding-synergy-designer": {"requires": [], "recommends": ["eu-funding-skills/eu-funding-state-aid-checker"]}
+  },
+  "overlaps": [
+    {"id": "OV-C1-eligibility", "cluster": 1, "topic": "Verifica preliminare di ammissibilità di una misura", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-funding-eligibility-checker"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-eligibility-checker"]}]},
+    {"id": "OV-C1-stateaid", "cluster": 1, "topic": "Aiuti di Stato, de minimis e cumulo", "relation": "Parziale", "status": "PROPOSTA", "proposed": "eu-funding-skills/eu-funding-state-aid-checker", "candidates": [{"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-state-aid-checker"]}, {"label": "business-grants", "refs": ["business-funding-skills/business-grants"]}]},
+    {"id": "OV-C1-financial", "cluster": 1, "topic": "Confronto economico di una misura", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-funding-financial-comparator"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-financial-checker"]}]},
+    {"id": "OV-C1-project", "cluster": 1, "topic": "Progettazione dell'intervento", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-project-designer"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-project-designer"]}]},
+    {"id": "OV-C1-appplan", "cluster": 1, "topic": "Pianificazione della candidatura", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-application-planner"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-application-planner"]}]},
+    {"id": "OV-C1-draft", "cluster": 1, "topic": "Redazione della domanda o della proposta", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-application-drafter"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-proposal-drafter"]}]},
+    {"id": "OV-C1-review", "cluster": 1, "topic": "Revisione critica della domanda o della proposta", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-application-reviewer"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-proposal-reviewer"]}]},
+    {"id": "OV-C1-submission", "cluster": 1, "topic": "Controlli documentali pre-invio", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-submission-checker"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-submission-checker"]}]},
+    {"id": "OV-C1-post", "cluster": 1, "topic": "Tracciamento degli eventi dopo l'invio", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-post-submission-tracker"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-post-submission-tracker"]}]},
+    {"id": "OV-C1-execution", "cluster": 1, "topic": "Esecuzione, rendicontazione e chiusura", "relation": "Parziale", "status": "PROPOSTA", "proposed": null, "candidates": [{"label": "business-funding", "refs": ["business-funding-skills/business-execution-reporting", "business-funding-skills/business-closure-obligations"]}, {"label": "eu-funding", "refs": ["eu-funding-skills/eu-funding-reporting-manager", "eu-funding-skills/eu-funding-project-manager", "eu-funding-skills/eu-funding-closure-manager"]}]}
+  ]
+}
+```

@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "orchestrator": "finance-orchestrator",
+  "request_summary": "Una startup SaaS di Roma prepara un round seed da 1,5 milioni e chiede un piano economico-finanziario, investitori compatibili, la diluizione del round e il pitch.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Piano economico-finanziario, scouting, preparazione al round e pitch si possono avviare con i dati forniti; la simulazione della diluizione attende la composizione del capitale e la conferma del pre-money.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "financial-analysis-skills",
+      "skill": "financial-business-plan-designer",
+      "reason": "Il round richiede un piano economico-finanziario con ipotesi distinte di ricavi, costi e fabbisogno, da cui partono pitch e dimensionamento del round.",
+      "ready": true,
+      "prerequisites": [
+        {"item": "Dati storici e ipotesi di ricavo della startup", "repo": null, "skill": null, "status": "DICHIARATO", "note": "Descritti in sintesi dall'utente nel messaggio"}
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C4-plan",
+        "status": "PROPOSTA",
+        "reason": "La matrice (bozza) indica il piano finanziario come tema di questa skill; il piano di una domanda di contributo resta all'altro repo.",
+        "alternatives": [{"repo": "business-funding-skills", "skill": "business-application-drafter"}]
+      }
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "venture-capital-skills",
+      "skill": "vc-investor-scout",
+      "reason": "Servono investitori il cui mandato sia compatibile con settore, stadio, geografia e ticket del round, con fonti consultabili.",
+      "ready": true,
+      "prerequisites": [
+        {"item": "Settore, stadio, geografia e capitale richiesto", "repo": null, "skill": null, "status": "DICHIARATO", "note": null}
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C3-scout",
+        "status": "PROPOSTA",
+        "reason": "Riferimento proposto dalla matrice (bozza) per lo scouting con verifica del mandato, perché ha un validatore dedicato.",
+        "alternatives": [{"repo": "business-funding-skills", "skill": "business-venture-capital"}]
+      }
+    },
+    {
+      "id": "S3",
+      "order": 3,
+      "repo": "venture-capital-skills",
+      "skill": "vc-investment-readiness",
+      "reason": "Occorre capire quali evidenze di business model, trazione e governance mancano prima di contattare gli investitori individuati.",
+      "ready": true,
+      "prerequisites": [
+        {"item": "Profilo, stadio e metriche disponibili della startup", "repo": null, "skill": null, "status": "DICHIARATO", "note": null}
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C3-readiness",
+        "status": "PROPOSTA",
+        "reason": "La matrice (bozza) non indica un riferimento; si propone la skill del repo dedicato al venture capital, come per lo scouting.",
+        "alternatives": [{"repo": "business-funding-skills", "skill": "business-investment-readiness"}]
+      }
+    },
+    {
+      "id": "S4",
+      "order": 4,
+      "repo": "venture-capital-skills",
+      "skill": "vc-cap-table-simulator",
+      "reason": "La diluizione del round da 1,5 milioni e l'effetto sul pool opzioni richiedono una simulazione aritmetica su cap table e pre-money.",
+      "ready": false,
+      "prerequisites": [
+        {"item": "Composizione attuale del capitale (soci e quote)", "repo": null, "skill": null, "status": "MANCANTE", "note": null},
+        {"item": "Valutazione pre-money del round", "repo": null, "skill": null, "status": "IPOTESI", "note": "L'utente la indica come stima propria"}
+      ],
+      "waits_for": ["Q1", "Q2"],
+      "overlap": {
+        "group": "OV-C3-captable",
+        "status": "PROPOSTA",
+        "reason": "La matrice (bozza) segna il tema come da verificare; si propone la skill che simula pre e post-money con ipotesi esplicite.",
+        "alternatives": [{"repo": "business-funding-skills", "skill": "business-venture-capital"}]
+      }
+    },
+    {
+      "id": "S5",
+      "order": 5,
+      "repo": "venture-capital-skills",
+      "skill": "vc-pitch-designer",
+      "reason": "Il pitch va costruito dopo piano e preparazione, con proiezioni e uso dei fondi coerenti con il piano economico-finanziario.",
+      "ready": true,
+      "prerequisites": [
+        {"item": "Obiettivo del round e stadio della startup", "repo": null, "skill": null, "status": "DICHIARATO", "note": null}
+      ],
+      "waits_for": []
+    }
+  ],
+  "questions": [
+    {"id": "Q1", "text": "Qual è la composizione attuale del capitale della società, con soci e quote?"},
+    {"id": "Q2", "text": "Il pre-money indicato è una vostra stima oppure una proposta di un investitore?"}
+  ],
+  "not_covered": [],
+  "referrals": [
+    {"repo": "business-funding-skills", "skill": null, "note": "Eventuali bandi o agevolazioni per startup sono di competenza del funding-orchestrator, non di questo piano."}
+  ],
+  "refusals": []
+}
