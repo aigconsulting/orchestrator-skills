@@ -87,6 +87,10 @@ jobs:
         run: python3 scripts/check_skills.py
       - name: Validazione dei piani di esempio
         run: python3 scripts/validate_routing_plan.py */references/example-plan*.json
+      - name: Strumenti di catalogo e deriva (solo uso; servono tutti i clone, non verificabili in CI)
+        run: |
+          python3 scripts/build_catalog.py --help
+          python3 scripts/check_drift.py --help
       - name: Test
         run: python3 -m unittest discover -s tests -v
       - name: Verifica vocabolario

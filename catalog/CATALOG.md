@@ -1,0 +1,43 @@
+# Catalogo dei repo di skill AIG
+
+Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Catalogo e deriva»). Lo SHA è quello di `main` del clone al momento della generazione.
+
+| Repo | Ruolo | Skill | `main` | Orchestratori (passi) | Orchestratori (rinvio) |
+| --- | --- | --- | --- | --- | --- |
+| `GDPR-skills` | skills | 14 | `7e251ae0447e` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `ai-act-skills` | skills | 15 | `26a234726d40` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `business-funding-skills` | skills | 20 | `ff57b0f4c2db` | `funding-orchestrator` | `finance-orchestrator` |
+| `design-italia-skills` | skills | 16 | `01ecb4c97b8a` | - | - |
+| `digital-transformation-skills` | skills | 5 | `3cb340baafc0` | - | - |
+| `eu-funding-skills` | skills | 43 | `d6aa2d7c4339` | `funding-orchestrator` | `finance-orchestrator` |
+| `financial-analysis-skills` | skills | 5 | `dbf30acc584d` | `finance-orchestrator` | - |
+| `innovation-skills` | skills | 5 | `3b3d4c4e40ee` | - | `funding-orchestrator` |
+| `intellectual-property-skills` | skills | 5 | `1654a92f63bb` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `internationalization-skills` | skills | 5 | `8a094746c56a` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `investment-simulation-skills` | skills | 7 | `d35b7149bcc3` | `finance-orchestrator` | - |
+| `orchestrator-skills` | orchestrators | 2 | `a4d7d33d5fc6` | - | - |
+| `risk-management-skills` | skills | 5 | `f38a0e829086` | `finance-orchestrator` | `funding-orchestrator` |
+| `skills-core` | core | 0 | `961ddb527f25` | - | - |
+| `strategic-marketing-skills` | skills | 5 | `e0c26ac7ab8d` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `training-skills` | skills | 8 | `186bab13754f` | - | `funding-orchestrator` |
+| `venture-capital-skills` | skills | 5 | `dbacd0ca8fb4` | `finance-orchestrator` | - |
+
+## Skill per repo
+
+- `GDPR-skills` (14): `gdpr-breach`, `gdpr-cookies-marketing`, `gdpr-data-subject-rights`, `gdpr-dpia`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-italy`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-orchestrator`, `gdpr-processors`, `gdpr-ropa`, `gdpr-scope-roles`, `gdpr-security`
+- `ai-act-skills` (15): `ai-act-agid-pa`, `ai-act-conformity`, `ai-act-deadlines`, `ai-act-fria`, `ai-act-governance`, `ai-act-gpai`, `ai-act-high-risk-controls`, `ai-act-italy`, `ai-act-monitoring-incidents`, `ai-act-operator-roles`, `ai-act-orchestrator`, `ai-act-prohibited-practices`, `ai-act-risk-classifier`, `ai-act-scope`, `ai-act-transparency`
+- `business-funding-skills` (20): `business-application-drafter`, `business-application-planner`, `business-application-reviewer`, `business-award-contract-manager`, `business-closure-obligations`, `business-execution-reporting`, `business-funding-classifier`, `business-funding-eligibility-checker`, `business-funding-financial-comparator`, `business-funding-opportunity-finder`, `business-grants`, `business-internationalization`, `business-investment-due-diligence`, `business-investment-readiness`, `business-post-submission-tracker`, `business-project-designer`, `business-soft-loans`, `business-startup-incubation`, `business-submission-checker`, `business-venture-capital`
+- `design-italia-skills` (16): `italia-accessibility`, `italia-ai-assistant-designer`, `italia-app-designer`, `italia-content-design`, `italia-conversational-ui`, `italia-data-visualization`, `italia-design-orchestrator`, `italia-design-reviewer`, `italia-design-system`, `italia-document-designer`, `italia-infographic-designer`, `italia-presentation-designer`, `italia-responsive-design`, `italia-ui-components`, `italia-visual-communication`, `italia-web-designer`
+- `digital-transformation-skills` (5): `digital-adoption-reviewer`, `digital-architecture-planner`, `digital-maturity-assessor`, `digital-process-designer`, `digital-roadmap-designer`
+- `eu-funding-skills` (43): `eu-funding-application-planner`, `eu-funding-audit-readiness`, `eu-funding-business-model-designer`, `eu-funding-call-finder`, `eu-funding-closure-manager`, `eu-funding-cost-benefit-analysis`, `eu-funding-data-management`, `eu-funding-dissemination-planner`, `eu-funding-dnsh-checker`, `eu-funding-eligibility-checker`, `eu-funding-ethics-assessment`, `eu-funding-evaluator-simulator`, `eu-funding-financial-checker`, `eu-funding-gender-equality`, `eu-funding-grant-agreement-manager`, `eu-funding-hierarchy`, `eu-funding-impact-assessment`, `eu-funding-innovation-assessment`, `eu-funding-ipr-manager`, `eu-funding-logical-framework`, `eu-funding-monitoring-evaluation`, `eu-funding-needs-assessment`, `eu-funding-partnership-designer`, `eu-funding-policy-alignment`, `eu-funding-post-submission-tracker`, `eu-funding-procurement-checker`, `eu-funding-programme-finder`, `eu-funding-project-designer`, `eu-funding-project-intelligence`, `eu-funding-project-manager`, `eu-funding-proposal-drafter`, `eu-funding-proposal-reviewer`, `eu-funding-replication-scaling`, `eu-funding-reporting-manager`, `eu-funding-risk-manager`, `eu-funding-stakeholder-analysis`, `eu-funding-state-aid-checker`, `eu-funding-submission-checker`, `eu-funding-sustainability-planner`, `eu-funding-synergy-designer`, `eu-funding-theory-of-change`, `eu-funding-work-package-designer`, `eu-institutional-framework`
+- `financial-analysis-skills` (5): `financial-business-plan-designer`, `financial-cash-management`, `financial-debt-sustainability`, `financial-performance-reviewer`, `financial-statement-analyzer`
+- `innovation-skills` (5): `innovation-concept-designer`, `innovation-feasibility-planner`, `innovation-needs-assessor`, `innovation-technology-readiness`, `innovation-transfer-strategist`
+- `intellectual-property-skills` (5): `ip-asset-inventory`, `ip-licensing-reviewer`, `ip-patent-landscape`, `ip-protection-strategist`, `ip-trademark-design-navigator`
+- `internationalization-skills` (5): `export-compliance-navigator`, `export-plan-designer`, `export-readiness-assessor`, `international-market-analyzer`, `market-entry-strategist`
+- `investment-simulation-skills` (7): `cash-flow-simulator`, `financing-scenario-comparator`, `investment-cost-analyzer`, `investment-decision-support`, `investment-return-analyzer`, `investment-scenario-designer`, `sensitivity-analyzer`
+- `orchestrator-skills` (2): `finance-orchestrator`, `funding-orchestrator`
+- `risk-management-skills` (5): `risk-assessment`, `risk-context-designer`, `risk-identification`, `risk-monitoring-reviewer`, `risk-treatment-planner`
+- `skills-core` (0): nessuna
+- `strategic-marketing-skills` (5): `marketing-commercial-plan`, `marketing-competitive-analyzer`, `marketing-market-analyzer`, `marketing-positioning-strategist`, `marketing-segmentation-designer`
+- `training-skills` (8): `adaptive-learning`, `ai-tutor`, `assessment-design`, `learning-analytics`, `learning-design`, `learning-evaluation`, `training-certification`, `training-orchestrator`
+- `venture-capital-skills` (5): `vc-cap-table-simulator`, `vc-due-diligence-planner`, `vc-investment-readiness`, `vc-investor-scout`, `vc-pitch-designer`
