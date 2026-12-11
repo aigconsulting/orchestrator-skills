@@ -1,0 +1,25 @@
+{
+  "schema_version": 1,
+  "orchestrator": "finance-orchestrator",
+  "request_summary": "Richiesta generica di un'analisi finanziaria, senza soggetto, tema né dati.",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "Il messaggio non indica quale analisi, per quale soggetto e con quali dati: non si può scegliere nemmeno la prima skill, quindi nessun passo.",
+  "steps": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Che cosa vuoi capire o preparare (per esempio bilancio, liquidità, debito, un investimento, un piano economico-finanziario, rischi, un round di capitale)?"
+    },
+    {
+      "id": "Q2",
+      "text": "Per quale soggetto e su quale orizzonte temporale?"
+    },
+    {
+      "id": "Q3",
+      "text": "Quali dati o esiti di altre analisi hai già (bilanci, flussi, scadenziario del debito, registro dei rischi, cap table)?"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refusals": []
+}

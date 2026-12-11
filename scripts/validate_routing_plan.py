@@ -9,7 +9,9 @@ Il piano porta il campo `orchestrator` (nome della cartella, per esempio
 (`<orchestrator>/references/routing-map.md`, blocco `json routing-data`) e controlla
 che ogni passo citi `repo` e `skill` presenti nello snapshot, che l'ordine e i
 prerequisiti rispettino la mappa, che stati ed esiti siano coerenti e che il piano
-non contenga conclusioni di merito. Aggiungere un orchestratore significa aggiungere
+non contenga conclusioni di merito (il testo che cita la richiesta dell'utente è escluso dal filtro sulle frasi); i rinvii
+usano solo destinatari dichiarati nella mappa; `notes` segnala gli esiti consigliati non pronti; `questions[].resolves` lega ogni
+domanda ai prerequisiti bloccanti che sblocca (obbligatorio se la mappa ha `questions_must_resolve`). Aggiungere un orchestratore significa aggiungere
 una cartella con la sua mappa: questo file non cambia.
 
 NON controlla che l'instradamento sia quello giusto, che il messaggio dell'utente sia
@@ -38,12 +40,17 @@ MAX_QUESTIONS = 3
 ROLES = {"steps", "referral"}
 OVERLAP_RELATIONS = {"Parziale", "Da verificare"}
 
+# Segnaposto: rifiutato solo il valore INTERO del campo, confrontato senza spazi né punteggiatura e senza
+# distinguere maiuscole (allineato al GDPR orchestrator). «Valuta non indicata» o «CFADS» sono etichette
+# descrittive ammesse; «non indicato», «n.d.», «-» o «da verificare» da soli no.
 PLACEHOLDERS = {
-    "n.d.", "n.d", "nd", "n/d", "n/a", "na", "non indicato", "non indicata", "tbd", "tba", "todo",
-    "da definire", "da compilare", "non specificato", "non specificata", "nessuno", "null", "none",
-    "-", "--", "...", "…", "?", "??", "xxx", "lorem ipsum", "vedi sopra", "come sopra", "da verificare",
-    "boh",
+    "nd", "na", "nonindicato", "nonindicata", "nonindicati", "nonindicate", "nonspecificato",
+    "nonspecificata", "tbd", "tba", "todo", "dadefinire", "dacompilare", "xxx", "loremipsum", "null",
+    "none", "nessuno", "boh", "vedisopra", "comesopra", "daverificare",
 }
+# Testi che CITANO la richiesta dell'utente: non sono controllati sulle frasi di conclusione (restano
+# controllati su campi e link); tutti gli altri testi liberi (reason, note, domande...) sì.
+QUOTED_PATHS = (re.compile(r"^\$\.request_summary$"), re.compile(r"^\$\.refusals\[\d+\]\.request$"))
 # Parti di nome di campo che indicano una conclusione: l'orchestratore non ne produce.
 FORBIDDEN_KEY_PARTS = (
     "conformit", "conformity", "complian", "conforme", "certific", "parere", "legal_opinion",
@@ -82,10 +89,11 @@ CONDITIONAL_HINT = re.compile(
 )
 LINK_RE = re.compile(r"https?://|\]\(|\.\./|\.md\b")
 QUESTION_ID = re.compile(r"^Q\d{1,3}$")
+RESOLVES_RE = re.compile(r"^(S\d{1,3})\.([1-9]\d{0,2})$")  # «S2.3» = terzo prerequisito del passo S2
 STEP_ID = re.compile(r"^S\d{1,3}$")
 
 TOP_KEYS = {"schema_version", "orchestrator", "request_summary", "outcome", "outcome_reason", "steps",
-            "questions", "not_covered", "referrals", "refusals"}
+            "questions", "not_covered", "referrals", "refusals", "notes"}
 STEP_KEYS = {"id", "order", "repo", "skill", "reason", "ready", "prerequisites", "waits_for", "condition",
              "overlap"}
 PREREQ_KEYS = {"item", "repo", "skill", "status", "note"}
@@ -135,6 +143,19 @@ def refs_of(data, role):
     return out
 
 
+def referral_targets(data):
+    """Destinatari ammessi di un rinvio: repo con role 'referral' (con le loro skill) più `referral_targets`
+    della mappa (altri orchestratori di questo repo, repo non nello snapshot): nome -> elenco di skill note
+    (vuoto = nessuna skill citabile, `skill` deve essere null)."""
+    out = {r: list(v.get("skills", [])) for r, v in _repos(data, "referral").items()}
+    extra = data.get("referral_targets")
+    if isinstance(extra, dict):
+        for name, sk in extra.items():
+            if isinstance(sk, list):
+                out.setdefault(name, list(sk))
+    return out
+
+
 def group_index(data):
     """ref di una skill-passo -> (id gruppo, etichetta candidato). I rinvii testuali non sono indicizzati."""
     idx = {}
@@ -148,10 +169,11 @@ def group_index(data):
 
 
 def is_placeholder(value):
+    """True se il valore INTERO è vuoto, non testuale o un segnaposto (non le etichette brevi descrittive)."""
     if not isinstance(value, str):
         return True
-    v = value.strip().lower().rstrip(".;:!")
-    return v == "" or v in PLACEHOLDERS or v + "." in PLACEHOLDERS
+    v = re.sub(r"[\W_]+", "", value.casefold())
+    return v == "" or v in PLACEHOLDERS
 
 
 def meaningful(value, min_words=1, min_chars=3):
@@ -163,7 +185,7 @@ def meaningful(value, min_words=1, min_chars=3):
     )
 
 
-def check_map(data, name=None):
+def check_map(data, name=None, root=ROOT):
     """Coerenza interna della mappa di un orchestratore (non legge i repo: lo fa check_snapshot)."""
     errs = []
     if not isinstance(data, dict):
@@ -195,6 +217,24 @@ def check_map(data, name=None):
             errs.append(f"mappa: repos.{r}: campi non previsti {sorted(extra)}")
     if not _repos(data, "steps"):
         errs.append("mappa: serve almeno un repo con role 'steps'")
+    targets = data.get("referral_targets", {})
+    if not isinstance(targets, dict):
+        errs.append("mappa: referral_targets deve essere un oggetto {nome: [skill note]}")
+    else:
+        for t, sk in targets.items():
+            if t in repos:
+                errs.append(f"mappa: referral_targets.{t} è già in repos (il ruolo di un repo è uno solo)")
+            if not isinstance(sk, list) or not all(isinstance(x, str) and x for x in sk):
+                errs.append(f"mappa: referral_targets.{t} deve essere un elenco di nomi di skill (anche vuoto)")
+            if name is not None and t == name:
+                errs.append(f"mappa: referral_targets non può contenere l'orchestratore stesso '{t}'")
+            if ORCHESTRATOR_RE.match(t):
+                if not (pathlib.Path(root) / t / MAP_REL).is_file():
+                    errs.append(f"mappa: referral_targets.{t} è un orchestratore che non esiste in questo repo")
+                elif sk:
+                    errs.append(f"mappa: referral_targets.{t}: un orchestratore non ha skill citabili (elenco vuoto)")
+    if data.get("questions_must_resolve") not in (None, True, False):
+        errs.append("mappa: questions_must_resolve deve essere true o false")
     steps_refs, ref_refs = refs_of(data, "steps"), refs_of(data, "referral")
     skills = data.get("skills")
     if not isinstance(skills, dict):
@@ -308,6 +348,8 @@ def _walk_values(node, path, errors):
     elif isinstance(node, str):
         if LINK_RE.search(node):
             errors.append(f"{path}: link, URL o percorsi non ammessi nel piano (le skill si citano per nome, come testo)")
+        if any(q.match(path) for q in QUOTED_PATHS):
+            return
         for sentence in re.split(r"(?<=[.;!?])\s+", node):
             if CONDITIONAL_HINT.search(sentence):
                 continue
@@ -379,11 +421,12 @@ def validate(plan, root=ROOT, data=None):
     steps, questions = plan.get("steps"), plan.get("questions")
     not_covered, referrals = plan.get("not_covered"), plan.get("referrals")
     refusals = plan.get("refusals", [])
+    notes = plan.get("notes", [])
     for lname, val in (("steps", steps), ("questions", questions), ("not_covered", not_covered),
-                       ("referrals", referrals), ("refusals", refusals)):
+                       ("referrals", referrals), ("refusals", refusals), ("notes", notes)):
         if not _is_list(val):
             errs.append(f"{lname}: deve essere un elenco (anche vuoto)")
-    if not all(_is_list(v) for v in (steps, questions, not_covered, referrals, refusals)):
+    if not all(_is_list(v) for v in (steps, questions, not_covered, referrals, refusals, notes)):
         return errs
     extra_top = set(plan) - TOP_KEYS
     if extra_top:
@@ -407,9 +450,11 @@ def validate(plan, root=ROOT, data=None):
             errs.append(f"{where}.text: domanda assente o segnaposto")
         elif q["text"].count("?") > 1:
             errs.append(f"{where}.text: una sola domanda per voce")
-        extra = set(q) - {"id", "text"}
+        extra = set(q) - {"id", "text", "resolves"}
         if extra:
             errs.append(f"{where}: campi non previsti {sorted(extra)}")
+        if "resolves" in q and not (_is_list(q["resolves"]) and all(isinstance(x, str) for x in q["resolves"])):
+            errs.append(f"{where}.resolves: deve essere un elenco di riferimenti «Sx.n» (passo e numero del prerequisito)")
 
     # --- passi
     step_index = {}   # ref -> posizione
@@ -459,8 +504,8 @@ def validate(plan, root=ROOT, data=None):
             pw = f"{where}.prerequisites[{j}]"
             if not isinstance(p, dict):
                 errs.append(f"{pw}: deve essere un oggetto"); continue
-            if not meaningful(p.get("item"), min_words=2, min_chars=8):
-                errs.append(f"{pw}.item: descrizione assente o segnaposto")
+            if not meaningful(p.get("item"), min_chars=2):
+                errs.append(f"{pw}.item: descrizione assente o segnaposto (è ammessa un'etichetta breve, per esempio «Cap table»)")
             if p.get("status") not in STATUSES:
                 errs.append(f"{pw}.status: '{p.get('status')}' fuori dal vocabolario skills-core")
             elif p["status"] in BLOCKING:
@@ -470,10 +515,13 @@ def validate(plan, root=ROOT, data=None):
                 errs.append(f"{pw}: repo e skill vanno indicati insieme oppure entrambi null (prerequisito che è un fatto)")
             elif pr is not None:
                 _ref_of(p, pw, steps_refs, referral_refs, errs)
+                if (pr, ps) == (s.get("repo"), s.get("skill")):
+                    errs.append(f"{pw}: una skill non è prerequisito di sé stessa; un esito già in possesso dell'utente "
+                                "(anche della stessa famiglia di analisi) si riporta come fatto con repo e skill null, stato DICHIARATO e nota sulla fonte")
                 if p.get("status") == "VERIFICATO":
                     errs.append(f"{pw}.status: VERIFICATO non ammesso per l'esito di una skill (l'orchestratore non lo esamina): usare DICHIARATO con nota sulla fonte")
             note = p.get("note")
-            if note is not None and not meaningful(note, min_words=2, min_chars=8):
+            if note is not None and not meaningful(note, min_chars=3):
                 errs.append(f"{pw}.note: usare null invece di un segnaposto")
             extra = set(p) - PREREQ_KEYS
             if extra:
@@ -485,6 +533,24 @@ def validate(plan, root=ROOT, data=None):
             errs.append(f"steps.order: atteso 1..{len(steps)} nell'ordine dell'elenco (trovato {orders})")
     else:
         errs.append("steps.order: deve essere un intero")
+
+    # --- note (segnalazioni su un passo)
+    notes_by_step = {}
+    step_ids = {s.get("id") for s in steps if isinstance(s, dict)}
+    for i, n in enumerate(notes):
+        w = f"notes[{i}]"
+        if not isinstance(n, dict):
+            errs.append(f"{w}: deve essere un oggetto"); continue
+        if n.get("step") not in step_ids:
+            errs.append(f"{w}.step: deve essere l'id di un passo del piano")
+        if not meaningful(n.get("text"), min_words=3, min_chars=10):
+            errs.append(f"{w}.text: testo della nota assente o segnaposto")
+        extra = set(n) - {"step", "text"}
+        if extra:
+            errs.append(f"{w}: campi non previsti {sorted(extra)}")
+        if isinstance(n.get("text"), str):
+            notes_by_step.setdefault(n.get("step"), []).append(n["text"])
+    own_blocking_here = {}
 
     # --- prerequisiti della mappa e dipendenze
     step_keys = {}
@@ -501,10 +567,22 @@ def validate(plan, root=ROOT, data=None):
         by_ref = {ref(p["repo"], p["skill"]): p for p in prereqs
                   if isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)}
         dependent_not_ready = False
-        for dep in rule.get("recommends", []):
+        recommends, requires = rule.get("recommends", []), rule.get("requires", [])
+        # Un esito solo consigliato (`recommends`, non `requires`) non blocca `ready`, ma va segnalato in `notes`
+        # se non è pronto; i fatti (repo e skill null) e gli esiti obbligatori bloccano con la regola più severa.
+        own_blocking = [p for p in prereqs if p.get("status") in BLOCKING and not (
+            isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)
+            and ref(p["repo"], p["skill"]) in recommends and ref(p["repo"], p["skill"]) not in requires)]
+        rec_unready = sorted({ref(p["repo"], p["skill"]) for p in prereqs if p.get("status") in BLOCKING
+                              and isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)
+                              and ref(p["repo"], p["skill"]) in recommends and ref(p["repo"], p["skill"]) not in requires})
+        for dep in recommends:
             if dep in step_index and step_index[dep] > i:
                 errs.append(f"{where}: ordine errato, '{dep}' deve precedere")
-        for dep in rule.get("requires", []):
+            elif dep in step_index and isinstance(steps[step_index[dep]], dict) and steps[step_index[dep]].get("ready") is False \
+                    and dep not in rec_unready:
+                rec_unready.append(dep)
+        for dep in requires:
             entry = by_ref.get(dep)
             if dep in step_index:
                 if step_index[dep] > i:
@@ -515,21 +593,91 @@ def validate(plan, root=ROOT, data=None):
                 errs.append(f"{where}: prerequisito '{dep}' né nel piano né dichiarato in prerequisites")
             elif entry.get("status") in BLOCKING:
                 pass  # gestito sotto: il passo non è pronto
-            elif not meaningful(entry.get("note"), min_words=2, min_chars=8):
+            elif not meaningful(entry.get("note"), min_chars=3):
                 errs.append(f"{where}: prerequisito '{dep}' già noto richiede una nota sulla fonte (l'utente lo dichiara)")
         ready = s.get("ready")
+        own_blocking_here[i] = bool(own_blocking)
         if ready is True:
-            if blocking.get(i):
+            if own_blocking:
                 errs.append(f"{where}: ready=true con prerequisito MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI o IPOTESI")
+            for dep in rec_unready:
+                if not any(dep in t for t in notes_by_step.get(s.get("id"), [])):
+                    errs.append(f"{where}: ready=true ma l'esito o il passo consigliato prima '{dep}' non è pronto: "
+                                f"aggiungere in notes una nota per il passo {s.get('id')} che citi '{dep}'")
             if dependent_not_ready:
                 errs.append(f"{where}: ready=true ma un prerequisito del piano non è pronto")
             if s.get("waits_for"):
                 errs.append(f"{where}: ready=true non può attendere domande")
         elif ready is False:
-            if not (blocking.get(i) or dependent_not_ready):
-                errs.append(f"{where}: ready=false senza prerequisito bloccante (stato bloccante o passo precedente non pronto)")
+            if not (own_blocking or dependent_not_ready):
+                errs.append(f"{where}: ready=false senza prerequisito bloccante (un fatto o un esito obbligatorio con stato bloccante, "
+                            "oppure un passo obbligatorio precedente non pronto: un esito solo consigliato non blocca)")
             if not s.get("waits_for"):
                 errs.append(f"{where}: passo non pronto senza domanda in questions (waits_for vuoto)")
+
+    # --- domande e prerequisiti: `resolves` («S2.3» = terzo prerequisito del passo S2)
+    must_resolve = bool(data.get("questions_must_resolve"))
+    resolver = {}  # (id passo, n) -> id domanda
+    waits_of = {s.get("id"): set(s.get("waits_for") or []) for s in steps
+                if isinstance(s, dict) and _is_list(s.get("waits_for"))}
+    step_by_id = {s.get("id"): (i, s) for i, s in enumerate(steps) if isinstance(s, dict)}
+
+    def blocks_here(sid, n):
+        """True se il prerequisito n (da 1) del passo `sid` blocca ready (fatto o esito obbligatorio)."""
+        if sid not in step_by_id:
+            return None
+        i, st = step_by_id[sid]
+        pre = st.get("prerequisites")
+        if not (_is_list(pre) and 1 <= n <= len(pre) and isinstance(pre[n - 1], dict)):
+            return None
+        p = pre[n - 1]
+        if p.get("status") not in BLOCKING:
+            return False
+        k = step_keys.get(i)
+        rule = routing.get(k, {}) if k in steps_refs else {}
+        pk = ref(p["repo"], p["skill"]) if isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str) else None
+        return not (pk in rule.get("recommends", []) and pk not in rule.get("requires", []))
+
+    for qi, q in enumerate(questions):
+        if not isinstance(q, dict):
+            continue
+        res = q.get("resolves")
+        w = f"questions[{qi}]"
+        if must_resolve and steps and not res:
+            errs.append(f"{w}.resolves: obbligatorio (elenco dei prerequisiti «Sx.n» che la risposta sblocca) quando il piano ha passi")
+        if must_resolve and not steps and res:
+            errs.append(f"{w}.resolves: deve essere vuoto o assente se il piano non ha passi")
+        for r in res if _is_list(res) else []:
+            m = RESOLVES_RE.match(r) if isinstance(r, str) else None
+            if not m:
+                errs.append(f"{w}.resolves: '{r}' non è un riferimento «Sx.n»"); continue
+            sid, n = m.group(1), int(m.group(2))
+            b = blocks_here(sid, n)
+            if b is None:
+                errs.append(f"{w}.resolves: '{r}' non esiste nel piano")
+            elif b is False:
+                errs.append(f"{w}.resolves: '{r}' non è un prerequisito bloccante (la risposta non sblocca nulla)")
+            else:
+                if (sid, n) in resolver and resolver[(sid, n)] != q.get("id"):
+                    errs.append(f"{w}.resolves: '{r}' è già oggetto della domanda '{resolver[(sid, n)]}' (una domanda per voce)")
+                resolver[(sid, n)] = q.get("id")
+                if q.get("id") not in waits_of.get(sid, set()):
+                    errs.append(f"{w}.resolves: '{r}' ma il passo {sid} non attende la domanda '{q.get('id')}' (waits_for)")
+    if must_resolve:
+        for sid, (i, st) in step_by_id.items():
+            pre = st.get("prerequisites")
+            if st.get("ready") is not False or not _is_list(pre):
+                continue
+            for n in range(1, len(pre) + 1):
+                if blocks_here(sid, n) and (sid, n) not in resolver:
+                    errs.append(f"steps[{i}].prerequisites[{n - 1}] ({sid}.{n}): prerequisito bloccante senza domanda che lo risolva "
+                                "(indicarlo in questions[].resolves)")
+            earlier = {(a, b) for (a, b) in resolver if step_by_id.get(a, (len(steps),))[0] <= i}
+            own = {resolver[(a, b)] for (a, b) in earlier if a == sid}
+            inherited = {resolver[(a, b)] for (a, b) in earlier}
+            for wq in waits_of.get(sid, set()):
+                if wq in qids and wq not in (own if own else inherited):
+                    errs.append(f"steps[{i}].waits_for: la domanda '{wq}' non risolve alcun prerequisito bloccante di {sid}")
 
     # --- sovrapposizioni (matrice: bozza, scelta sempre PROPOSTA)
     present = {}  # gruppo -> {etichetta candidato: [indici passo]}
@@ -606,17 +754,22 @@ def validate(plan, root=ROOT, data=None):
         extra = set(n) - {"topic", "reason"}
         if extra:
             errs.append(f"{w}: campi non previsti {sorted(extra)}")
+    targets = referral_targets(data)
     for i, r in enumerate(referrals):
         w = f"referrals[{i}]"
         if not isinstance(r, dict):
             errs.append(f"{w}: deve essere un oggetto"); continue
         repo, rskill = r.get("repo"), r.get("skill")
         if not meaningful(repo, min_chars=4):
-            errs.append(f"{w}.repo: nome del repo assente o segnaposto")
+            errs.append(f"{w}.repo: nome del repo assente o segnaposto (obbligatorio, dall'elenco dei rinvii della mappa)")
         elif repo.strip() in step_repos:
             errs.append(f"{w}.repo: '{repo}' è coperto da questo orchestratore: la skill è un passo, non un rinvio")
-        elif repo in _repos(data, "referral") and rskill is not None and ref(repo, rskill) not in referral_refs:
-            errs.append(f"{w}.skill: '{ref(repo, rskill)}' non è nello snapshot dei rinvii (aggiornare lo snapshot o usare null)")
+        elif repo.strip() not in targets:
+            errs.append(f"{w}.repo: '{repo}' non è nell'elenco dei repo di rinvio della mappa "
+                        f"({sorted(targets)}): niente nomi dalla memoria")
+        elif rskill is not None and rskill not in targets[repo.strip()]:
+            errs.append(f"{w}.skill: '{ref(repo, rskill)}' non è nello snapshot dei rinvii della mappa (usare null: il nome della skill "
+                        "di un altro repo non si inventa)")
         if rskill is not None and not meaningful(rskill, min_chars=3):
             errs.append(f"{w}.skill: nome assente/segnaposto (usare null se ignoto)")
         if not meaningful(r.get("note"), min_words=3, min_chars=15):

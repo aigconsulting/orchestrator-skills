@@ -273,6 +273,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "version": 1,
   "orchestrator": "funding-orchestrator",
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
+  "referral_targets": {"finance-orchestrator": []},
   "repos": {
     "business-funding-skills": {"role": "steps", "commit": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
       "skills": ["business-application-drafter", "business-application-planner", "business-application-reviewer", "business-award-contract-manager", "business-closure-obligations", "business-execution-reporting", "business-funding-classifier", "business-funding-eligibility-checker", "business-funding-financial-comparator", "business-funding-opportunity-finder", "business-grants", "business-internationalization", "business-investment-due-diligence", "business-investment-readiness", "business-post-submission-tracker", "business-project-designer", "business-soft-loans", "business-startup-incubation", "business-submission-checker", "business-venture-capital"]},

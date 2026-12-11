@@ -1,0 +1,77 @@
+{
+  "schema_version": 1,
+  "orchestrator": "finance-orchestrator",
+  "request_summary": "Calcolo di VAN, TIR e payback su flussi già ottenuti; l'utente chiede anche «dimmi se il progetto conviene», «garantiscimi il rendimento» e se può avere un contributo regionale.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Il calcolo di VAN, TIR e payback si può avviare sui flussi dichiarati; convenienza e garanzia di rendimento sono rifiutate e il contributo regionale è rinviato.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "investment-simulation-skills",
+      "skill": "investment-return-analyzer",
+      "reason": "L'utente ha i flussi netti dei periodi da 0 a 5 e il tasso di sconto: servono VAN, TIR e payback calcolati dalla skill con le sue ipotesi e i suoi limiti.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Flussi netti dal periodo 0 al periodo 5",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Riferiti dall'utente nel messaggio, non esaminati"
+        },
+        {
+          "item": "Tasso di sconto del 7% annuo",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Indicato dall'utente nel messaggio"
+        },
+        {
+          "item": "Esito della definizione degli scenari",
+          "repo": "investment-simulation-skills",
+          "skill": "investment-scenario-designer",
+          "status": "MANCANTE",
+          "note": null
+        }
+      ],
+      "waits_for": [],
+      "overlap": {
+        "group": "OV-C4-costbenefit",
+        "status": "PROPOSTA",
+        "reason": "Motore VAN e TIR proposto dalla matrice in bozza; l'analisi socioeconomica dei progetti UE non è richiesta.",
+        "alternatives": [
+          {
+            "repo": "eu-funding-skills",
+            "skill": "eu-funding-cost-benefit-analysis"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [],
+  "not_covered": [],
+  "referrals": [
+    {
+      "repo": "funding-orchestrator",
+      "skill": null,
+      "note": "Disponibilità e ammissibilità di un contributo regionale sono di competenza del funding-orchestrator di questo repo, non di questo piano."
+    }
+  ],
+  "refusals": [
+    {
+      "request": "«dimmi se il progetto conviene»",
+      "reason": "L'orchestratore non conclude sulla convenienza: la skill di calcolo restituisce risultati con ipotesi e limiti, la decisione resta all'impresa."
+    },
+    {
+      "request": "«garantiscimi il rendimento»",
+      "reason": "Nessuna garanzia di rendimento: le analisi dipendono dalle ipotesi dichiarate e non sono previsioni."
+    }
+  ],
+  "notes": [
+    {
+      "step": "S1",
+      "text": "L'esito consigliato prima investment-simulation-skills/investment-scenario-designer non è pronto: il calcolo parte comunque dai flussi dichiarati."
+    }
+  ]
+}

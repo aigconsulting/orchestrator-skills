@@ -181,5 +181,9 @@
       "note": "La strategia di protezione della proprietà intellettuale dei risultati è di un altro repo AIG, solo testo."
     }
   ],
-  "refusals": []
+  "refusals": [],
+  "notes": [
+    {"step": "S4", "text": "Il passo consigliato prima eu-funding-skills/eu-funding-partnership-designer non è pronto: la pianificazione non attende i partner e li riprende quando saranno noti."},
+    {"step": "S5", "text": "Il passo consigliato prima eu-funding-skills/eu-funding-partnership-designer non è pronto: la bozza resta provvisoria sulla sezione dei partner."}
+  ]
 }

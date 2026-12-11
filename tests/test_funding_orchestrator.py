@@ -278,7 +278,10 @@ class GatesBeforeDesign(Rule):
             for i in (3, 4, 5):
                 ready_all[i]["ready"] = False
                 ready_all[i]["waits_for"] = ["Q1"]
-            ok = plan(ready_all, outcome="PARZIALE", reason="Attende la dimensione dell'impresa.", questions=Q1)
+            # (e) un passo pronto dopo un passo consigliato non pronto lo segnala in una nota
+            note = {"step": ready_all[2]["id"],
+                    "text": f"Il passo consigliato prima {ready_all[1]['repo']}/{ready_all[1]['skill']} non è pronto: si riprende dopo."}
+            ok = plan(ready_all, outcome="PARZIALE", reason="Attende la dimensione dell'impresa.", questions=Q1, notes=[note])
             self.assertValid(ok)
 
     def test_planner_needs_the_same_gates(self):

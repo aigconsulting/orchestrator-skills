@@ -14,8 +14,9 @@ Il piano è un file JSON validabile con `python3 scripts/validate_routing_plan.p
 | `steps` | elenco | passi in ordine di esecuzione, vedi sotto; può essere vuoto se non c'è nulla da instradare (rifiuto, fuori dominio, solo rinvio) |
 | `questions` | elenco | al massimo 3 domande per volta, ciascuna `{id: "Q1", text}` con una sola domanda |
 | `not_covered` | elenco | `{topic, reason}` per i temi che nessuna skill dei repo coperti copre (`NON_COPERTO`) |
-| `referrals` | elenco | `{repo, skill, note}`: rinvio ad altro dominio AIG, solo testo (`skill` è `null` se ignota); `repo` può essere il nome di un altro orchestratore di questo repo (per esempio `finance-orchestrator`); mai link, mai passo pronto; `business-funding-skills` e `eu-funding-skills` sono coperti da questo orchestratore e non sono rinvii |
+| `referrals` | elenco | `{repo, skill, note}`: rinvio ad altro dominio AIG, solo testo (`skill` è `null` se ignota); `repo` è obbligatorio e va scelto fra i destinatari dichiarati nella mappa (`referral_targets` e repo con ruolo `referral`; per esempio `finance-orchestrator`, con `skill` null); mai link, mai passo pronto; `business-funding-skills` e `eu-funding-skills` sono coperti da questo orchestratore e non sono rinvii |
 | `refusals` | elenco, facoltativo | `{request, reason}` per le conclusioni e le azioni esterne richieste e rifiutate (ammissibilità, aiuti di Stato, concessione, probabilità di successo, garanzia, attestato, parere, invio, firma) |
+| `notes` | elenco, facoltativo | `{step, text}`: nota su un passo (id del passo); obbligatoria per un passo pronto se un esito o un passo consigliato prima (`recommends`) non è pronto, citandone `repo/skill` |
 
 ## Passo
 
