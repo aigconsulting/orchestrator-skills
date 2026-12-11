@@ -4,28 +4,28 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 
 | Repo | Ruolo | Skill | `main` | Orchestratori (passi) | Orchestratori (rinvio) |
 | --- | --- | --- | --- | --- | --- |
-| `GDPR-skills` | skills | 14 | `7e251ae0447e` | - | `finance-orchestrator`, `funding-orchestrator` |
-| `ai-act-skills` | skills | 15 | `26a234726d40` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `GDPR-skills` | skills | 15 | `e78d0739c87b` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `ai-act-skills` | skills | 16 | `7ca4c57c57be` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `business-funding-skills` | skills | 20 | `ff57b0f4c2db` | `funding-orchestrator` | `finance-orchestrator` |
 | `design-italia-skills` | skills | 16 | `01ecb4c97b8a` | - | - |
-| `digital-transformation-skills` | skills | 5 | `3cb340baafc0` | - | - |
+| `digital-transformation-skills` | skills | 5 | `f11764b173d9` | - | - |
 | `eu-funding-skills` | skills | 43 | `d6aa2d7c4339` | `funding-orchestrator` | `finance-orchestrator` |
-| `financial-analysis-skills` | skills | 5 | `dbf30acc584d` | `finance-orchestrator` | - |
-| `innovation-skills` | skills | 5 | `3b3d4c4e40ee` | - | `funding-orchestrator` |
-| `intellectual-property-skills` | skills | 5 | `1654a92f63bb` | - | `finance-orchestrator`, `funding-orchestrator` |
-| `internationalization-skills` | skills | 5 | `8a094746c56a` | - | `finance-orchestrator`, `funding-orchestrator` |
-| `investment-simulation-skills` | skills | 7 | `d35b7149bcc3` | `finance-orchestrator` | - |
+| `financial-analysis-skills` | skills | 5 | `698f37215622` | `finance-orchestrator` | - |
+| `innovation-skills` | skills | 5 | `c9ca96ece3f3` | - | `funding-orchestrator` |
+| `intellectual-property-skills` | skills | 5 | `59be3af9a5bb` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `internationalization-skills` | skills | 5 | `51fd37f967a9` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `investment-simulation-skills` | skills | 7 | `9982f717ba29` | `finance-orchestrator` | - |
 | `orchestrator-skills` | orchestrators | 2 | - | - | - |
 | `risk-management-skills` | skills | 5 | `f38a0e829086` | `finance-orchestrator` | `funding-orchestrator` |
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
-| `strategic-marketing-skills` | skills | 5 | `e0c26ac7ab8d` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `strategic-marketing-skills` | skills | 5 | `83cd2eeca188` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `training-skills` | skills | 8 | `186bab13754f` | - | `funding-orchestrator` |
-| `venture-capital-skills` | skills | 5 | `dbacd0ca8fb4` | `finance-orchestrator` | - |
+| `venture-capital-skills` | skills | 5 | `536b52c5f0f1` | `finance-orchestrator` | - |
 
 ## Skill per repo
 
-- `GDPR-skills` (14): `gdpr-breach`, `gdpr-cookies-marketing`, `gdpr-data-subject-rights`, `gdpr-dpia`, `gdpr-dpo`, `gdpr-international-transfers`, `gdpr-italy`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-orchestrator`, `gdpr-processors`, `gdpr-ropa`, `gdpr-scope-roles`, `gdpr-security`
-- `ai-act-skills` (15): `ai-act-agid-pa`, `ai-act-conformity`, `ai-act-deadlines`, `ai-act-fria`, `ai-act-governance`, `ai-act-gpai`, `ai-act-high-risk-controls`, `ai-act-italy`, `ai-act-monitoring-incidents`, `ai-act-operator-roles`, `ai-act-orchestrator`, `ai-act-prohibited-practices`, `ai-act-risk-classifier`, `ai-act-scope`, `ai-act-transparency`
+- `GDPR-skills` (15): `gdpr-breach`, `gdpr-cookies-marketing`, `gdpr-data-subject-rights`, `gdpr-dpia`, `gdpr-dpo`, `gdpr-garante-proceedings`, `gdpr-international-transfers`, `gdpr-italy`, `gdpr-lawful-basis`, `gdpr-notices`, `gdpr-orchestrator`, `gdpr-processors`, `gdpr-ropa`, `gdpr-scope-roles`, `gdpr-security`
+- `ai-act-skills` (16): `ai-act-agid-pa`, `ai-act-conformity`, `ai-act-deadlines`, `ai-act-enforcement`, `ai-act-fria`, `ai-act-governance`, `ai-act-gpai`, `ai-act-high-risk-controls`, `ai-act-italy`, `ai-act-monitoring-incidents`, `ai-act-operator-roles`, `ai-act-orchestrator`, `ai-act-prohibited-practices`, `ai-act-risk-classifier`, `ai-act-scope`, `ai-act-transparency`
 - `business-funding-skills` (20): `business-application-drafter`, `business-application-planner`, `business-application-reviewer`, `business-award-contract-manager`, `business-closure-obligations`, `business-execution-reporting`, `business-funding-classifier`, `business-funding-eligibility-checker`, `business-funding-financial-comparator`, `business-funding-opportunity-finder`, `business-grants`, `business-internationalization`, `business-investment-due-diligence`, `business-investment-readiness`, `business-post-submission-tracker`, `business-project-designer`, `business-soft-loans`, `business-startup-incubation`, `business-submission-checker`, `business-venture-capital`
 - `design-italia-skills` (16): `italia-accessibility`, `italia-ai-assistant-designer`, `italia-app-designer`, `italia-content-design`, `italia-conversational-ui`, `italia-data-visualization`, `italia-design-orchestrator`, `italia-design-reviewer`, `italia-design-system`, `italia-document-designer`, `italia-infographic-designer`, `italia-presentation-designer`, `italia-responsive-design`, `italia-ui-components`, `italia-visual-communication`, `italia-web-designer`
 - `digital-transformation-skills` (5): `digital-adoption-reviewer`, `digital-architecture-planner`, `digital-maturity-assessor`, `digital-process-designer`, `digital-roadmap-designer`

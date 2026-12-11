@@ -10,10 +10,10 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 
 | Repo | Ruolo | Commit di main (snapshot) | Skill |
 | --- | --- | --- | --- |
-| `investment-simulation-skills` | passi | `d35b7149bcc32ee42faac2bc2d4ab372a056ef14` | 7 |
-| `financial-analysis-skills` | passi | `dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc` | 5 |
+| `investment-simulation-skills` | passi | `9982f717ba29fbcdb1c1d30a998675696d73457c` | 7 |
+| `financial-analysis-skills` | passi | `698f372156220856d4494c92b7cce257b17b4eff` | 5 |
 | `risk-management-skills` | passi | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 |
-| `venture-capital-skills` | passi | `dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e` | 5 |
+| `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
 | `business-funding-skills` | solo rinvio testuale | `ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
 | `eu-funding-skills` | solo rinvio testuale | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 2 citate |
 
@@ -133,13 +133,13 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "plan_rules": {"questions_resolve": true, "blocking_needs_question": true},
   "referral_repos": {"funding-orchestrator": [], "GDPR-skills": [], "ai-act-skills": [], "intellectual-property-skills": [], "strategic-marketing-skills": [], "internationalization-skills": []},
   "repos": {
-    "investment-simulation-skills": {"role": "steps", "commit": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
+    "investment-simulation-skills": {"role": "steps", "commit": "9982f717ba29fbcdb1c1d30a998675696d73457c",
       "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},
-    "financial-analysis-skills": {"role": "steps", "commit": "dbf30acc584d71c20a3e5bbfdf9f5e0dafe211fc",
+    "financial-analysis-skills": {"role": "steps", "commit": "698f372156220856d4494c92b7cce257b17b4eff",
       "skills": ["financial-business-plan-designer", "financial-cash-management", "financial-debt-sustainability", "financial-performance-reviewer", "financial-statement-analyzer"]},
     "risk-management-skills": {"role": "steps", "commit": "f38a0e829086e09ace3447c8cdc08a2130baae84",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
-    "venture-capital-skills": {"role": "steps", "commit": "dbacd0ca8fb4e5bf6c32dd115c43b57200314c5e",
+    "venture-capital-skills": {"role": "steps", "commit": "536b52c5f0f1def0c6dda1a5002d36b163280435",
       "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
     "business-funding-skills": {"role": "referral", "commit": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
       "skills": ["business-application-drafter", "business-funding-financial-comparator", "business-investment-due-diligence", "business-investment-readiness", "business-soft-loans", "business-venture-capital"]},
