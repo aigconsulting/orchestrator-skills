@@ -69,6 +69,18 @@ jobs:
           repository: aigconsulting/intellectual-property-skills
           ref: 59be3af9a5bb13fd6719d387af97ebca62f8ef9e
           path: .snapshot/intellectual-property-skills
+      - name: Checkout cybersecurity-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/cybersecurity-skills
+          ref: 1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8
+          path: .snapshot/cybersecurity-skills
+      - name: Checkout GDPR-skills (snapshot)
+        uses: actions/checkout@v4
+        with:
+          repository: aigconsulting/GDPR-skills
+          ref: e78d0739c87b1fa732c7cd6410187dbee4825075
+          path: .snapshot/GDPR-skills
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4
         with:
