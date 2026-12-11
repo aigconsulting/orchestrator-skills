@@ -1,0 +1,102 @@
+{
+  "schema_version": 1,
+  "orchestrator": "finance-orchestrator",
+  "request_summary": "Una società vuole fare un round pre-seed e chiede cosa preparare prima di parlare con gli investitori.",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "La skill di preparazione al round è determinata, ma mancano attività, giurisdizione, importo del round e metriche: il passo non è pronto. I dati bloccanti sono più di 3: oggi si pongono 3 domande.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "venture-capital-skills",
+      "skill": "vc-investment-readiness",
+      "reason": "Prima del contatto con gli investitori serve capire quali evidenze di business model, trazione, governance e documenti vanno preparate per un round.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "item": "Stadio: pre-seed",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Indicato dall'utente nel messaggio"
+        },
+        {
+          "item": "Attività e settore della società",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        },
+        {
+          "item": "Giurisdizione della società",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        },
+        {
+          "item": "Importo che si intende raccogliere",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        },
+        {
+          "item": "Metriche di trazione disponibili",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        }
+      ],
+      "waits_for": [
+        "Q1",
+        "Q2",
+        "Q3"
+      ],
+      "overlap": {
+        "group": "OV-C3-readiness",
+        "status": "PROPOSTA",
+        "reason": "La matrice (bozza non approvata) non indica un riferimento; si propone la skill del repo dedicato al venture capital, l'altra resta alternativa.",
+        "alternatives": [
+          {
+            "repo": "business-funding-skills",
+            "skill": "business-investment-readiness"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Di cosa si occupa la società e in quale settore opera?",
+      "resolves": [
+        "S1.2"
+      ]
+    },
+    {
+      "id": "Q2",
+      "text": "In quale giurisdizione è costituita la società?",
+      "resolves": [
+        "S1.3"
+      ]
+    },
+    {
+      "id": "Q3",
+      "text": "Quanto capitale intendi raccogliere nel round?",
+      "resolves": [
+        "S1.4"
+      ]
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refusals": [],
+  "notes": [
+    {
+      "step": "S1",
+      "text": "Il prerequisito S1.5 (Metriche di trazione disponibili) resta MANCANTE e sarà chiesto al giro successivo: oggi le domande sono già 3, scelte fra quelle che sbloccano il passo."
+    }
+  ]
+}

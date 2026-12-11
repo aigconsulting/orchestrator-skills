@@ -667,17 +667,17 @@ class EvalFix1RecommendsAndReady(Rule):
         for st in ("DICHIARATO", "NON_APPLICABILE", "DECISIONE_APPROVATA", "PROPOSTA"):
             self.assertValid(simple([step("S1", 1, *STMT, prereqs=[fact("Bilanci dell'esercizio", st)])]))
 
-    def test_recommended_outcome_does_not_block_ready_but_needs_a_note(self):
+    def test_recommended_skill_absent_from_the_plan_needs_no_note(self):
+        # seconda prova (8): la nota è obbligatoria solo se la skill preferibile è NEL piano e non pronta; se è assente dal
+        # piano nessuna nota, anche se l'utente la registra fra i prerequisiti con uno stato bloccante (non blocca `ready`).
         pre = [fact("Flussi netti dal periodo 0", "DICHIARATO", "Riferiti dall'utente"),
                {"item": "Esito degli scenari", "repo": IS, "skill": "investment-scenario-designer", "status": "MANCANTE", "note": None}]
         ov_ = ov("OV-C4-costbenefit", EU, "eu-funding-cost-benefit-analysis")
         p = simple([step("S1", 1, *self.RET, prereqs=pre, overlap=ov_)])
-        self.assertRejected(p, "aggiungere in notes una nota per il passo S1")
+        self.assertValid(p)
         p["notes"] = [self.note("S1", self.SCEN)]
         self.assertValid(p)
-        p["notes"] = [{"step": "S1", "text": "Nota generica che non cita alcuna skill consigliata."}]
-        self.assertRejected(p, "aggiungere in notes")
-        p["notes"] = [self.note("S1", self.SCEN)]
+        # ma un esito consigliato non blocca ready: con la sola voce `MANCANTE` di una skill consigliata il passo non può essere non pronto
         p["steps"][0]["ready"] = False; p["steps"][0]["waits_for"] = ["Q1"]
         p.update(outcome="BLOCCATO_DA_DATI", outcome_reason="Attende un dato che non esiste qui.", questions=Q1)
         self.assertRejected(p, "ready=false senza prerequisito bloccante")
@@ -834,6 +834,90 @@ class EvalFix1QuestionsResolve(Rule):
         self.assertValid(p)
         p["questions"] = [dict(Q1[0], resolves=["S1.7"])]
         self.assertRejected(p, "non esiste nel piano")
+
+
+class SecondTrialMoreThanThreeBlocking(Rule):
+    """Seconda prova (1): con più di 3 prerequisiti bloccanti le domande sono esattamente 3 e il resto è citato da una nota."""
+    NOTE = {"step": "S1", "text": "Il prerequisito S1.4 (importo del round) sarà chiesto al giro successivo: oggi le domande sono già 3."}
+
+    def three_blocking(self, n_blocking=4):
+        items = ["Attività e settore della società", "Giurisdizione della società", "Importo che si intende raccogliere", "Metriche di trazione disponibili"]
+        pre = [fact("Stadio del round", "DICHIARATO", "Messaggio dell'utente")] + [fact(i, "MANCANTE") for i in items[:n_blocking]]
+        # riferimenti: S1.2 .. S1.(n+1) sono bloccanti
+        s1 = step("S1", 1, VC, "vc-investment-readiness", ready=False, prereqs=pre, waits=["Q1", "Q2", "Q3"],
+                  overlap=ov("OV-C3-readiness", BF, "business-investment-readiness"))
+        qs = [{"id": f"Q{i}", "text": t_, "resolves": [f"S1.{i + 1}"]} for i, t_ in
+              enumerate(["Di che cosa si occupa la società e in quale settore?", "In quale giurisdizione è costituita la società?",
+                         "Quanto capitale intendi raccogliere nel round?"], 1)]
+        return simple([s1], outcome="BLOCCATO_DA_DATI", reason="Nessun passo è pronto: mancano dati sulla società e sul round.",
+                      questions=qs, notes=[{"step": "S1", "text": "Il prerequisito S1.5 (Metriche di trazione disponibili) sarà chiesto al giro successivo: oggi le domande sono già 3."}])
+
+    def test_four_blocking_three_questions_with_note_accepted(self):
+        self.assertValid(self.three_blocking(4), data=DATA)
+
+    def test_fewer_than_three_questions_still_need_one_per_blocking_prerequisite(self):
+        p = self.three_blocking(4)
+        p["questions"].pop(); p["steps"][0]["waits_for"] = ["Q1", "Q2"]
+        self.assertRejected(p, "prerequisito bloccante senza domanda", data=DATA)
+
+    def test_missing_note_rejected(self):
+        p = self.three_blocking(4); del p["notes"]
+        self.assertRejected(p, "prerequisito bloccante senza domanda", data=DATA)
+        p["notes"] = [{"step": "S1", "text": "Alcuni dati saranno chiesti al giro successivo, ma questa nota non li cita."}]
+        self.assertRejected(p, "prerequisito bloccante senza domanda", data=DATA)
+
+    def test_note_may_cite_the_item_label_or_belong_to_the_plan(self):
+        p = self.three_blocking(4)
+        p["notes"] = [{"step": None, "text": "Le metriche di trazione disponibili saranno chieste al giro successivo (limite di 3 domande)."}]
+        self.assertValid(p, data=DATA)
+        # una nota di un altro passo non vale
+        p2 = self.three_blocking(4)
+        p2["steps"].append(step("S2", 2, VC, "vc-cap-table-simulator", ready=False, prereqs=[fact("Cap table", "MANCANTE")], waits=["Q1"]))
+        p2["notes"] = [{"step": "S2", "text": "Il prerequisito S1.5 sarà chiesto al giro successivo."}]
+        self.assertTrue(any(e.startswith("steps[0].prerequisites[4]") and "senza domanda" in e for e in errors(p2, DATA)))
+        p2["notes"] = [{"step": "S1", "text": "Il prerequisito S1.5 sarà chiesto al giro successivo."}]
+        self.assertFalse(any(e.startswith("steps[0].prerequisites[4]") for e in errors(p2, DATA)))
+
+    def test_note_must_not_match_a_longer_reference(self):
+        p = self.three_blocking(4)
+        p["notes"] = [{"step": "S1", "text": "Il prerequisito S1.51 sarà chiesto al giro successivo, come anche S1.50."}]
+        self.assertRejected(p, "prerequisito bloccante senza domanda", data=DATA)
+
+
+class SecondTrialStatesAndRecommends(Rule):
+    """Seconda prova (2) e (8): esito di un passo del piano come prerequisito; skill consigliata assente dal piano."""
+    CTX = (RM, "risk-context-designer")
+    ID_ = (RM, "risk-identification")
+
+    def chain(self, status="PROPOSTA"):
+        s1 = step("S1", 1, *self.CTX, ready=False, prereqs=[fact("Orizzonte temporale", "MANCANTE")], waits=["Q1"],
+                  overlap=ov("OV-C5-risk", EU, "eu-funding-risk-manager"))
+        pre = [{"item": "Esito della definizione del contesto di rischio", "repo": RM, "skill": "risk-context-designer",
+                "status": status, "note": None}]
+        s2 = step("S2", 2, *self.ID_, ready=False, prereqs=pre, waits=["Q1"])
+        q = [{"id": "Q1", "text": "Su quale orizzonte temporale vuoi analizzare il rischio?", "resolves": ["S1.1"]}]
+        return simple([s1, s2], outcome="BLOCCATO_DA_DATI", reason="Nessun passo è pronto: manca l'orizzonte.", questions=q)
+
+    def test_outcome_of_an_unexecuted_plan_step_is_proposta(self):
+        self.assertValid(self.chain("PROPOSTA"), data=DATA)
+
+    def test_outcome_of_an_unexecuted_plan_step_is_never_verificato(self):
+        self.assertRejected(self.chain("VERIFICATO"), "VERIFICATO non ammesso", data=DATA)
+
+    def test_recommended_skill_not_in_plan_needs_no_note_but_one_in_plan_and_not_ready_does(self):
+        # return-analyzer consiglia cash-flow-simulator: assente dal piano, nessuna nota
+        ov_ = ov("OV-C4-costbenefit", EU, "eu-funding-cost-benefit-analysis")
+        pre = [fact("Flussi netti dal periodo 0", "DICHIARATO", "Riferiti dall'utente"), fact("Tasso di sconto", "DICHIARATO", "Messaggio dell'utente")]
+        self.assertValid(simple([step("S1", 1, IS, "investment-return-analyzer", prereqs=pre, overlap=ov_)]))
+        # presente nel piano e non pronto: nota obbligatoria
+        cfs = step("S1", 1, IS, "cash-flow-simulator", ready=False, prereqs=[fact("Incassi e pagamenti per periodo", "MANCANTE")], waits=["Q1"],
+                   overlap=ov("OV-C4-cash", FA, "financial-cash-management"))
+        ret = step("S2", 2, IS, "investment-return-analyzer", prereqs=pre, overlap=ov_)
+        p = simple([cfs, ret], outcome="PARZIALE", reason="Il rendimento si calcola sui flussi dichiarati; i flussi simulati attendono i dati.",
+                   questions=[{"id": "Q1", "text": "Quali incassi e pagamenti sono attesi per ogni periodo?", "resolves": ["S1.1"]}])
+        self.assertRejected(p, "è nel piano e non è pronto", data=DATA)
+        p["notes"] = [{"step": "S2", "text": "Il rendimento procede sui flussi dichiarati prima di cash-flow-simulator, ancora in attesa."}]
+        self.assertValid(p, data=DATA)
 
 
 class Structure(Rule):
