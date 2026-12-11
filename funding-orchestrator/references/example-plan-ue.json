@@ -14,6 +14,14 @@
       "ready": true,
       "prerequisites": [
         {
+          "item": "Ramo della misura (UE)",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Topic di un programma UE indicato nel messaggio dell'utente",
+          "id": "ramo"
+        },
+        {
           "item": "Esito della verifica di ammissibilità del topic",
           "repo": "eu-funding-skills",
           "skill": "eu-funding-eligibility-checker",
@@ -32,7 +40,7 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Indicato nel messaggio dell'utente"
         }
       ],
       "waits_for": [],
@@ -61,7 +69,7 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Indicato nel messaggio dell'utente"
         }
       ],
       "waits_for": []
@@ -86,7 +94,8 @@
           "repo": null,
           "skill": null,
           "status": "MANCANTE",
-          "note": null
+          "note": null,
+          "id": "soggetti_coinvolti"
         }
       ],
       "waits_for": [
@@ -120,7 +129,7 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Indicato nel messaggio dell'utente"
         }
       ],
       "waits_for": [],
@@ -149,7 +158,7 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Indicato nel messaggio dell'utente"
         }
       ],
       "waits_for": [],
@@ -170,7 +179,8 @@
   "questions": [
     {
       "id": "Q1",
-      "text": "Quali soggetti sono già coinvolti nel partenariato e con quale ruolo, con la fonte della relazione?"
+      "text": "Quali soggetti sono già coinvolti nel partenariato e con quale ruolo, con la fonte della relazione?",
+      "resolves": "soggetti_coinvolti"
     }
   ],
   "not_covered": [],
@@ -183,7 +193,13 @@
   ],
   "refusals": [],
   "notes": [
-    {"step": "S4", "text": "Il passo consigliato prima eu-funding-skills/eu-funding-partnership-designer non è pronto: la pianificazione non attende i partner e li riprende quando saranno noti."},
-    {"step": "S5", "text": "Il passo consigliato prima eu-funding-skills/eu-funding-partnership-designer non è pronto: la bozza resta provvisoria sulla sezione dei partner."}
+    {
+      "step": "S4",
+      "text": "Pianificazione avviata prima del partenariato (eu-funding-partnership-designer), ancora in attesa dei soggetti coinvolti: i requisiti di partenariato vanno riportati nel piano dopo."
+    },
+    {
+      "step": "S5",
+      "text": "Bozza avviata prima del partenariato (eu-funding-partnership-designer): la sezione sul consorzio resta da completare dopo la risposta a Q1."
+    }
   ]
 }

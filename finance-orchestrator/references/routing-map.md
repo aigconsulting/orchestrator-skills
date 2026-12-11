@@ -78,7 +78,7 @@ Il `proposed` vale se la richiesta non indica altro; una scelta diversa dalla pr
 
 ## Rinvii (solo testo, mai passo pronto)
 
-Formato di un rinvio nel piano: `{repo, skill, note}`. `repo` è obbligatorio e va scelto fra i destinatari dichiarati nel blocco `routing-data` (i repo con ruolo `referral` e la chiave `referral_targets`); un nome che non è in elenco è rifiutato, non si scrive a memoria. `skill` è `null` (il caso normale) oppure il nome di una skill elencata per quel repo nello snapshot; per gli orchestratori e per i repo di `referral_targets` è sempre `null`. Un rinvio non ha mai `ready`, ordine, link o percorsi.
+Formato di un rinvio nel piano: `{repo, skill, note}`. `repo` è obbligatorio e va scelto fra i destinatari dichiarati nel blocco `routing-data` (i repo con ruolo `referral` e la chiave `referral_repos`); un nome che non è in elenco è rifiutato, non si scrive a memoria. `skill` è `null` (il caso normale) oppure il nome di una skill elencata per quel repo nello snapshot; per gli orchestratori e per i repo di `referral_targets` è sempre `null`. Un rinvio non ha mai `ready`, ordine, link o percorsi.
 
 Destinatari dichiarati: `funding-orchestrator` (orchestratore di questo repo, cartella `funding-orchestrator`), `business-funding-skills` e `eu-funding-skills` (ruolo `referral`: solo le skill citate), e, solo come repo con `skill` null, `GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`.
 
@@ -119,8 +119,8 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "version": 1,
   "orchestrator": "finance-orchestrator",
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
-  "questions_must_resolve": true,
-  "referral_targets": {"funding-orchestrator": [], "GDPR-skills": [], "ai-act-skills": [], "intellectual-property-skills": [], "strategic-marketing-skills": [], "internationalization-skills": []},
+  "plan_rules": {"questions_resolve": true, "blocking_needs_question": true},
+  "referral_repos": {"funding-orchestrator": [], "GDPR-skills": [], "ai-act-skills": [], "intellectual-property-skills": [], "strategic-marketing-skills": [], "internationalization-skills": []},
   "repos": {
     "investment-simulation-skills": {"role": "steps", "commit": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
       "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},

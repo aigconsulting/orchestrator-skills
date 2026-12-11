@@ -7,9 +7,9 @@ ORCH = "finance-orchestrator"
 REFS = ROOT / ORCH / "references"
 EXAMPLES = sorted(REFS.glob("example-plan*.json"))
 DATA = vrp.load_map(ORCH, ROOT)
-# La mappa reale impone `questions_must_resolve`; i test sulle altre regole usano la stessa mappa senza questo vincolo,
+# La mappa reale attiva `plan_rules.questions_resolve`; i test sulle altre regole usano la stessa mappa senza questo vincolo,
 # le regole su `resolves` (classe QuestionsResolve) usano la mappa reale.
-RELAXED = {k: v for k, v in DATA.items() if k != "questions_must_resolve"}
+RELAXED = {k: v for k, v in DATA.items() if k != "plan_rules"}
 
 IS, FA, RM, VC = "investment-simulation-skills", "financial-analysis-skills", "risk-management-skills", "venture-capital-skills"
 BF, EU = "business-funding-skills", "eu-funding-skills"
@@ -632,20 +632,20 @@ class EvalFix1Referrals(Rule):
         self.assertRejected(simple([s]), "due stringhe")
 
     def test_map_declares_the_targets(self):
-        self.assertIn("funding-orchestrator", vrp.referral_targets(DATA))
-        self.assertEqual(vrp.referral_targets(DATA)["funding-orchestrator"], [])
+        self.assertIn("funding-orchestrator", DATA["referral_repos"])
+        self.assertEqual(DATA["referral_repos"]["funding-orchestrator"], [])
         self.assertTrue((ROOT / "funding-orchestrator" / "references" / "routing-map.md").is_file())
 
     def test_map_rejections(self):
         def broken(fn):
             d = copy.deepcopy(DATA); fn(d); return vrp.check_map(d, ORCH)
         cases = [
-            (lambda d: d["referral_targets"].__setitem__("ghost-orchestrator", []), "non esiste in questo repo"),
-            (lambda d: d["referral_targets"].__setitem__(ORCH, []), "orchestratore stesso"),
-            (lambda d: d["referral_targets"].__setitem__("funding-orchestrator", ["x"]), "elenco vuoto"),
-            (lambda d: d["referral_targets"].__setitem__(BF, []), "già in repos"),
-            (lambda d: d["referral_targets"].__setitem__("GDPR-skills", "gdpr-dpia"), "elenco di nomi"),
-            (lambda d: d.__setitem__("referral_targets", ["funding-orchestrator"]), "oggetto"),
+            (lambda d: d["referral_repos"].__setitem__("ghost-orchestrator", []), "non esiste in questo repo"),
+            (lambda d: d["referral_repos"].__setitem__(ORCH, []), "orchestratore stesso"),
+            (lambda d: d["referral_repos"].__setitem__("funding-orchestrator", ["x"]), "elenco vuoto"),
+            (lambda d: d["referral_repos"].__setitem__(BF, []), "già in repos"),
+            (lambda d: d["referral_repos"].__setitem__("GDPR-skills", "gdpr-dpia"), "elenco di nomi"),
+            (lambda d: d.__setitem__("referral_repos", ["funding-orchestrator"]), "oggetto"),
         ]
         for fn, frag in cases:
             self.assertTrue(any(frag in e for e in broken(fn)), frag)
@@ -769,8 +769,8 @@ class EvalFix1QuestionsResolve(Rule):
             self.assertRejected(p, frag, data=DATA)
 
     def test_map_requires_it_and_examples_use_it(self):
-        self.assertIs(DATA.get("questions_must_resolve"), True)
-        self.assertIsNone(vrp.load_map("funding-orchestrator", ROOT).get("questions_must_resolve"))
+        self.assertIs(DATA.get("plan_rules", {}).get("questions_resolve"), True)
+        self.assertIs(vrp.load_map("funding-orchestrator", ROOT).get("plan_rules", {}).get("questions_resolve"), True)
 
     def test_accepted_one_question_for_the_same_data_in_two_steps(self):
         self.strict(self.two_steps())
