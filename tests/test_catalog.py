@@ -34,7 +34,7 @@ class Catalog(unittest.TestCase):
             rows = [l for l in text.splitlines() if l[:1] == "|" and l.split("|")[1].strip().isdigit()]
             self.assertEqual(len(rows), 10, name)
             self.assertIn("Atteso", text)
-            self.assertIn("non ancora eseguiti con un agente isolato", text)
+            self.assertTrue("non ancora eseguiti con un agente isolato" in text or "eseguiti una volta con agente isolato" in text, name)
 
     def test_every_orchestrator_example_is_valid_and_map_consistent(self):
         for name in vrp.discover_orchestrators():

@@ -3,14 +3,14 @@
   "orchestrator": "funding-orchestrator",
   "request_summary": "Una srl di Roma con 12 dipendenti cerca una misura nazionale o regionale per finanziare un investimento in digitalizzazione da circa 120 mila euro e vuole arrivare alla domanda.",
   "outcome": "PARZIALE",
-  "outcome_reason": "Ricerca e classificazione delle misure si possono avviare con i dati forniti; ammissibilità, screening degli aiuti di Stato, progetto e domanda attendono la dimensione dell'impresa e gli aiuti già ricevuti.",
+  "outcome_reason": "Ricerca, classificazione e verifica preliminare di ammissibilità si possono avviare con i dati dichiarati; screening degli aiuti di Stato, progetto e domanda attendono gli aiuti già ricevuti.",
   "steps": [
     {
       "id": "S1",
       "order": 1,
       "repo": "business-funding-skills",
       "skill": "business-funding-opportunity-finder",
-      "reason": "Serve individuare misure nazionali e regionali pertinenti a sede, soggetto e finalità, con stato e documenti ufficiali verificati alla data della ricerca.",
+      "reason": "Serve individuare misure nazionali e regionali pertinenti a sede, soggetto e fabbisogno, con stato e documenti ufficiali verificati alla data della ricerca.",
       "ready": true,
       "prerequisites": [
         {
@@ -18,7 +18,16 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Dichiarati nel messaggio dell'utente: srl di Roma, investimento in digitalizzazione",
+          "id": "profilo_soggetto"
+        },
+        {
+          "item": "Ramo della misura (nazionale e regionale)",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Indicato nel messaggio dell'utente: contributo regionale o nazionale",
+          "id": "ramo"
         }
       ],
       "waits_for": []
@@ -32,11 +41,12 @@
       "ready": true,
       "prerequisites": [
         {
-          "item": "Finalità e importo indicativo dell'investimento",
+          "item": "Finalità del finanziamento (investimento in digitalizzazione)",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Dichiarata nel messaggio dell'utente",
+          "id": "finalita"
         }
       ],
       "waits_for": [],
@@ -47,21 +57,20 @@
       "order": 3,
       "repo": "business-funding-skills",
       "skill": "business-funding-eligibility-checker",
-      "reason": "Prima di progettare occorre una verifica preliminare dei requisiti documentati della misura scelta rispetto a impresa e progetto.",
-      "ready": false,
+      "reason": "Prima di progettare occorre una verifica preliminare dei requisiti documentata sulla misura, con fonti e limiti: la esegue la skill, non questo piano.",
+      "ready": true,
       "prerequisites": [
         {
-          "item": "Dimensione dell'impresa (dipendenti, fatturato o totale di bilancio)",
+          "item": "Profilo dell'impresa: srl di Roma con 12 dipendenti",
           "repo": null,
           "skill": null,
-          "status": "IPOTESI",
-          "note": "Indicata a voce dall'utente solo per i dipendenti"
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente; i criteri dimensionali effettivi (fatturato, totale di bilancio, imprese collegate) li verifica la skill",
+          "id": "profilo_impresa"
         }
       ],
-      "waits_for": [
-        "Q1"
-      ],
-      "condition": "Si esegue sulla misura confermata dall'utente tra quelle del passo S1.",
+      "waits_for": [],
+      "condition": "Si esegue sulla misura scelta dall'utente tra quelle individuate dal passo S1.",
       "overlap": {
         "group": "OV-C1-eligibility",
         "status": "PROPOSTA",
@@ -79,24 +88,25 @@
       "order": 4,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-state-aid-checker",
-      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening viene prima della progettazione, anche per una misura nazionale.",
+      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening precede progetto e domanda, anche per una misura nazionale o regionale.",
       "ready": false,
       "prerequisites": [
         {
-          "item": "Aiuti di Stato e de minimis già ricevuti dall'impresa negli ultimi esercizi, con importi e date",
+          "item": "Aiuti pubblici e de minimis già ricevuti dall'impresa, con importi e date",
           "repo": null,
           "skill": null,
           "status": "MANCANTE",
-          "note": null
+          "note": null,
+          "id": "aiuti_ricevuti"
         }
       ],
       "waits_for": [
-        "Q2"
+        "Q1"
       ],
       "overlap": {
         "group": "OV-C1-stateaid",
         "status": "PROPOSTA",
-        "reason": "La matrice (bozza) propone questa skill come riferimento per lo screening degli aiuti di Stato e del cumulo, anche per misure nazionali.",
+        "reason": "La matrice (bozza) propone questa skill come riferimento per lo screening degli aiuti di Stato, per entrambi i rami; business-grants resta l'analisi della misura.",
         "alternatives": [
           {
             "repo": "business-funding-skills",
@@ -110,20 +120,20 @@
       "order": 5,
       "repo": "business-funding-skills",
       "skill": "business-project-designer",
-      "reason": "Il progetto di digitalizzazione va disegnato sui requisiti effettivi della misura, dopo i due cancelli.",
+      "reason": "Il progetto di digitalizzazione va disegnato sui requisiti effettivi della misura, dopo i due cancelli di ammissibilità e aiuti di Stato.",
       "ready": false,
       "prerequisites": [
         {
-          "item": "Obiettivi, attività e budget dell'investimento",
+          "item": "Obiettivo e ambito dell'investimento (digitalizzazione)",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": null
+          "note": "Dichiarati nel messaggio dell'utente; budget e attività da documentare con la skill",
+          "id": "obiettivo_investimento"
         }
       ],
       "waits_for": [
-        "Q1",
-        "Q2"
+        "Q1"
       ],
       "overlap": {
         "group": "OV-C1-project",
@@ -142,26 +152,17 @@
       "order": 6,
       "repo": "business-funding-skills",
       "skill": "business-application-planner",
-      "reason": "La pianificazione di documenti, canale e scadenze presuppone misura, ammissibilità e regime di aiuto già chiariti.",
+      "reason": "La pianificazione di documenti, canale e scadenze presuppone la misura, l'ammissibilità e il regime di aiuto: segue i due cancelli.",
       "ready": false,
-      "prerequisites": [
-        {
-          "item": "Termine ufficiale, canale e modulistica della misura scelta",
-          "repo": null,
-          "skill": null,
-          "status": "DICHIARATO",
-          "note": null
-        }
-      ],
+      "prerequisites": [],
       "waits_for": [
-        "Q1",
-        "Q2"
+        "Q1"
       ],
       "condition": "Si pianifica sul formulario ufficiale vigente della misura confermata.",
       "overlap": {
         "group": "OV-C1-appplan",
         "status": "PROPOSTA",
-        "reason": "Per la stessa misura nazionale o regionale si propone la pianificazione del ramo business-funding.",
+        "reason": "Misura nazionale o regionale: si propone la pianificazione del ramo business-funding.",
         "alternatives": [
           {
             "repo": "eu-funding-skills",
@@ -175,26 +176,17 @@
       "order": 7,
       "repo": "business-funding-skills",
       "skill": "business-application-drafter",
-      "reason": "La bozza della domanda si redige sul formulario della misura e sul progetto documentato.",
+      "reason": "La bozza della domanda si redige sul formulario della misura e sul progetto documentato, non prima.",
       "ready": false,
-      "prerequisites": [
-        {
-          "item": "Modulistica vigente della misura scelta",
-          "repo": null,
-          "skill": null,
-          "status": "DICHIARATO",
-          "note": null
-        }
-      ],
+      "prerequisites": [],
       "waits_for": [
-        "Q1",
-        "Q2"
+        "Q1"
       ],
-      "condition": "Si redige solo sul formulario ufficiale vigente; senza modulistica la bozza resta non conforme.",
+      "condition": "Si redige solo sul formulario ufficiale vigente della misura confermata.",
       "overlap": {
         "group": "OV-C1-draft",
         "status": "PROPOSTA",
-        "reason": "Per la stessa misura si propone la redazione del ramo business-funding.",
+        "reason": "Misura nazionale o regionale: si propone la redazione del ramo business-funding.",
         "alternatives": [
           {
             "repo": "eu-funding-skills",
@@ -207,11 +199,8 @@
   "questions": [
     {
       "id": "Q1",
-      "text": "Quanti dipendenti ha l'impresa e qual è il fatturato o il totale di bilancio dell'ultimo esercizio?"
-    },
-    {
-      "id": "Q2",
-      "text": "Quali aiuti di Stato o de minimis ha ricevuto l'impresa negli ultimi tre esercizi, con importi e date?"
+      "text": "Quali aiuti pubblici, compresi i de minimis, ha già ricevuto l'impresa, con importi e date?",
+      "resolves": "aiuti_ricevuti"
     }
   ],
   "not_covered": [],
@@ -222,5 +211,11 @@
       "note": "Il piano economico-finanziario dell'investimento e il confronto con un finanziamento bancario sono di competenza del finance-orchestrator, non di questo piano."
     }
   ],
-  "refusals": []
+  "refusals": [],
+  "notes": [
+    {
+      "step": "S1",
+      "text": "Ricerca nel ramo nazionale e regionale come indicato dall'utente; i programmi UE sarebbero un secondo piano, solo su richiesta."
+    }
+  ]
 }

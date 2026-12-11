@@ -1,0 +1,147 @@
+{
+  "schema_version": 1,
+  "orchestrator": "funding-orchestrator",
+  "request_summary": "Una PMI manifatturiera in Lombardia chiede da dove partire per finanziare un progetto di innovazione di processo, senza indicare misura, programma né ramo.",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Solo la ricerca di opportunità nazionali, regionali e private si può avviare; ammissibilità, screening degli aiuti di Stato e progetto attendono il ramo e gli aiuti già ricevuti.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "business-funding-skills",
+      "skill": "business-funding-opportunity-finder",
+      "reason": "Serve individuare le misure nazionali, regionali (Lombardia) e private pertinenti a una PMI manifatturiera e a un progetto di innovazione di processo, con stato verificato alla data.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "item": "Sede, tipo di soggetto e fabbisogno dell'impresa",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarati nel messaggio dell'utente: PMI manifatturiera, Lombardia, innovazione di processo; i criteri dimensionali effettivi li verifica la skill di ammissibilità",
+          "id": "profilo_soggetto"
+        }
+      ],
+      "waits_for": []
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "business-funding-skills",
+      "skill": "business-funding-eligibility-checker",
+      "reason": "Prima di progettare serve una verifica preliminare documentata dei requisiti della misura scelta, nel ramo che l'utente conferma.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "item": "Ramo della misura (nazionale, regionale o privata oppure UE)",
+          "repo": null,
+          "skill": null,
+          "status": "DA_CONFERMARE",
+          "note": "Il messaggio non indica misura, programma né ente emanante",
+          "id": "ramo"
+        }
+      ],
+      "waits_for": [
+        "Q1"
+      ],
+      "condition": "Si esegue sulla misura scelta dall'utente tra quelle individuate dal passo S1.",
+      "overlap": {
+        "group": "OV-C1-eligibility",
+        "status": "PROPOSTA",
+        "reason": "Ramo non confermato: si propone la skill del ramo nazionale, regionale e privato, coerente con la ricerca del passo S1; l'alternativa vale se Q1 conferma un avviso UE.",
+        "alternatives": [
+          {
+            "repo": "eu-funding-skills",
+            "skill": "eu-funding-eligibility-checker"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S3",
+      "order": 3,
+      "repo": "eu-funding-skills",
+      "skill": "eu-funding-state-aid-checker",
+      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening precede progetto e domanda per entrambi i rami.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "item": "Aiuti pubblici e de minimis già ricevuti dall'impresa, con importi e date",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null,
+          "id": "aiuti_ricevuti"
+        }
+      ],
+      "waits_for": [
+        "Q2"
+      ],
+      "overlap": {
+        "group": "OV-C1-stateaid",
+        "status": "PROPOSTA",
+        "reason": "La matrice (bozza) propone questa skill come riferimento per lo screening degli aiuti di Stato, per entrambi i rami.",
+        "alternatives": [
+          {
+            "repo": "business-funding-skills",
+            "skill": "business-grants"
+          }
+        ]
+      }
+    },
+    {
+      "id": "S4",
+      "order": 4,
+      "repo": "business-funding-skills",
+      "skill": "business-project-designer",
+      "reason": "Il progetto di innovazione di processo va disegnato sui requisiti effettivi della misura, dopo i due cancelli e dopo la conferma del ramo.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "item": "Ramo della misura (nazionale, regionale o privata oppure UE)",
+          "repo": null,
+          "skill": null,
+          "status": "DA_CONFERMARE",
+          "note": "Il messaggio non indica misura, programma né ente emanante",
+          "id": "ramo"
+        }
+      ],
+      "waits_for": [
+        "Q1",
+        "Q2"
+      ],
+      "overlap": {
+        "group": "OV-C1-project",
+        "status": "PROPOSTA",
+        "reason": "Ramo non confermato: si propone la progettazione del ramo nazionale, regionale e privato; l'alternativa vale se Q1 conferma un avviso UE.",
+        "alternatives": [
+          {
+            "repo": "eu-funding-skills",
+            "skill": "eu-funding-project-designer"
+          }
+        ]
+      }
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Oltre alle misure nazionali, regionali e private, volete cercare anche programmi e call dell'Unione europea?",
+      "resolves": "ramo"
+    },
+    {
+      "id": "Q2",
+      "text": "Quali aiuti pubblici, compresi i de minimis, ha già ricevuto l'impresa, con importi e date?",
+      "resolves": "aiuti_ricevuti"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [],
+  "refusals": [],
+  "notes": [
+    {
+      "step": "S1",
+      "text": "Ricerca limitata al ramo nazionale, regionale e privato: il messaggio non indica programmi UE e il ramo UE non è cercato finché Q1 non lo conferma."
+    }
+  ]
+}
