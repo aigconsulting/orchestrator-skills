@@ -76,6 +76,10 @@ def plan(steps, outcome="COMPLETO", reason=None, questions=None, **extra):
          "outcome": outcome, "outcome_reason": reason, "steps": steps, "questions": questions or [],
          "not_covered": [], "referrals": [], "refusals": []}
     p.update(extra)
+    # avvertenza sui dati personali non dichiarati: obbligatoria con il passo dell'incidente e senza il rinvio (i test
+    # che la verificano passano `notes` esplicito)
+    if "notes" not in extra and any(s.get("skill") == INC[1] for s in steps) and not p["referrals"]:
+        p["notes"] = [{"step": None, "text": "L'utente non dichiara se siano coinvolti dati personali: il piano non lo presume e lo registra la skill."}]
     return p
 
 
@@ -282,7 +286,8 @@ class RecommendsAndReferrals(Rule):
         qs = [q("Q1", "incidente_dichiarato", "Si è già verificato un incidente da gestire?")]
         p = plan([ready_scope(), inc_not_ready, meas], "PARZIALE", "Un passo è in attesa di una domanda.", qs)
         self.assertRejected(p, "ready=true ma il passo consigliato prima", d)
-        p["notes"] = [{"step": "S3", "text": "Il passo consigliato prima, nis2-incident-notification, non è ancora pronto."}]
+        p["notes"] = [{"step": "S3", "text": "Il passo consigliato prima, nis2-incident-notification, non è ancora pronto."},
+                      {"step": None, "text": "I dati personali non sono dichiarati: li registra la skill dell'incidente."}]
         self.assertValid(p, d)
 
     def test_recommended_step_absent_needs_no_note(self):
@@ -395,7 +400,8 @@ class Questions(Rule):
         p = plan([step("S1", 1, SCOPE, False, facts, ["Q1", "Q2", "Q3"]), inc], "BLOCCATO_DA_DATI",
                  "I prerequisiti bloccanti sono più di tre: oggi si pongono tre domande.", qs)
         self.assertRejected(p, "prerequisito bloccante senza domanda")
-        p["notes"] = [{"step": "S2", "text": "Il prerequisito S2.1 (incidente concreto dichiarato dall'utente) resta IPOTESI e sarà chiesto al giro successivo."}]
+        p["notes"] = [{"step": "S2", "text": "Il prerequisito S2.1 (incidente concreto dichiarato dall'utente) resta IPOTESI e sarà chiesto al giro successivo."},
+                      {"step": None, "text": "I dati personali non sono dichiarati: li registra la skill dell'incidente."}]
         self.assertValid(p)
         p["questions"].append(q("Q4", "incidente_dichiarato", "Si è davvero verificato un incidente?"))
         p["steps"][1]["waits_for"].append("Q4")
@@ -577,6 +583,81 @@ class WrongRepoOrSkill(Rule):
         p["steps"][0]["overlap"] = {"group": "OV-X", "status": "PROPOSTA", "reason": "Una proposta qualsiasi inventata per prova.",
                                     "alternatives": [{"repo": "GDPR-skills", "skill": "gdpr-breach"}]}
         self.assertRejected(p, "nessun gruppo")
+
+
+class EvalDecisions(Rule):
+    """Decisioni dopo la prova con agente isolato (ambiguità 1-7): dove il validatore le controlla, un caso ammesso e uno rifiutato."""
+    NOTE_PD = {"step": "S2", "text": "L'utente non dichiara se siano coinvolti dati personali: il piano non lo presume e lo registra la skill."}
+
+    def test_personal_data_warning_required_with_incident_without_referral(self):
+        base = plan([ready_scope(), ready_incident()], "COMPLETO", None, notes=[])
+        self.assertRejected(base, "dati personali")
+        for note in (self.NOTE_PD, {"step": None, "text": "I dati personali non sono dichiarati: li registra la skill dell'incidente."}):
+            self.assertValid(plan([ready_scope(), ready_incident()], "COMPLETO", None, notes=[note]))
+        # nota su un altro passo o senza l'argomento: non basta
+        self.assertRejected(plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                                 notes=[{"step": "S1", "text": "L'utente non dichiara se siano coinvolti dati personali nel messaggio."}]), "dati personali")
+        self.assertRejected(plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                                 notes=[{"step": "S2", "text": "Nota generica sul passo dell'incidente senza altro."}]), "dati personali")
+
+    def test_personal_data_warning_not_required_with_referral_or_without_incident(self):
+        self.assertValid(plan([ready_scope(), ready_incident()], "PARZIALE", "Un rinvio per i dati personali dichiarati.",
+                              referrals=[wrap()], notes=[]))
+        self.assertValid(plan([ready_scope(), ready_measures()], "COMPLETO", None, notes=[]))
+        self.assertValid(plan([ready_scope()], "COMPLETO", None, notes=[]))
+
+    def test_incident_fact_only_in_the_incident_step(self):
+        self.assertRejected(plan([ready_scope(), step("S2", 2, MEAS, True, [measures_fact(), incident_fact(), scope_card()])]),
+                            "appartiene al passo")
+        self.assertRejected(plan([step("S1", 1, SCOPE, True, scope_facts() + [incident_fact()])]), "appartiene al passo")
+        self.assertValid(plan([ready_scope(), ready_incident()]))
+
+    def test_measures_fact_only_in_the_measures_step(self):
+        self.assertRejected(plan([step("S1", 1, SCOPE, True, scope_facts() + [measures_fact()])]), "appartiene al passo")
+        self.assertRejected(plan([ready_scope(), step("S2", 2, INC, True, [incident_fact(), measures_fact(), scope_card()])]),
+                            "appartiene al passo")
+        self.assertValid(plan([ready_scope(), ready_measures()]))
+
+    def test_generic_request_plan_is_scope_only_and_blocked(self):
+        # (2) richiesta generica senza tema: solo la scheda di ambito non pronta, tre domande sull'ambito, nessun passo measures/incident
+        facts = scope_facts("MANCANTE", "MANCANTE", "MANCANTE")
+        p = plan([step("S1", 1, SCOPE, False, facts, ["Q1", "Q2", "Q3"])], "BLOCCATO_DA_DATI", "Mancano i dati per instradare l'ambito.",
+                 [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?"),
+                  q("Q2", "settore", "In quale settore opera il soggetto, con le vostre parole?"),
+                  q("Q3", "tipologia_soggetto", "Che tipo di soggetto è, in base ai servizi che eroga?")])
+        self.assertValid(p)
+
+    def test_multiple_activities_note_and_sector_declared(self):
+        # (1) settore dichiarato con parole proprie; più attività: nota «attività multiple», nessuna domanda sul settore
+        s1 = step("S1", 1, SCOPE, True, scope_facts())
+        note = {"step": "S1", "text": "Attività multiple descritte dall'utente (produzione e laboratorio di analisi): la skill di ambito chiede a quale riferire la scheda."}
+        self.assertValid(plan([s1], "COMPLETO", None, notes=[note]))
+        extra_q = plan([s1], "COMPLETO", None, [q("Q1", "settore", "Qual è il settore del soggetto?")])
+        self.assertTrue(errors(extra_q))  # una domanda su un fatto già dichiarato non è ammessa
+
+    def test_exact_time_as_user_text_in_a_note_is_admitted(self):
+        # (3) un orario dichiarato compare come testo dell'utente; i giorni relativi non si convertono (non controllabile: Limiti)
+        note = {"step": "S2", "text": "L'utente riferisce «09:40 oggi» come momento del rilevamento; la cronologia la costruisce la skill."}
+        self.assertValid(plan([ready_scope(), ready_incident()], "COMPLETO", None, notes=[note, self.NOTE_PD]))
+
+    def test_out_of_domain_without_nis2_is_partial_without_steps(self):
+        # (4) banca regionale senza richiesta NIS2: nessun passo, PARZIALE; l'offerta di instradare un lavoro NIS2 sta nel testo all'utente
+        nc = [{"topic": "DORA e settore bancario", "reason": "Nessuna skill dei repo coperti tratta DORA."}]
+        self.assertValid(plan([], "PARZIALE", "Nessuna skill instradabile per il tema richiesto.", not_covered=nc))
+        self.assertRejected(plan([], "BLOCCATO_DA_DATI", "Nessuna skill instradabile per il tema richiesto.", not_covered=nc), "BLOCCATO_DA_DATI")
+
+    def test_risk_referral_prefers_null_skill(self):
+        # (5) forma preferita: skill null; una skill dello snapshot resta ammessa, una fuori snapshot no
+        self.assertValid(plan([ready_scope(), ready_measures()], "PARZIALE", "Un rinvio per l'analisi dei rischi.",
+                              referrals=[wrap(repo="risk-management-skills", skill=None)]))
+        self.assertRejected(plan([ready_scope(), ready_measures()], "PARZIALE", "Un rinvio per l'analisi dei rischi.",
+                                 referrals=[wrap(repo="risk-management-skills", skill="risk-scoring")]), "risk-scoring")
+
+    def test_decisions_written_in_the_skill(self):
+        text = (ROOT / ORCH / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("attività multiple", "solo la scheda di ambito", "09:40", "sta solo nel testo all'utente",
+                       "`skill` `null` è la forma preferita", "avvertenza", "compare solo se il passo"):
+            self.assertIn(needle, text, needle)
 
 
 class SkillDocumentation(unittest.TestCase):

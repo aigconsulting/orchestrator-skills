@@ -120,6 +120,8 @@ Lo snapshot (commit e nomi delle skill) è verificato da `check_snapshot.py` e d
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
   "plan_rules": {"declared_needs_note": true, "questions_resolve": true, "blocking_needs_question": true, "question_order": true},
   "referral_repos": {"funding-orchestrator": [], "ai-act-skills": []},
+  "step_facts": {"incidente_dichiarato": "cybersecurity-skills/nis2-incident-notification", "soggetto_misure": "cybersecurity-skills/nis2-security-measures"},
+  "personal_data_note": {"step": "cybersecurity-skills/nis2-incident-notification", "referral": "GDPR-skills/gdpr-breach", "token": "dati personali"},
   "repos": {
     "cybersecurity-skills": {"role": "steps", "commit": "1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8",
       "skills": ["nis2-incident-notification", "nis2-scope-classifier", "nis2-security-measures"]},
