@@ -11,7 +11,7 @@ che ogni passo citi `repo` e `skill` presenti nello snapshot, che l'ordine e i
 prerequisiti rispettino la mappa, che stati ed esiti siano coerenti e che il piano
 non contenga conclusioni di merito (il testo che cita la richiesta dell'utente è escluso dal filtro
 sulle frasi). Le regole facoltative si attivano nella mappa con un solo meccanismo: `plan_rules`
-(`declared_needs_note`, `questions_resolve`, `question_order`) e `referral_repos` (destinatari dei rinvii).
+(`declared_needs_note`, `questions_resolve`, `blocking_needs_question`, `question_order`) e `referral_repos` (destinatari dei rinvii).
 Aggiungere un orchestratore significa aggiungere una cartella con la sua mappa: questo file non cambia.
 
 NON controlla che l'instradamento sia quello giusto, che il messaggio dell'utente sia
@@ -390,6 +390,18 @@ def _ref_of(obj, where, steps_refs, referral_refs, errs, field_repo="repo", fiel
     return None
 
 
+def _deferred_by_note(notes, step_id, token, item):
+    """True se una nota del passo (o del piano, `step` null) cita il prerequisito `Sx.n` o la sua etichetta."""
+    label = item.strip().lower() if isinstance(item, str) and len(item.strip()) >= 4 else None
+    tok = re.compile(r"(?<![A-Za-z0-9.])" + re.escape(token) + r"(?![0-9])")
+    for n in notes:
+        if not (isinstance(n, dict) and isinstance(n.get("text"), str) and n.get("step") in (None, step_id)):
+            continue
+        if tok.search(n["text"]) or (label is not None and label in n["text"].lower()):
+            return True
+    return False
+
+
 def validate(plan, root=ROOT, data=None):
     """Restituisce la lista degli errori (vuota = piano valido)."""
     errs = []
@@ -634,11 +646,10 @@ def validate(plan, root=ROOT, data=None):
                   if isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)}
         dependent_not_ready = False
         unlock[i] = set(own_blocking.get(i, set()))
-        # esiti consigliati prima (`recommends`) non pronti: non bloccano `ready`, ma il piano li segnala in notes
-        rec_unready = [ref(p["repo"], p["skill"]) for p in prereqs if p.get("status") in BLOCKING
-                       and isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)
-                       and ref(p["repo"], p["skill"]) in rule.get("recommends", [])
-                       and ref(p["repo"], p["skill"]) not in rule.get("requires", [])]
+        # skill consigliate prima (`recommends`): non bloccano `ready`. Il piano le segnala in notes solo se la skill
+        # consigliata è NEL piano come passo non pronto; se è assente dal piano nessuna nota è obbligatoria (anche se
+        # l'utente ne dichiara l'esito in `prerequisites`: quello è un fatto riferito, non un passo del piano).
+        rec_unready = []
         for dep in rule.get("recommends", []):
             if dep in step_index and step_index[dep] > i:
                 errs.append(f"{where}: ordine errato, '{dep}' deve precedere")
@@ -650,8 +661,9 @@ def validate(plan, root=ROOT, data=None):
                 dskill = dep.split("/", 1)[1]
                 if not any(isinstance(n, dict) and n.get("step") == s.get("id") and isinstance(n.get("text"), str)
                            and dskill in n["text"] for n in notes):
-                    errs.append(f"{where}: ready=true ma l'esito o il passo consigliato prima '{dep}' non è pronto: "
-                                f"aggiungere in notes una nota per il passo {s.get('id')} che citi '{dskill}'")
+                    errs.append(f"{where}: ready=true ma il passo consigliato prima '{dep}' è nel piano e non è pronto: "
+                                f"aggiungere in notes una nota per il passo {s.get('id')} che citi '{dskill}' "
+                                "(nessuna nota se la skill consigliata non è nel piano)")
         for dep in rule.get("requires", []):
             entry = by_ref.get(dep)
             if dep in step_index:
@@ -799,9 +811,15 @@ def validate(plan, root=ROOT, data=None):
                 continue
             for n, p in blocking_prereqs(j, st):
                 toks = {f"{st.get('id')}.{n}"} | ({p["id"]} if isinstance(p.get("id"), str) else set())
-                if not toks & set(resolver):
-                    errs.append(f"steps[{j}].prerequisites[{n - 1}] ({st.get('id')}.{n}): prerequisito bloccante senza domanda che lo risolva "
-                                "(indicarlo in questions[].resolves)")
+                if toks & set(resolver):
+                    continue
+                # Più di 3 prerequisiti bloccanti: le domande sono esattamente 3 e il prerequisito che resta senza domanda
+                # è citato da una nota (sul passo o sul piano) che dice che sarà chiesto al giro successivo.
+                if len(questions) == MAX_QUESTIONS and _deferred_by_note(notes, st.get("id"), f"{st.get('id')}.{n}", p.get("item")):
+                    continue
+                errs.append(f"steps[{j}].prerequisites[{n - 1}] ({st.get('id')}.{n}): prerequisito bloccante senza domanda che lo risolva "
+                            "(indicarlo in questions[].resolves; solo se i prerequisiti bloccanti sono più di 3 e le domande sono "
+                            "esattamente 3, il prerequisito resta senza domanda con una nota in notes che lo cita e dice che sarà chiesto al giro successivo)")
     if steps and rules.get("question_order"):
         counts = [sum(1 for st in steps if isinstance(st, dict) and isinstance(st.get("waits_for"), list) and q.get("id") in st["waits_for"])
                   for q in questions if isinstance(q, dict)]

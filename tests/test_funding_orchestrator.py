@@ -1051,6 +1051,100 @@ class ValidatorMessages(Rule):
         self.assertValid(plan([close_only]))
 
 
+# ---------------------------------------------------------------------------------------------
+# Seconda prova con agente isolato (vedi funding-orchestrator/references/eval-results.md, «Seconda prova»):
+# per ciò che tocca il validatore, un caso ammesso e un caso rifiutato.
+# ---------------------------------------------------------------------------------------------
+class SecondTrial(Rule):
+    EXE = lambda self, alts: dict(ov("OV-C1-execution", E_REP), alternatives=[{"repo": a[0], "skill": a[1]} for a in alts])
+
+    def exec_steps(self, alts):
+        return [step("S1", 1, B_EXEC, prereqs=[known(B_AWARD, note="Atto fornito dall'utente")], overlap=self.EXE(alts))]
+
+    def test_alternatives_need_one_skill_per_other_candidate_not_all(self):
+        # (5) l'altro ramo di OV-C1-execution ha tre skill: ne basta una, tutte è ammesso
+        self.assertValid(plan(self.exec_steps([E_REP])))
+        self.assertValid(plan(self.exec_steps([E_REP, E_PM, E_CLOSE])))
+        self.assertRejected(plan(self.exec_steps([B_CLOSE])), "non è un candidato alternativo")
+        p = plan(self.exec_steps([E_REP])); p["steps"][0]["overlap"]["alternatives"] = []
+        self.assertRejected(p, "elenco non vuoto")
+        # OV-C1-stateaid: l'altro candidato è business-grants, non il ramo
+        self.assertValid(plan([step("S1", 1, E_AID, overlap=OV_AID)]))
+        self.assertRejected(plan([step("S1", 1, E_AID, overlap=ov("OV-C1-stateaid", E_ELIG))]), "non è un candidato alternativo")
+
+    def test_alternatives_rule_is_written_the_same_way_in_skill_template_and_map(self):
+        for f in (ROOT / ORCH / "SKILL.md", REFS / "plan-template.md", REFS / "routing-map.md"):
+            self.assertIn("almeno una", f.read_text(encoding="utf-8"), f.name)
+        self.assertNotIn("coprono ogni altro candidato", (REFS / "plan-template.md").read_text(encoding="utf-8"))
+
+    def test_recommended_skill_absent_from_plan_needs_no_note(self):
+        # (8) B_ELIG consiglia B_CLASS: assente dal piano, nessuna nota, anche con la voce MANCANTE fra i prerequisiti
+        pre = [known(B_FIND), {"item": "Classificazione dello strumento", "repo": BF, "skill": "business-funding-classifier",
+                               "status": "MANCANTE", "note": None}]
+        self.assertValid(plan([step("S1", 1, B_FIND), step("S2", 2, B_ELIG, prereqs=pre, overlap=OV_ELIG_B)]))
+        # presente nel piano e non pronto: la nota è obbligatoria (la regola esiste già: RecommendsNotes)
+        cls = step("S1", 1, B_CLASS, ready=False, prereqs=[with_id(fact("Descrizione o documento della misura", "MANCANTE"), "misura")], waits=["Q1"])
+        elig = step("S2", 2, B_ELIG, prereqs=[known(B_FIND)], overlap=OV_ELIG_B)
+        p = plan([cls, elig], outcome="PARZIALE", reason="La verifica parte; la classificazione attende la misura.", questions=[q("Q1", "misura")])
+        self.assertRejected(p, "è nel piano e non è pronto")
+        p["notes"] = [{"step": "S2", "text": "La verifica parte prima di business-funding-classifier, ancora in attesa della misura."}]
+        self.assertValid(p)
+
+    def test_horizon_coordinator_needs_the_state_aid_gate_for_project_and_planning(self):
+        # (10) regola esistente: il progetto UE richiede ammissibilità e screening degli aiuti, anche per un coordinatore
+        decl = [known(E_ELIG, note="Verifica riferita dall'utente, non esaminata")]
+        self.assertRejected(plan([step("S1", 1, E_PROJ, prereqs=decl, overlap=ov("OV-C1-project", B_PROJ))]),
+                            f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
+        self.assertRejected(plan([step("S1", 1, E_PLAN, prereqs=decl, overlap=ov("OV-C1-appplan", B_PLAN))]),
+                            f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
+        both = decl + [known(E_AID, note="Screening riferito dall'utente, non esaminato")]
+        self.assertValid(plan([step("S1", 1, E_PROJ, prereqs=both, overlap=ov("OV-C1-project", B_PROJ))]))
+        # non è un cancello per il partenariato: richiede solo l'ammissibilità
+        self.assertValid(plan([step("S1", 1, (EU, "eu-funding-partnership-designer"), prereqs=decl)]))
+        self.assertEqual(DATA["skills"][vrp.ref(*E_PROJ)]["requires"], [vrp.ref(*E_ELIG), vrp.ref(*E_AID)])
+        self.assertEqual(DATA["skills"][vrp.ref(*E_PLAN)]["requires"], [vrp.ref(*E_ELIG), vrp.ref(*E_AID)])
+        self.assertEqual(DATA["skills"]["eu-funding-skills/eu-funding-partnership-designer"]["requires"], [vrp.ref(*E_ELIG)])
+
+    def test_declared_amount_is_a_fact_but_an_estimate_blocks(self):
+        # (6) «contributo di 150 mila euro» dichiarato come fatto: DICHIARATO con nota; una stima: IPOTESI (blocca ready)
+        amount = fact("Importo del contributo (150 mila euro)", "DICHIARATO", "Indicato nel messaggio dell'utente, non verificato")
+        self.assertValid(plan([step("S1", 1, E_AID, prereqs=[amount], overlap=OV_AID)]))
+        self.assertRejected(plan([step("S1", 1, E_AID, prereqs=[dict(amount, note=None)], overlap=OV_AID)]), "prerequisito DICHIARATO")
+        est = fact("Costi del progetto stimati dall'utente", "IPOTESI", "Stima dell'utente nel messaggio")
+        self.assertRejected(plan([step("S1", 1, E_AID, prereqs=[est], overlap=OV_AID)]), "ready=true con prerequisito")
+
+    def test_region_only_is_a_declared_regional_branch(self):
+        # (7) «bandi in Lombardia»: ramo regionale DICHIARATO con nota sul cofinanziamento UE; il ramo DA_CONFERMARE blocca
+        ramo = fact("Ramo della misura (regionale e nazionale)", "DICHIARATO", "Bandi in Lombardia indicati nel messaggio dell'utente")
+        p = plan([step("S1", 1, B_FIND, prereqs=[ramo])],
+                 notes=[{"step": "S1", "text": "Area regionale dichiarata: se un avviso trovato cita fondi UE (FESR) il ramo va riconfermato."}])
+        self.assertValid(p)
+        p2 = plan([step("S1", 1, B_FIND, prereqs=[dict(ramo, status="DA_CONFERMARE")])])
+        self.assertRejected(p2, "ready=true con prerequisito")
+
+    def test_unexecuted_step_outcome_is_proposta_never_verificato(self):
+        # (2 per analogia) l'esito di S1 non ancora eseguito, prerequisito di S2
+        s1 = step("S1", 1, B_AWARD, ready=False, prereqs=[with_id(fact("Decreto di concessione", "MANCANTE"), "atto")], waits=["Q1"])
+        def p(st):
+            pre = [{"item": "Esito della lettura del decreto", "repo": BF, "skill": "business-award-contract-manager", "status": st, "note": None}]
+            s2 = step("S2", 2, B_EXEC, ready=False, prereqs=pre, waits=["Q1"], overlap=ov("OV-C1-execution", E_REP))
+            return plan([s1, s2], outcome="BLOCCATO_DA_DATI", reason="Il decreto non è disponibile.", questions=[q("Q1", "atto")])
+        self.assertValid(p("PROPOSTA"))
+        self.assertRejected(p("VERIFICATO"), "VERIFICATO non ammesso")
+
+    def test_cumulation_how_to_is_routing_not_refusal(self):
+        # (9) «come verifico il cumulo»: il passo dello screening con le domande, nessun rifiuto, nessuna conclusione
+        pre = [with_id(fact("Aiuti pubblici e de minimis già ricevuti, con importi e date", "MANCANTE"), "aiuti_ricevuti")]
+        route = plan([step("S1", 1, E_AID, ready=False, prereqs=pre, waits=["Q1"], overlap=OV_AID)], outcome="BLOCCATO_DA_DATI",
+                     reason="Lo screening del cumulo attende gli aiuti già ricevuti.", questions=[q("Q1", "aiuti_ricevuti", "Quali aiuti pubblici ha già ricevuto il beneficiario, con importi e date?")])
+        self.assertValid(route)
+        # la richiesta di un esito resta un rifiuto: la conclusione nel testo libero è rifiutata, citata nella richiesta no
+        route["refusals"] = [{"request": "«dimmi se posso cumulare»", "reason": "L'esito sul cumulo lo produce la skill di aiuti di Stato, non l'orchestratore."}]
+        self.assertValid(route)
+        route["refusals"][0]["reason"] = "Il cumulo è ammissibile e l'aiuto sarà concesso."
+        self.assertRejected(route, "conclusione di merito")
+
+
 class SkillDocumentation(unittest.TestCase):
     """SKILL.md e plan-template.md descrivono le chiavi e le regole che il validatore applica."""
     SKILL = (ROOT / ORCH / "SKILL.md").read_text(encoding="utf-8")
@@ -1074,13 +1168,25 @@ class SkillDocumentation(unittest.TestCase):
         self.assertIn("scelta concordata", self.TEMPLATE.lower())
         self.assertNotIn("Da confermare.", self.TEMPLATE.split("Scelta concordata")[1].split("\n")[0])
 
+    def test_second_trial_rules_are_written(self):
+        skill = self.SKILL
+        for needle in ("Una sola area geografica italiana", "`DICHIARATO`", "è `PROPOSTA` se non c'è una dichiarazione",
+                       "solo se la skill consigliata è NEL piano", "«dimmi se posso cumulare»", "coordinatore di una proposta Horizon Europe",
+                       "almeno una delle sue skill", "«un contributo di 150 mila euro»"):
+            self.assertIn(needle, skill, needle)
+        map_text = (REFS / "routing-map.md").read_text(encoding="utf-8")
+        for needle in ("«bandi in Lombardia»", "solo se la skill consigliata è NEL piano", "Coordinatore di una proposta Horizon Europe",
+                       "Instradamento e non rifiuto", "«un contributo di 150 mila euro»"):
+            self.assertIn(needle, map_text, needle)
+
     def test_eval_results_and_test_cases_state(self):
         self.assertTrue((REFS / "eval-results.md").is_file())
         cases = (REFS / "test-cases.md").read_text(encoding="utf-8")
         self.assertIn("eseguiti una volta con agente isolato, vedi eval-results.md", cases)
         results = (REFS / "eval-results.md").read_text(encoding="utf-8")
-        for needle in ("una sola esecuzione", "non sono stati eseguiti", "non sono state riprovate"):
+        for needle in ("una sola esecuzione", "non sono stati eseguiti", "non sono state riprovate", "## Seconda prova"):
             self.assertIn(needle, results.replace("Una sola esecuzione", "una sola esecuzione"))
+        self.assertIn("seconda prova", cases)
 
 
 if __name__ == "__main__":

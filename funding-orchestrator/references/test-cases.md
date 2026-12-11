@@ -1,6 +1,6 @@
 # Casi di prova
 
-**Stato:** eseguiti una volta con agente isolato, vedi eval-results.md (otto scenari scritti dopo il pilota, non questi dieci casi: i dieci casi qui sotto non sono stati eseguiti). I casi descrivono il comportamento atteso; il validatore controlla solo la forma del piano risultante, non che l'agente abbia scelto bene il ramo né le skill.
+**Stato:** eseguiti una volta con agente isolato, vedi eval-results.md (due prove, la prima prova e la seconda prova, di otto scenari ciascuna, scritti dopo il pilota e diversi fra loro: non sono questi dieci casi, che non sono stati eseguiti). I casi descrivono il comportamento atteso; il validatore controlla solo la forma del piano risultante, non che l'agente abbia scelto bene il ramo né le skill.
 
 Convenzioni: «ready» indica il campo `ready` del passo; un esito dichiarato dall'utente (verifica di ammissibilità, screening degli aiuti di Stato, progetto, bozza, avvenuto invio) entra in `prerequisites` con stato `DICHIARATO` e una nota sulla fonte, mai `VERIFICATO`. Le scelte fra skill sovrapposte sono `PROPOSTA` (matrice: bozza non approvata) e portano `overlap` con le alternative. Un piano senza passi (rifiuto, fuori dominio, solo rinvio) ha esito `PARZIALE` con motivo. Nessun piano contiene conclusioni su ammissibilità, aiuti di Stato, concessione o probabilità di successo.
 
