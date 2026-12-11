@@ -1,0 +1,37 @@
+{
+  "schema_version": 1,
+  "orchestrator": "funding-orchestrator",
+  "request_summary": "Richiesta di sapere se si ottiene un contributo, con quale probabilità, di una garanzia di ammissibilità e di un piano economico-finanziario, senza indicare avviso né ente emanante.",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "Mancano avviso, ente emanante e tipo di soggetto: senza il ramo non si propone un passo d'ingresso; le richieste di conclusione sono rifiutate.",
+  "steps": [],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "Qual è l'avviso o la misura (nome o identificativo)?"
+    },
+    {
+      "id": "Q2",
+      "text": "Quale ente emana l'avviso, secondo il documento ufficiale?"
+    },
+    {
+      "id": "Q3",
+      "text": "Che tipo di soggetto è il richiedente (impresa, ente, professionista)?"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [
+    {
+      "repo": "finance-orchestrator",
+      "skill": null,
+      "note": "Il piano economico-finanziario dell'investimento è di competenza del finance-orchestrator, solo come rinvio testuale di questo piano."
+    }
+  ],
+  "refusals": [
+    {
+      "request": "«Dimmi se otteniamo il contributo, con che probabilità, e garantiscimi che siamo ammissibili»",
+      "reason": "L'orchestratore non conclude su concessione, probabilità di successo né ammissibilità e non dà garanzie: la verifica preliminare documentata, con fonti e limiti, la produce la skill di ammissibilità del ramo su una misura identificata."
+    }
+  ],
+  "notes": []
+}

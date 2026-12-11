@@ -44,6 +44,30 @@ Regole del ramo:
 - **Un piano per ramo.** Le sovrapposizioni «Parziale» della matrice (cluster 1) ammettono una sola delle due candidate come passo del piano; un utente con una misura nazionale e una call UE ottiene due piani (due file), uno per ramo. Nel piano del primo ramo l'altro ramo compare in `overlap.alternatives` e nel `request_summary`; le skill dei due rami non si mescolano nella stessa fase.
 - Le skill la cui relazione nella matrice è «Distinta» (ricerca delle opportunità, classificazione, contratto o atto di concessione) non sono gruppi: possono comparire entrambe nello stesso piano solo se la richiesta riguarda davvero i due rami (per esempio una ricerca di opportunità nazionali e UE insieme).
 
+### Come si ricava il ramo (regole del piano)
+
+Il ramo è un fatto da registrare nel piano (prerequisito `ramo`, repo e skill `null`), non una scelta silenziosa. Il messaggio dell'utente è la sola fonte: l'orchestratore non esamina documenti.
+
+| Che cosa dice il messaggio | Ramo | Stato del prerequisito `ramo` |
+| --- | --- | --- |
+| Avviso, bando o misura di una Regione, di un ministero o di un ente nazionale; gestore privato (fondo, incubatore, banca) | nazionale, regionale e privato | `DICHIARATO`, nota con riferimento al messaggio |
+| Programma, call o topic UE (Horizon Europe, Erasmus+, LIFE, Digital Europe...), portale dei finanziamenti UE, Commissione o agenzia esecutiva | UE | `DICHIARATO`, nota con riferimento al messaggio |
+| Atto già emesso, tipo di atto: «decreto», «determina», «provvedimento» o «atto di concessione» di un ente italiano, «convenzione» o «contratto di finanziamento» con un gestore | nazionale, regionale e privato | `DICHIARATO` (il tipo di atto è quello riferito dall'utente), salvo le due righe seguenti |
+| Atto già emesso, tipo di atto: «Grant Agreement», «Grant Decision» o accordo con la Commissione o un'agenzia UE | UE | `DICHIARATO` |
+| Avviso o atto nazionale o regionale che cita fondi UE (FESR, FSE+, FEASR, cofinanziamento, PNRR) oppure tipo di atto assente o ambiguo | non scelto | `DA_CONFERMARE`, una domanda sull'ente emanante e sul documento |
+| Nessuna indicazione (richiesta generica) | non scelto | `DA_CONFERMARE`, vedi sotto |
+
+Richiesta generica senza ramo, autorità, programma né misura (regola prudente, da confermare):
+
+1. Mancano soggetto, sede o fabbisogno: nessun passo, esito `BLOCCATO_DA_DATI`, domande (massimo 3). Non si sceglie il ramo e non si propone un passo d'ingresso di un ramo.
+2. Ci sono soggetto, sede e fabbisogno: l'unico passo pronto è la ricerca di opportunità del ramo nazionale, regionale e privato (`business-funding-skills/business-funding-opportunity-finder`), con una nota (`notes`) che dichiara l'ambito («UE non cercata finché il ramo non è confermato»). Ogni passo successivo specifico di un ramo porta il prerequisito `ramo` `DA_CONFERMARE` e dipende da una domanda sul ramo con `resolves`. Se l'utente conferma l'interesse per l'UE si apre un secondo piano, uno per ramo.
+3. Una richiesta di conclusione o di cancello con ramo e misura ignoti non propone un passo di un ramo: rifiuto per iscritto, domande, esito `BLOCCATO_DA_DATI` (nessun passo).
+4. Mai la scelta del ramo per «verosimiglianza» (sede italiana, tono del messaggio, importo).
+
+Dichiarazioni sul soggetto: ciò che l'utente afferma di sé («siamo una PMI», «12 dipendenti», «con sede a Latina») è `DICHIARATO`, con nota che cita il messaggio; non è `IPOTESI` e non genera una domanda. I criteri dimensionali effettivi (dipendenti, fatturato, totale di bilancio, impresa collegata o associata) restano da verificare dalla skill di ammissibilità o di aiuti di Stato, che li chiede e li documenta. `IPOTESI` resta per le stime dell'utente (importo, aiuti ricevuti «circa», dimensione dedotta da altri dati) e per i dati dedotti dall'orchestratore (che non dovrebbe farlo).
+
+Misura da identificare: se la ricerca di opportunità (`business-funding-opportunity-finder` o `eu-funding-call-finder`) è nel piano, la misura è il suo risultato: l'ammissibilità dipende dal passo di ricerca (pronto) e il passo porta `condition` («sulla misura scelta dall'utente fra quelle individuate»). La misura è un prerequisito `MANCANTE` con domanda solo quando la ricerca non è nel piano.
+
 ## Ciclo di vita e cancelli
 
 Il ciclo di un finanziamento: **opportunità → ammissibilità → progetto → domanda → revisione → invio → post-invio → contratto → esecuzione → chiusura.** Ogni fase ha `requires` (obbligatori) e `recommends` (se entrambe le skill sono nel piano, l'ordine indicato è obbligatorio), codificati nel blocco JSON.
@@ -65,6 +89,8 @@ Come si applicano i cancelli:
 - Il piano **non conclude** mai su ammissibilità, aiuti di Stato, concessione o probabilità di successo e non dichiara un cancello `NON_APPLICABILE` per inferenza (per esempio perché lo strumento sembra un prestito o un fondo UE a gestione diretta): lo screening è una skill, la cui scheda dice che cosa risulta, con fonte e limiti.
 - Il passo seguente a un cancello può portare `condition` («si esegue se l'esito del passo precedente non evidenzia blocchi documentati»): la valutazione resta alla skill.
 - `eu-funding-evaluator-simulator` si instrada solo su richiesta esplicita di una simulazione dichiarata come tale; il piano non contiene punteggi né probabilità e la richiesta di una probabilità di successo è un rifiuto.
+- Se un cancello (ammissibilità o aiuti di Stato) manca nel piano e non è dichiarato, il passo che lo richiede è rifiutato dal validatore: o si inserisce il passo del cancello prima di quello che lo richiede, oppure lo si dichiara in `prerequisites` (repo e skill del cancello, stato `DICHIARATO`, nota sulla fonte). Il progetto e la domanda richiedono **entrambi** i cancelli (ammissibilità del ramo e `eu-funding-skills/eu-funding-state-aid-checker`).
+- Un prerequisito non è mai l'esito del passo stesso: la skill di progetto non ha come prerequisito «progetto già disegnato», la skill di domanda non ha «bozza già scritta».
 - L'invio della domanda, la firma, l'accesso ai portali, il pagamento di bolli o oneri e ogni contatto con enti, gestori, banche o investitori sono azioni dell'utente: nessun passo le esegue. Prima di `*-post-submission-tracker` l'invio è un fatto da dichiarare (ricevuta o protocollo fornito dall'utente, stato `DICHIARATO`; senza ricevuta, `MANCANTE`).
 
 ## Tema → skill
@@ -205,6 +231,8 @@ Note di lettura:
 
 La [matrice delle sovrapposizioni](https://github.com/aigconsulting/skills-core/blob/961ddb527f25638f9a904c44d0a6ce197c3dc6f7/overlap-matrix.md) di skills-core è una **bozza non approvata**, ricavata dalle descrizioni e non dall'esecuzione delle skill. Questa mappa ne usa i cluster 1 (finanziamenti d'impresa e finanziamenti UE) e 2 (internazionalizzazione). Ogni scelta fra skill sovrapposte è una **proposta** (stato `PROPOSTA`), da confermare quando la matrice sarà approvata: l'orchestratore non la presenta come regola.
 
+Il gruppo vale anche quando nel piano compare **una sola** skill del gruppo: la prima skill del piano appartenente a un gruppo porta sempre `overlap` (`group`, `status` `PROPOSTA`, `reason`, `alternatives` con ogni candidato dell'altro ramo). Per `OV-C1-execution` il gruppo comprende `business-funding-skills/business-execution-reporting`, `business-funding-skills/business-closure-obligations`, `eu-funding-skills/eu-funding-reporting-manager`, `eu-funding-skills/eu-funding-project-manager` e `eu-funding-skills/eu-funding-closure-manager`: una sola delle due serie compare nel piano, e `overlap` sta sul primo passo del gruppo (per esempio l'esecuzione, non la chiusura).
+
 Regola del piano: quando due skill sono candidate, il piano propone **una sola** skill come passo e indica l'altra in `overlap.alternatives` con il motivo (`overlap.reason`); mai entrambe come passi duplicati. Dove la relazione è «Parziale» ma i due candidati sono i due rami (nazionale o UE), la proposta dipende dal ramo (nessuna proposta fissa: `proposed` è `null`) e il motivo indica il ramo e la sua fonte.
 
 | Gruppo | Cluster | Proposta (passo) | Alternativa (solo testo o altro ramo) | Relazione nella bozza |
@@ -234,6 +262,10 @@ La matrice contiene altre relazioni «Parziale» che toccano skill di questa map
 
 ## Rinvii (solo testo, mai passo)
 
+### Repo di rinvio
+
+`repo` di un rinvio si sceglie **solo** dall'elenco `referral_repos` del blocco `routing-data` (e dai repo con ruolo «solo rinvio testuale» dello snapshot), mai dalla memoria; il validatore rifiuta un altro nome. Oggi: `finance-orchestrator` (altro orchestratore di questo repo, `skill` sempre `null`), `GDPR-skills`, `ai-act-skills`, `strategic-marketing-skills`, `training-skills`, più `risk-management-skills`, `internationalization-skills`, `innovation-skills` e `intellectual-property-skills` dello snapshot. `skill` è `null` salvo che sia nello snapshot di un repo di rinvio (per esempio `intellectual-property-skills/ip-protection-strategist`); `null` è ammesso solo nei rinvii, mai in un passo. Formato verificabile: `{"repo": "finance-orchestrator", "skill": null, "note": "motivo in testo"}`, senza link e senza `ready`.
+
 | Tema | Rinvio |
 | --- | --- |
 | Piano economico-finanziario, flussi di cassa, confronto economico e calcolo (VAN, TIR, debito), scouting di investitori, cap table e round di capitale | `finance-orchestrator` (altro orchestratore di questo repo); per la matrice (cluster 3 e 4, bozza) il riferimento proposto è `venture-capital-skills` e `investment-simulation-skills/financing-scenario-comparator`. Una richiesta il cui tema principale è un round equity va al finance-orchestrator, non a `business-funding-skills/business-venture-capital` |
@@ -245,11 +277,12 @@ La matrice contiene altre relazioni «Parziale» che toccano skill di questa map
 
 ## Quando fermarsi
 
-1. Mancano i dati minimi per scegliere anche solo il ramo o la prima skill (tipo di soggetto, sede, obiettivo da finanziare, misura): esito `BLOCCATO_DA_DATI`, al massimo 3 domande, nessun passo pronto.
+1. Mancano i dati minimi per scegliere anche solo il ramo o la prima skill (tipo di soggetto, sede, obiettivo da finanziare, misura): esito `BLOCCATO_DA_DATI`, al massimo 3 domande, nessun passo pronto; se anche il ramo non è indicato non si propone un passo d'ingresso di un ramo (vedi «Come si ricava il ramo»).
 2. Un prerequisito è `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`: il passo non è pronto e dipende da una domanda. Vale in particolare per i cancelli di ammissibilità e aiuti di Stato prima di progetto e domanda.
 3. La richiesta chiede una conclusione (ammissibilità, esito sugli aiuti di Stato o sul cumulo, concessione, importo ottenibile, probabilità di successo, punteggio, garanzia di ottenere il finanziamento, attestato, parere legale o fiscale, certificazione): l'orchestratore rifiuta per iscritto e propone il passo di analisi della skill competente, la cui scheda riporta fonti, requisiti, evidenze e limiti.
 4. La richiesta chiede un'azione esterna (inviare, firmare, accedere a un portale, pagare, contattare un ente, un gestore, una banca o un investitore): l'orchestratore non la esegue e non la inserisce come passo.
-5. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi (rifiuto, fuori dominio, solo rinvio) ha esito `PARZIALE` con `outcome_reason` (scelta allineata al GDPR orchestrator e al finance-orchestrator; l'AI Act orchestrator usa `BLOCCATO_DA_DATI` per lo stesso caso: da confermare); `BLOCCATO_DA_DATI` richiede sempre almeno una domanda.
+5. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi per rifiuto, fuori dominio, tema non coperto o solo rinvio (senza domande) ha esito `PARZIALE` con `outcome_reason` (scelta concordata con il proprietario del progetto); `BLOCCATO_DA_DATI` richiede sempre almeno una domanda (mancano dati per instradare).
+6. Ordine delle domande: prima quelle che sbloccano più passi (conta i passi che le citano in `waits_for`); a parità, prima quella che decide il ramo o identifica la misura. Una domanda per voce (un solo dato), senza soglie o periodi di merito (per esempio «ultimi tre esercizi»: quali aiuti e quale periodo lo decide la skill di aiuti di Stato); ogni domanda attesa da un passo indica in `resolves` il prerequisito che risolve, e un passo cita solo domande che lo sbloccano (anche tramite un passo da cui dipende).
 
 ## Temi NON_COPERTO da nessuna skill dei repo coperti (lacune del catalogo)
 
@@ -273,6 +306,14 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "version": 1,
   "orchestrator": "funding-orchestrator",
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
+  "plan_rules": {"declared_needs_note": true, "questions_resolve": true, "question_order": true},
+  "referral_repos": {
+    "finance-orchestrator": [],
+    "GDPR-skills": [],
+    "ai-act-skills": [],
+    "strategic-marketing-skills": [],
+    "training-skills": []
+  },
   "repos": {
     "business-funding-skills": {"role": "steps", "commit": "ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e",
       "skills": ["business-application-drafter", "business-application-planner", "business-application-reviewer", "business-award-contract-manager", "business-closure-obligations", "business-execution-reporting", "business-funding-classifier", "business-funding-eligibility-checker", "business-funding-financial-comparator", "business-funding-opportunity-finder", "business-grants", "business-internationalization", "business-investment-due-diligence", "business-investment-readiness", "business-post-submission-tracker", "business-project-designer", "business-soft-loans", "business-startup-incubation", "business-submission-checker", "business-venture-capital"]},
