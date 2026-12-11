@@ -12,7 +12,7 @@ DIR contiene un clone per repo (DIR/<repo>). Per ogni repo che ha cartelle con S
 - catalog/CATALOG.md    la stessa informazione in tabella.
 Le skill e lo SHA sono letti dall'albero git di `main` del clone (non dalla working copy). Se un
 repo non ha cartelle `*/SKILL.md` si usa `skills/*/SKILL.md` (campo `skills_path`).
-orchestrator-skills è sempre questo repo (ROOT); lo SHA è quello di `main` di questo clone.
+orchestrator-skills è sempre questo repo (ROOT); le sue skill sono lette da `main` di questo clone, ma il suo SHA non è registrato (`main: null`): un catalogo che contiene lo SHA del repo che lo contiene sarebbe sempre in ritardo di un commit.
 I repo noti ma assenti da DIR non compaiono nel catalogo: vengono solo segnalati (mai inventati).
 Con --check il catalogo scritto è confrontato con quello ricostruibile: exit 1 se differiscono.
 Exit 0 ok, 1 differenze (--check), 2 errori d'uso.
@@ -112,7 +112,7 @@ def build(repos_dir, root=ROOT):
         i = inc.get(repo, {"steps": set(), "referral": set()})
         entries.append({
             "repo": repo, "role": role, "skills_path": path, "skill_count": len(skills), "skills": skills,
-            "main": sha, "orchestrators": {"steps": sorted(i["steps"]), "referral": sorted(i["referral"])}})
+            "main": None if repo == SELF_REPO else sha, "orchestrators": {"steps": sorted(i["steps"]), "referral": sorted(i["referral"])}})
     for repo in known_repos(root):
         if repo not in present and not any(repo in w for w in warnings):
             warnings.append(f"{repo}: clone assente in {repos_dir}, omesso dal catalogo")
@@ -132,7 +132,7 @@ def render_md(catalog):
     for e in catalog["repos"]:
         o = e["orchestrators"]
         fmt = lambda xs: ", ".join(f"`{x}`" for x in xs) or "-"
-        lines.append(f"| `{e['repo']}` | {e['role']} | {e['skill_count']} | `{e['main'][:12]}` | {fmt(o['steps'])} | {fmt(o['referral'])} |")
+        lines.append(f"| `{e['repo']}` | {e['role']} | {e['skill_count']} | {('`' + e['main'][:12] + '`') if e['main'] else '-'} | {fmt(o['steps'])} | {fmt(o['referral'])} |")
     lines += ["", "## Skill per repo", ""]
     for e in catalog["repos"]:
         lines.append(f"- `{e['repo']}` ({e['skill_count']}): " + (", ".join(f"`{s}`" for s in e["skills"]) or "nessuna"))

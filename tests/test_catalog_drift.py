@@ -196,6 +196,21 @@ class BuildCatalog(unittest.TestCase):
         diffs = bc.check(cat2, self.root)
         self.assertTrue(any("a3" in x for x in diffs))
 
+    def test_own_sha_is_not_recorded_and_new_commit_keeps_check_green(self):
+        cat, _ = bc.build(self.repos, self.root)
+        own = [e for e in cat["repos"] if e["repo"] == bc.SELF_REPO]
+        self.assertEqual(len(own), 1); self.assertIsNone(own[0]["main"])
+        (self.root / "catalog").mkdir(exist_ok=True)
+        (self.root / "catalog" / "catalog.json").write_text(bc.render_json(cat))
+        (self.root / "catalog" / "CATALOG.md").write_text(bc.render_md(cat))
+        (self.root / "extra.txt").write_text("x"); commit(self.root, "altro commit")
+        cat2, _ = bc.build(self.repos, self.root)
+        self.assertEqual(bc.check(cat2, self.root), [])
+        # un altro repo che avanza resta rilevato
+        add_skill(self.repos / "alfa-skills", "a9"); commit(self.repos / "alfa-skills", "n")
+        cat3, _ = bc.build(self.repos, self.root)
+        self.assertTrue(bc.check(cat3, self.root))
+
     def test_uncommitted_work_is_not_in_catalog(self):
         add_skill(self.repos / "alfa-skills", "zz")
         self.assertEqual(self.entries(bc.build(self.repos, self.root)[0])["alfa-skills"]["skills"], ["a1", "a2"])
@@ -208,7 +223,10 @@ class RealCatalogFile(unittest.TestCase):
         self.assertEqual(names, sorted(names)); self.assertEqual(len(names), len(set(names)))
         inc = bc.orchestrator_includes(ROOT)
         for e in cat["repos"]:
-            self.assertRegex(e["main"], r"^[0-9a-f]{40}$")
+            if e["repo"] == "orchestrator-skills":
+                self.assertIsNone(e["main"])
+            else:
+                self.assertRegex(e["main"], r"^[0-9a-f]{40}$")
             self.assertIn(e["role"], ("skills", "core", "orchestrators"))
             self.assertEqual(e["skill_count"], len(e["skills"])); self.assertEqual(e["skills"], sorted(e["skills"]))
             want = inc.get(e["repo"], {"steps": set(), "referral": set()})
