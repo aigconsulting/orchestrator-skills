@@ -15,7 +15,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `intellectual-property-skills` | skills | 5 | `1654a92f63bb` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `internationalization-skills` | skills | 5 | `8a094746c56a` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `investment-simulation-skills` | skills | 7 | `d35b7149bcc3` | `finance-orchestrator` | - |
-| `orchestrator-skills` | orchestrators | 2 | `a4d7d33d5fc6` | - | - |
+| `orchestrator-skills` | orchestrators | 2 | - | - | - |
 | `risk-management-skills` | skills | 5 | `f38a0e829086` | `finance-orchestrator` | `funding-orchestrator` |
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
 | `strategic-marketing-skills` | skills | 5 | `e0c26ac7ab8d` | - | `finance-orchestrator`, `funding-orchestrator` |
