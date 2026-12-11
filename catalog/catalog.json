@@ -339,8 +339,9 @@
       },
       "repo": "orchestrator-skills",
       "role": "orchestrators",
-      "skill_count": 2,
+      "skill_count": 3,
       "skills": [
+        "cybersecurity-orchestrator",
         "finance-orchestrator",
         "funding-orchestrator"
       ],

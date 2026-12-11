@@ -16,7 +16,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `intellectual-property-skills` | skills | 5 | `59be3af9a5bb` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `internationalization-skills` | skills | 5 | `51fd37f967a9` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `investment-simulation-skills` | skills | 7 | `9982f717ba29` | `finance-orchestrator` | - |
-| `orchestrator-skills` | orchestrators | 2 | - | - | - |
+| `orchestrator-skills` | orchestrators | 3 | - | - | - |
 | `risk-management-skills` | skills | 5 | `f38a0e829086` | `finance-orchestrator` | `cybersecurity-orchestrator`, `funding-orchestrator` |
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
 | `strategic-marketing-skills` | skills | 5 | `83cd2eeca188` | - | `finance-orchestrator`, `funding-orchestrator` |
@@ -37,7 +37,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 - `intellectual-property-skills` (5): `ip-asset-inventory`, `ip-licensing-reviewer`, `ip-patent-landscape`, `ip-protection-strategist`, `ip-trademark-design-navigator`
 - `internationalization-skills` (5): `export-compliance-navigator`, `export-plan-designer`, `export-readiness-assessor`, `international-market-analyzer`, `market-entry-strategist`
 - `investment-simulation-skills` (7): `cash-flow-simulator`, `financing-scenario-comparator`, `investment-cost-analyzer`, `investment-decision-support`, `investment-return-analyzer`, `investment-scenario-designer`, `sensitivity-analyzer`
-- `orchestrator-skills` (2): `finance-orchestrator`, `funding-orchestrator`
+- `orchestrator-skills` (3): `cybersecurity-orchestrator`, `finance-orchestrator`, `funding-orchestrator`
 - `risk-management-skills` (5): `risk-assessment`, `risk-context-designer`, `risk-identification`, `risk-monitoring-reviewer`, `risk-treatment-planner`
 - `skills-core` (0): nessuna
 - `strategic-marketing-skills` (5): `marketing-commercial-plan`, `marketing-competitive-analyzer`, `marketing-market-analyzer`, `marketing-positioning-strategist`, `marketing-segmentation-designer`
