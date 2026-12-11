@@ -19,7 +19,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/investment-simulation-skills
-          ref: 9982f717ba29fbcdb1c1d30a998675696d73457c
+          ref: 0b695b4bc598c1a6b2c3836c9bd2d24b7d32f5a5
           path: .snapshot/investment-simulation-skills
       - name: Checkout financial-analysis-skills (snapshot)
         uses: actions/checkout@v4
