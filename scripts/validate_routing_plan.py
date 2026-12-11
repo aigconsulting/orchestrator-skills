@@ -257,6 +257,26 @@ def check_map(data, name=None, root=ROOT):
                     elif sk_:
                         errs.append(f"mappa: referral_repos.{name_}: un orchestratore non ha skill citabili (elenco vuoto)")
     steps_refs, ref_refs = refs_of(data, "steps"), refs_of(data, "referral")
+    sf = data.get("step_facts")
+    if sf is not None:
+        if not isinstance(sf, dict) or not sf:
+            errs.append("mappa: step_facts deve essere un oggetto non vuoto {id del prerequisito: repo/skill del passo}")
+        else:
+            for fid, sref in sf.items():
+                if not (isinstance(fid, str) and PREREQ_ID_RE.match(fid)):
+                    errs.append(f"mappa: step_facts: id di prerequisito non valido {fid!r}")
+                if sref not in steps_refs:
+                    errs.append(f"mappa: step_facts.{fid} cita '{sref}', che non è un passo dello snapshot")
+    pdn = data.get("personal_data_note")
+    if pdn is not None:
+        if not (isinstance(pdn, dict) and set(pdn) == {"step", "referral", "token"}
+                and all(isinstance(v, str) and v for v in pdn.values())):
+            errs.append("mappa: personal_data_note deve avere esattamente 'step', 'referral' e 'token' (testi)")
+        else:
+            if pdn["step"] not in steps_refs:
+                errs.append(f"mappa: personal_data_note.step '{pdn['step']}' non è un passo dello snapshot")
+            if pdn["referral"] not in ref_refs:
+                errs.append(f"mappa: personal_data_note.referral '{pdn['referral']}' non è un rinvio dello snapshot")
     skills = data.get("skills")
     if not isinstance(skills, dict):
         return errs + ["mappa: 'skills' assente"]
@@ -889,6 +909,27 @@ def validate(plan, root=ROOT, data=None):
         extra = set(r) - {"request", "reason"}
         if extra:
             errs.append(f"{w}: campi non previsti {sorted(extra)}")
+
+    # --- fatti legati a un passo (mappa: step_facts): compaiono solo se quel passo è nel piano
+    sfacts = data.get("step_facts") if isinstance(data.get("step_facts"), dict) else {}
+    for i, st in enumerate(steps):
+        if not (isinstance(st, dict) and _is_list(st.get("prerequisites"))):
+            continue
+        for j, p in enumerate(st["prerequisites"]):
+            fid = p.get("id") if isinstance(p, dict) else None
+            if fid in sfacts and step_keys.get(i) != sfacts[fid]:
+                errs.append(f"steps[{i}].prerequisites[{j}]: il fatto '{fid}' appartiene al passo '{sfacts[fid]}' e compare solo se quel passo è nel piano")
+
+    # --- avvertenza sui dati personali (mappa: personal_data_note): passo dell'incidente nel piano senza il rinvio
+    pdn = data.get("personal_data_note") if isinstance(data.get("personal_data_note"), dict) else None
+    if pdn and pdn["step"] in step_keys.values():
+        has_ref = any(isinstance(r, dict) and isinstance(r.get("repo"), str) and isinstance(r.get("skill"), str)
+                      and ref(r["repo"], r["skill"]) == pdn["referral"] for r in referrals)
+        sid = next((st.get("id") for i, st in enumerate(steps) if step_keys.get(i) == pdn["step"]), None)
+        if not has_ref and not any(isinstance(n, dict) and isinstance(n.get("text"), str)
+                                   and n.get("step") in (None, sid) and pdn["token"] in n["text"].lower() for n in notes):
+            errs.append(f"notes: il passo {sid} è nel piano e il rinvio '{pdn['referral']}' no: aggiungere in notes un'avvertenza "
+                        f"che cita «{pdn['token']}» (non dichiarati: li registra la skill; esclusi dall'utente: lo dice)")
 
     # --- coerenza dell'esito
     n_ready = sum(1 for s in steps if isinstance(s, dict) and s.get("ready") is True)
