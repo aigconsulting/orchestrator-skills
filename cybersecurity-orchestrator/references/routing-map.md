@@ -12,7 +12,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | --- | --- | --- | --- |
 | `cybersecurity-skills` | passi | `1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8` | 3 (tutte quelle del repo) |
 | `GDPR-skills` | solo rinvio testuale | `e78d0739c87b1fa732c7cd6410187dbee4825075` | 1 citata (`gdpr-breach`; il repo ne ha 15) |
-| `risk-management-skills` | solo rinvio testuale | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 (tutte quelle del repo; repo coperto anche dal finance-orchestrator come passi e dal funding-orchestrator come rinvio: stesso SHA in tutte le mappe) |
+| `risk-management-skills` | solo rinvio testuale | `3aed8c7df9c0364946753d555c30c5eb93281ff6` | 5 (tutte quelle del repo; repo coperto anche dal finance-orchestrator come passi e dal funding-orchestrator come rinvio: stesso SHA in tutte le mappe) |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` o nelle `alternatives` di una sovrapposizione, mai come passo. `GDPR-skills` e `risk-management-skills` sono repo condivisi con altri orchestratori: un solo checkout in CI e lo stesso SHA in tutte le mappe (un test lo verifica). Il nome del repo è quello reale su GitHub (`GDPR-skills`, maiuscolo). Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
 
@@ -127,7 +127,7 @@ Lo snapshot (commit e nomi delle skill) è verificato da `check_snapshot.py` e d
       "skills": ["nis2-incident-notification", "nis2-scope-classifier", "nis2-security-measures"]},
     "GDPR-skills": {"role": "referral", "commit": "e78d0739c87b1fa732c7cd6410187dbee4825075",
       "skills": ["gdpr-breach"]},
-    "risk-management-skills": {"role": "referral", "commit": "f38a0e829086e09ace3447c8cdc08a2130baae84",
+    "risk-management-skills": {"role": "referral", "commit": "3aed8c7df9c0364946753d555c30c5eb93281ff6",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]}
   },
   "skills": {
