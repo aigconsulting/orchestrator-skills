@@ -183,7 +183,10 @@ class MapAndExamples(Rule):
         self.assertEqual(len(rows), 10)
         self.assertIn("Atteso", text)
         self.assertIn("non ancora eseguiti con un agente isolato", text)
-        self.assertFalse((REFS / "eval-results.md").exists())
+        results = (REFS / "eval-results.md").read_text(encoding="utf-8")
+        for needle in ("2026-12-11", "8 PASS", "scheda di ambito", "Limiti", "non sono stati eseguiti"):
+            self.assertIn(needle, results, needle)
+        self.assertIn("8 scenari", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 class ScopeIsThePrerequisite(Rule):

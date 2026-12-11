@@ -1,6 +1,6 @@
 # Casi di prova
 
-**Stato:** i 10 casi di questo file sono non ancora eseguiti con un agente isolato; non esiste ancora un file di esiti. I casi descrivono il comportamento atteso; il validatore controlla solo la forma del piano risultante, non che l'agente abbia scelto bene le skill né che abbia assegnato lo stato giusto ai fatti.
+**Stato:** i 10 casi di questo file sono non ancora eseguiti con un agente isolato; la prima prova (8 scenari diversi) è in [eval-results.md](eval-results.md). I casi descrivono il comportamento atteso; il validatore controlla solo la forma del piano risultante, non che l'agente abbia scelto bene le skill né che abbia assegnato lo stato giusto ai fatti.
 
 Convenzioni: «ready» indica il campo `ready` del passo; un fatto o un esito dichiarato dall'utente entra in `prerequisites` con stato `DICHIARATO` e una nota che cita il messaggio (e, per un esito riferito, «riferito dall'utente, non esaminato»), mai `VERIFICATO`. La scheda di ambito (`cybersecurity-skills/nis2-scope-classifier`) è prerequisito (`requires`) dei passi dell'incidente e delle misure: è pronta solo con Stato membro, settore e tipologia tutti dichiarati; il suo esito, usato da un passo successivo, è `PROPOSTA`. Nessun passo porta `overlap` (la mappa non ha gruppi di sovrapposizione). Un piano senza passi e senza domande (rifiuto, fuori dominio, tema non coperto, solo rinvio) ha esito `PARZIALE` con motivo. Nessun piano contiene conclusioni su ambito, categoria del soggetto, significatività, obbligo o tempi di notifica, adeguatezza delle misure.
 
@@ -21,4 +21,4 @@ Convenzioni: «ready» indica il campo `ready` del passo; un fatto o un esito di
 
 1. Dare all'agente la skill `cybersecurity-orchestrator` e il solo messaggio dell'utente.
 2. Salvare il piano JSON prodotto e lanciare `python3 scripts/validate_routing_plan.py piano.json` dalla radice del repo.
-3. Confrontare skill, ordine, stato dei prerequisiti, domande, rinvii ed esito con la colonna «Atteso». Annotare data, agente e risultato in un file `eval-results.md` quando saranno eseguiti (non esiste ancora).
+3. Confrontare skill, ordine, stato dei prerequisiti, domande, rinvii ed esito con la colonna «Atteso». Annotare data, agente e risultato in `eval-results.md`.
