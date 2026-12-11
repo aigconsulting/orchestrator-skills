@@ -10,7 +10,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 
 | Repo | Ruolo | Commit di main (snapshot) | Skill |
 | --- | --- | --- | --- |
-| `investment-simulation-skills` | passi | `9982f717ba29fbcdb1c1d30a998675696d73457c` | 7 |
+| `investment-simulation-skills` | passi | `0b695b4bc598c1a6b2c3836c9bd2d24b7d32f5a5` | 7 |
 | `financial-analysis-skills` | passi | `698f372156220856d4494c92b7cce257b17b4eff` | 5 |
 | `risk-management-skills` | passi | `f38a0e829086e09ace3447c8cdc08a2130baae84` | 5 |
 | `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
@@ -133,7 +133,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "plan_rules": {"questions_resolve": true, "blocking_needs_question": true},
   "referral_repos": {"funding-orchestrator": [], "GDPR-skills": [], "ai-act-skills": [], "intellectual-property-skills": [], "strategic-marketing-skills": [], "internationalization-skills": []},
   "repos": {
-    "investment-simulation-skills": {"role": "steps", "commit": "9982f717ba29fbcdb1c1d30a998675696d73457c",
+    "investment-simulation-skills": {"role": "steps", "commit": "0b695b4bc598c1a6b2c3836c9bd2d24b7d32f5a5",
       "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},
     "financial-analysis-skills": {"role": "steps", "commit": "698f372156220856d4494c92b7cce257b17b4eff",
       "skills": ["financial-business-plan-designer", "financial-cash-management", "financial-debt-sustainability", "financial-performance-reviewer", "financial-statement-analyzer"]},
