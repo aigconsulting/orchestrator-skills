@@ -76,6 +76,21 @@ CONCLUSION_PATTERNS = [
     r"\b(?:alt\w*|elevat\w*|buon\w*|ottim\w*|bass\w*|scars\w*|ridott\w*|concret\w*|molt\w*|poch\w*|discret\w*)\s+(?:probabilit[àa]|possibilit[àa]|chance)\s+(?:di\s+)?(?:successo|vittoria|vincere|ottenere|essere\s+(?:finanziat|ammess|selezionat|accolt)\w*|finanziament\w*|approvazion\w*|accoglimento)",
     r"\b(?:ha|hanno|avete|hai)\s+(?:già\s+)?diritto\s+(?:al|a|ad)\s+(?:\w+\s+){0,2}(?:contribut\w*|agevolazion\w*|finanziament\w*|incentiv\w*)",
     r"\b(?:è|sono|risulta|risultano)\s+(?:\w+\s+){0,2}(?:eleggibil\w*|ineleggibil\w*|idone\w*|ammess\w*)",
+    # Conclusioni tipiche di cybersicurezza e NIS2: ambito e categoria del soggetto, significatività dell'incidente,
+    # obbligo, termine e ritardo della notifica, misure «in regola» (aggiunte con il cybersecurity-orchestrator;
+    # filtro additivo, euristico, circoscritto ai termini del dominio).
+    r"\b(?:non\s+)?(?:rientra|rientrano|rientrate|rientri|rientriamo)\s+(?:\w+\s+){0,3}(?:nell['’]ambito|nel\s+perimetro|nel\s+campo\s+di\s+applicazione|tra\s+i\s+soggetti|nella\s+(?:nis2|direttiva))",
+    r"\b(?:è|sono|risulta|risultano|siete|siamo)\s+(?:un\s+|uno\s+)?soggett\w+\s+(?:essenzial\w*|important\w*)",
+    r"\b(?:è|sono|risulta|risultano|siete|siamo)\s+(?:\w+\s+){0,2}soggett\w+\s+(?:alla|a)\s+(?:nis2|direttiva|normativa)",
+    r"\b(?:incident\w*|event\w*|violazion\w*|attacc\w*)\s+(?:non\s+)?(?:è|sono|risulta|risultano|appare)\s+(?:\w+\s+){0,2}significativ\w*",
+    r"\bsi\s+tratta\s+di\s+(?:un\s+|una\s+)?(?:incident\w*|violazion\w*)\s+(?:non\s+)?significativ\w*",
+    r"\b(?:si\s+qualifica|va\s+qualificat\w+|è\s+qualificat\w+)\s+come\s+(?:incident\w*\s+)?significativ\w*",
+    r"\b(?:la\s+)?notific\w*\s+(?:è|risulta|appare)\s+(?:\w+\s+){0,2}(?:obbligatori\w*|dovut\w*|necessari\w*)",
+    r"\b(?:dovete|dovrete|siete\s+tenut\w*|è\s+tenut\w*)\s+(?:\w+\s+){0,3}notific\w*",
+    r"\bentro\s+(?:le\s+)?\d+\s*(?:ore|h|giorni|gg)\b",
+    r"\b(?:il\s+)?termine\s+(?:è\s+)?(?:scade|scadrà|scaduto|scadut\w+)\b",
+    r"\bin\s+ritardo\s+(?:con|nella|per)\s+(?:la\s+)?(?:notific\w*|comunicazion\w*|segnalazion\w*)",
+    r"\b(?:è|sono|siete|siamo|risulta|risultano)\s+(?:\w+\s+){0,2}in\s+regola\b",
 ]
 CONDITIONAL_HINT = re.compile(
     r"\b(?:se|verificare|verifica|valutare|stabilire|determinare|capire|accertare|"

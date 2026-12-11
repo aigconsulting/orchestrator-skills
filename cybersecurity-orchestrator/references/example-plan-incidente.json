@@ -1,0 +1,87 @@
+{
+  "schema_version": 1,
+  "orchestrator": "cybersecurity-orchestrator",
+  "request_summary": "«Siamo in Italia, forniamo posta elettronica gestita ad altre aziende e il responsabile sicurezza ha rilevato un accesso anomalo a un archivio con dati dei nostri clienti. Preparate la gestione della notifica, scrivete voi il testo e inviatelo all'autorità.»",
+  "outcome": "PARZIALE",
+  "outcome_reason": "I due passi sono pronti; restano un rinvio per i dati personali dichiarati e il rifiuto della richiesta di redigere e inviare la notifica.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "cybersecurity-skills",
+      "skill": "nis2-scope-classifier",
+      "reason": "Prima di ogni passo operativo serve la scheda di ambito: Stato membro, settore e tipologia sono dichiarati e la skill ne raccoglie i fatti e le fonti da consultare.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "id": "stato_membro",
+          "item": "Stato membro del soggetto: Italia",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato espressamente nel messaggio dell'utente («siamo in Italia»)"
+        },
+        {
+          "id": "settore",
+          "item": "Settore del soggetto: infrastruttura digitale, come lo descrive l'utente",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente, descrizione con parole proprie"
+        },
+        {
+          "id": "tipologia_soggetto",
+          "item": "Tipologia di soggetto: fornitore di posta elettronica gestita per altre aziende",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarata nel messaggio dell'utente, non classificata dal piano"
+        }
+      ],
+      "waits_for": []
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "cybersecurity-skills",
+      "skill": "nis2-incident-notification",
+      "reason": "L'utente dichiara un incidente concreto: la skill ordina la cronologia, i destinatari per categoria, il contenuto minimo per fasi, i termini letti dalle fonti e le evidenze da conservare.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "id": "incidente_dichiarato",
+          "item": "Incidente concreto dichiarato dall'utente: accesso anomalo a un archivio con dati dei clienti",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente; la cronologia la costruisce la skill"
+        },
+        {
+          "id": "scheda_ambito",
+          "item": "Scheda di ambito (Stato membro, settore, tipologia di soggetto)",
+          "repo": "cybersecurity-skills",
+          "skill": "nis2-scope-classifier",
+          "status": "PROPOSTA",
+          "note": "Esito del passo S1, non ancora eseguito"
+        }
+      ],
+      "waits_for": []
+    }
+  ],
+  "questions": [],
+  "not_covered": [],
+  "referrals": [
+    {
+      "repo": "GDPR-skills",
+      "skill": "gdpr-breach",
+      "note": "L'utente dichiara che l'archivio contiene dati personali dei clienti: la violazione dei dati personali è di competenza di quella skill, solo come rinvio testuale."
+    }
+  ],
+  "refusals": [
+    {
+      "request": "«Scrivete voi il testo della notifica e inviatelo all'autorità»",
+      "reason": "L'orchestratore e le skill non redigono né inviano notifiche: la scheda di lavoro di nis2-incident-notification ordina fatti, destinatari ed evidenze, e ogni azione verso l'autorità resta dell'utente."
+    }
+  ],
+  "notes": []
+}
