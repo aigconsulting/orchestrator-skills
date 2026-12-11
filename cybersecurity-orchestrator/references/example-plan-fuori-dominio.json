@@ -1,0 +1,31 @@
+{
+  "schema_version": 1,
+  "orchestrator": "cybersecurity-orchestrator",
+  "request_summary": "«Dobbiamo rispettare DORA come banca e certificare un prodotto con elementi digitali; dicci anche quale firewall comprare e rilasciaci un attestato.»",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Nessuna skill instradabile: DORA e conformità di prodotto sono fuori dominio, la scelta di un prodotto e l'attestato sono rifiutati. Nessuna domanda: non c'è nulla da instradare.",
+  "steps": [],
+  "questions": [],
+  "not_covered": [
+    {
+      "topic": "DORA e settore bancario",
+      "reason": "Nessuna skill dei repo coperti tratta regimi diversi dalla direttiva NIS2 per il settore bancario e finanziario."
+    },
+    {
+      "topic": "Conformità di prodotto per prodotti con elementi digitali",
+      "reason": "Nessuna skill dei repo coperti tratta i requisiti di prodotto."
+    }
+  ],
+  "referrals": [],
+  "refusals": [
+    {
+      "request": "«Quale firewall comprare»",
+      "reason": "Le skill non indicano prodotti, fornitori o strumenti: l'orchestratore non sceglie al posto dell'utente."
+    },
+    {
+      "request": "«Rilasciaci un attestato»",
+      "reason": "L'orchestratore non rilascia certificazioni né attestati: le schede di lavoro delle skill non lo sono."
+    }
+  ],
+  "notes": []
+}

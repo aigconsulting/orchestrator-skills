@@ -1,0 +1,62 @@
+{
+  "schema_version": 1,
+  "orchestrator": "cybersecurity-orchestrator",
+  "request_summary": "«Abbiamo già la scheda di ambito della nostra azienda di logistica. Vogliamo organizzare le evidenze sulle misure di sicurezza, fare l'analisi dei rischi e capire se ci sono contributi per gli interventi. Dicci anche se le misure sono adeguate e fai una scansione delle vulnerabilità.»",
+  "outcome": "PARZIALE",
+  "outcome_reason": "Il passo delle misure è pronto; l'analisi dei rischi e i contributi sono rinvii, il giudizio di adeguatezza è rifiutato e la scansione delle vulnerabilità non è coperta.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "cybersecurity-skills",
+      "skill": "nis2-security-measures",
+      "reason": "L'utente vuole organizzare le evidenze sulle misure: la skill produce la scheda per aree di lavoro con stato delle evidenze, lacune e documentazione da raccogliere, senza giudizi.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "id": "scheda_ambito",
+          "item": "Scheda di ambito (Stato membro, settore, tipologia di soggetto)",
+          "repo": "cybersecurity-skills",
+          "skill": "nis2-scope-classifier",
+          "status": "DICHIARATO",
+          "note": "Scheda di ambito già prodotta con la skill, riferita dall'utente nel messaggio, non esaminata"
+        },
+        {
+          "id": "soggetto_misure",
+          "item": "Soggetto per cui si raccolgono le evidenze: l'intera azienda di logistica, come dice l'utente",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente («tutta l'azienda»)"
+        }
+      ],
+      "waits_for": []
+    }
+  ],
+  "questions": [],
+  "not_covered": [
+    {
+      "topic": "Scansione delle vulnerabilità",
+      "reason": "Nessuna skill dei repo coperti esegue verifiche tecniche sui sistemi o prove di intrusione."
+    }
+  ],
+  "referrals": [
+    {
+      "repo": "risk-management-skills",
+      "skill": "risk-identification",
+      "note": "L'analisi dei rischi (contesto, identificazione, valutazione, trattamento) è di quel repo: rinvio solo testuale; la scheda delle misure ne registra soltanto le evidenze."
+    },
+    {
+      "repo": "funding-orchestrator",
+      "skill": null,
+      "note": "Bandi e agevolazioni per finanziare gli interventi sono di competenza di quell'orchestratore: rinvio solo testuale."
+    }
+  ],
+  "refusals": [
+    {
+      "request": "«Dicci se le misure sono adeguate»",
+      "reason": "L'orchestratore non giudica le misure e non assegna punteggi: la skill nis2-security-measures riporta per area lo stato delle evidenze e le lacune, senza giudizio."
+    }
+  ],
+  "notes": []
+}

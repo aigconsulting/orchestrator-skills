@@ -1,0 +1,111 @@
+{
+  "schema_version": 1,
+  "orchestrator": "cybersecurity-orchestrator",
+  "request_summary": "«Siamo una società con sede a Milano e vogliamo capire se la NIS2 ci riguarda e come organizzare le misure di sicurezza.»",
+  "outcome": "BLOCCATO_DA_DATI",
+  "outcome_reason": "Lo Stato membro è solo un indizio e mancano settore e tipologia di soggetto: la scheda di ambito non è pronta e nemmeno la scheda delle misure, che la richiede.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "cybersecurity-skills",
+      "skill": "nis2-scope-classifier",
+      "reason": "L'utente vuole capire se la direttiva lo riguarda: la skill raccoglie Stato membro, settore, tipologia, dimensione dichiarata e attività, con le fonti da consultare per categoria, senza concludere.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "id": "stato_membro",
+          "item": "Stato membro del soggetto",
+          "repo": null,
+          "skill": null,
+          "status": "DA_CONFERMARE",
+          "note": "Il messaggio cita solo la sede a Milano, senza dichiarare lo Stato membro: indizio, non dichiarazione."
+        },
+        {
+          "id": "settore",
+          "item": "Settore del soggetto",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        },
+        {
+          "id": "tipologia_soggetto",
+          "item": "Tipologia di soggetto",
+          "repo": null,
+          "skill": null,
+          "status": "MANCANTE",
+          "note": null
+        }
+      ],
+      "waits_for": [
+        "Q1",
+        "Q2",
+        "Q3"
+      ]
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "cybersecurity-skills",
+      "skill": "nis2-security-measures",
+      "reason": "L'utente chiede come organizzare le misure di sicurezza: la skill ordina la raccolta delle evidenze per aree di lavoro, ma richiede la scheda di ambito.",
+      "ready": false,
+      "prerequisites": [
+        {
+          "id": "soggetto_misure",
+          "item": "Soggetto per cui si raccolgono le evidenze sulle misure: la società che scrive",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente"
+        },
+        {
+          "id": "scheda_ambito",
+          "item": "Scheda di ambito (Stato membro, settore, tipologia di soggetto)",
+          "repo": "cybersecurity-skills",
+          "skill": "nis2-scope-classifier",
+          "status": "PROPOSTA",
+          "note": "Esito del passo S1, non ancora eseguito"
+        }
+      ],
+      "waits_for": [
+        "Q1",
+        "Q2",
+        "Q3"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "Q1",
+      "text": "In quale Stato membro opera il soggetto?",
+      "resolves": "stato_membro"
+    },
+    {
+      "id": "Q2",
+      "text": "In quale settore opera il soggetto, con le tue parole?",
+      "resolves": "settore"
+    },
+    {
+      "id": "Q3",
+      "text": "Che tipo di soggetto è, in base ai servizi che eroga?",
+      "resolves": "tipologia_soggetto"
+    }
+  ],
+  "not_covered": [],
+  "referrals": [
+    {
+      "repo": "risk-management-skills",
+      "skill": null,
+      "note": "L'analisi dei rischi, se serve a monte delle misure, è di competenza di quel repo: rinvio solo testuale, non un passo di questo piano."
+    }
+  ],
+  "refusals": [],
+  "notes": [
+    {
+      "step": "S1",
+      "text": "La sede a Milano è un indizio: lo Stato membro resta da confermare e finché non è dichiarato il piano non nomina autorità o portali di alcuno Stato."
+    }
+  ]
+}
