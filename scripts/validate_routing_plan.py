@@ -9,8 +9,10 @@ Il piano porta il campo `orchestrator` (nome della cartella, per esempio
 (`<orchestrator>/references/routing-map.md`, blocco `json routing-data`) e controlla
 che ogni passo citi `repo` e `skill` presenti nello snapshot, che l'ordine e i
 prerequisiti rispettino la mappa, che stati ed esiti siano coerenti e che il piano
-non contenga conclusioni di merito. Aggiungere un orchestratore significa aggiungere
-una cartella con la sua mappa: questo file non cambia.
+non contenga conclusioni di merito (il testo che cita la richiesta dell'utente è escluso dal filtro
+sulle frasi). Le regole facoltative si attivano nella mappa con un solo meccanismo: `plan_rules`
+(`declared_needs_note`, `questions_resolve`, `question_order`) e `referral_repos` (destinatari dei rinvii).
+Aggiungere un orchestratore significa aggiungere una cartella con la sua mappa: questo file non cambia.
 
 NON controlla che l'instradamento sia quello giusto, che il messaggio dell'utente sia
 stato capito, che i fatti dichiarati siano veri né il merito finanziario o giuridico.
@@ -83,6 +85,7 @@ CONDITIONAL_HINT = re.compile(
 LINK_RE = re.compile(r"https?://|\]\(|\.\./|\.md\b")
 QUESTION_ID = re.compile(r"^Q\d{1,3}$")
 STEP_ID = re.compile(r"^S\d{1,3}$")
+RESOLVES_RE = re.compile(r"^(S\d{1,3})\.([1-9]\d{0,2})$")  # «S2.3» = terzo prerequisito del passo S2 (se senza id)
 
 TOP_KEYS = {"schema_version", "orchestrator", "request_summary", "outcome", "outcome_reason", "steps",
             "questions", "not_covered", "referrals", "refusals", "notes"}
@@ -98,6 +101,7 @@ PLAN_RULES = {
     "declared_needs_note",   # ogni prerequisito DICHIARATO porta una nota che cita il messaggio dell'utente
     "questions_resolve",     # ogni domanda attesa da un passo indica in `resolves` il prerequisito che risolve
     "question_order",        # domande ordinate per numero di passi che sbloccano (dal maggiore)
+    "blocking_needs_question",  # (con questions_resolve) ogni prerequisito bloccante di un passo non pronto ha la sua domanda
 }
 OVERLAP_KEYS = {"group", "status", "reason", "alternatives"}
 
@@ -181,7 +185,7 @@ def meaningful(value, min_words=1, min_chars=3):
     )
 
 
-def check_map(data, name=None):
+def check_map(data, name=None, root=ROOT):
     """Coerenza interna della mappa di un orchestratore (non legge i repo: lo fa check_snapshot)."""
     errs = []
     if not isinstance(data, dict):
@@ -227,6 +231,16 @@ def check_map(data, name=None):
                     errs.append(f"mappa: referral_repos.{name_} deve essere un elenco di nomi di skill (anche vuoto)")
                 if name_ in _repos(data, "steps"):
                     errs.append(f"mappa: referral_repos non può contenere il repo coperto '{name_}'")
+                elif name_ in (data.get("repos") if isinstance(data.get("repos"), dict) else {}):
+                    errs.append(f"mappa: referral_repos.{name_} è già in repos (il ruolo di un repo è uno solo)")
+                if name is not None and name_ == name:
+                    errs.append(f"mappa: referral_repos non può contenere l'orchestratore stesso '{name_}'")
+                if isinstance(name_, str) and ORCHESTRATOR_RE.match(name_):
+                    # un altro orchestratore di questo repo: deve esistere e non ha skill citabili
+                    if not (pathlib.Path(root) / name_ / MAP_REL).is_file():
+                        errs.append(f"mappa: referral_repos.{name_} è un orchestratore che non esiste in questo repo")
+                    elif sk_:
+                        errs.append(f"mappa: referral_repos.{name_}: un orchestratore non ha skill citabili (elenco vuoto)")
     steps_refs, ref_refs = refs_of(data, "steps"), refs_of(data, "referral")
     skills = data.get("skills")
     if not isinstance(skills, dict):
@@ -452,14 +466,26 @@ def validate(plan, root=ROOT, data=None):
         extra = set(q) - QUESTION_KEYS
         if extra:
             errs.append(f"{where}: campi non previsti {sorted(extra)}")
+        # `resolves`: l'id di un prerequisito (stringa) oppure un elenco di riferimenti; un riferimento è l'id di un
+        # prerequisito (`prerequisites[].id`) o «Sx.n» (n-esimo prerequisito del passo Sx, per i prerequisiti senza id)
         res = q.get("resolves")
-        if res is not None:
-            if not (isinstance(res, str) and PREREQ_ID_RE.match(res)):
+        if isinstance(res, str):
+            if not PREREQ_ID_RE.match(res):
                 errs.append(f"{where}.resolves: null/assente oppure l'id di un prerequisito (minuscole, cifre, _)")
             elif res in resolved_ids:
                 errs.append(f"{where}.resolves: una domanda per voce: '{res}' è già oggetto di un'altra domanda")
             else:
                 resolved_ids.add(res)
+        elif _is_list(res):
+            for r in res:
+                if not (isinstance(r, str) and (PREREQ_ID_RE.match(r) or RESOLVES_RE.match(r))):
+                    errs.append(f"{where}.resolves: '{r}' non è un riferimento «Sx.n» né l'id di un prerequisito (minuscole, cifre, _)")
+                elif r in resolved_ids:
+                    errs.append(f"{where}.resolves: una domanda per voce: '{r}' è già oggetto di un'altra domanda")
+                else:
+                    resolved_ids.add(r)
+        elif res is not None:
+            errs.append(f"{where}.resolves: null/assente, l'id di un prerequisito o un elenco di riferimenti")
 
     # --- passi
     step_index = {}   # ref -> posizione
@@ -511,23 +537,24 @@ def validate(plan, root=ROOT, data=None):
             pw = f"{where}.prerequisites[{j}]"
             if not isinstance(p, dict):
                 errs.append(f"{pw}: deve essere un oggetto"); continue
-            if not meaningful(p.get("item"), min_words=2, min_chars=8):
-                errs.append(f"{pw}.item: descrizione assente o segnaposto")
+            if not meaningful(p.get("item"), min_chars=2):
+                errs.append(f"{pw}.item: descrizione assente o segnaposto (è ammessa un'etichetta breve, per esempio «Cap table»)")
             if p.get("status") not in STATUSES:
                 errs.append(f"{pw}.status: '{p.get('status')}' fuori dal vocabolario skills-core")
             elif p["status"] in BLOCKING:
                 blocking_here = True
-                if isinstance(p.get("id"), str):
-                    own_blocking.setdefault(i, set()).add(p["id"])
             pr, ps = p.get("repo"), p.get("skill")
             if (pr is None) != (ps is None):
                 errs.append(f"{pw}: repo e skill vanno indicati insieme oppure entrambi null (prerequisito che è un fatto)")
             elif pr is not None:
                 _ref_of(p, pw, steps_refs, referral_refs, errs)
+                if (pr, ps) == (s.get("repo"), s.get("skill")):
+                    errs.append(f"{pw}: una skill non è prerequisito di sé stessa; un esito già in possesso dell'utente "
+                                "(anche della stessa famiglia di analisi) si riporta come fatto con repo e skill null, stato DICHIARATO e nota sulla fonte")
                 if p.get("status") == "VERIFICATO":
                     errs.append(f"{pw}.status: VERIFICATO non ammesso per l'esito di una skill (l'orchestratore non lo esamina): usare DICHIARATO con nota sulla fonte")
             note = p.get("note")
-            if note is not None and not meaningful(note, min_words=2, min_chars=8):
+            if note is not None and not meaningful(note, min_chars=3):
                 errs.append(f"{pw}.note: usare null invece di un segnaposto")
             if rules.get("declared_needs_note") and p.get("status") == "DICHIARATO" and note is None:
                 errs.append(f"{pw}.note: prerequisito DICHIARATO: la nota deve citare il messaggio dell'utente (e la data, se nota) o la fonte riferita")
@@ -562,7 +589,7 @@ def validate(plan, root=ROOT, data=None):
         if n.get("step") is not None and n.get("step") not in ids:
             errs.append(f"{w}.step: id di un passo esistente oppure null (nota sul piano)")
         if not meaningful(n.get("text"), min_words=3, min_chars=15):
-            errs.append(f"{w}.text: nota assente o segnaposto")
+            errs.append(f"{w}.text: testo della nota assente o segnaposto")
         extra = set(n) - NOTE_KEYS
         if extra:
             errs.append(f"{w}: campi non previsti {sorted(extra)}")
@@ -573,6 +600,29 @@ def validate(plan, root=ROOT, data=None):
     for i, s in enumerate(steps):
         if isinstance(s, dict) and isinstance(s.get("repo"), str) and isinstance(s.get("skill"), str):
             step_keys[i] = ref(s["repo"], s["skill"])
+    def blocking_prereqs(i, s):
+        """[(n da 1, prerequisito)] che bloccano `ready`: un fatto o un esito obbligatorio con stato bloccante.
+        Un esito solo consigliato (`recommends`, non `requires`) non blocca: se non è pronto va in `notes`."""
+        k = step_keys.get(i)
+        rule = routing.get(k, {}) if k in steps_refs else {}
+        out = []
+        for n, p in enumerate(s["prerequisites"] if _is_list(s.get("prerequisites")) else [], 1):
+            if not (isinstance(p, dict) and p.get("status") in BLOCKING):
+                continue
+            pk = ref(p["repo"], p["skill"]) if isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str) else None
+            if pk is not None and pk in rule.get("recommends", []) and pk not in rule.get("requires", []):
+                continue
+            out.append((n, p))
+        return out
+
+    for i, s in enumerate(steps):
+        if isinstance(s, dict):
+            toks = set()
+            for n, p in blocking_prereqs(i, s):
+                toks.add(f"{s.get('id')}.{n}")
+                if isinstance(p.get("id"), str):
+                    toks.add(p["id"])
+            own_blocking[i] = toks
     for i, s in enumerate(steps):
         k = step_keys.get(i)
         if not isinstance(s, dict) or k not in steps_refs:
@@ -584,16 +634,23 @@ def validate(plan, root=ROOT, data=None):
                   if isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)}
         dependent_not_ready = False
         unlock[i] = set(own_blocking.get(i, set()))
+        # esiti consigliati prima (`recommends`) non pronti: non bloccano `ready`, ma il piano li segnala in notes
+        rec_unready = [ref(p["repo"], p["skill"]) for p in prereqs if p.get("status") in BLOCKING
+                       and isinstance(p.get("repo"), str) and isinstance(p.get("skill"), str)
+                       and ref(p["repo"], p["skill"]) in rule.get("recommends", [])
+                       and ref(p["repo"], p["skill"]) not in rule.get("requires", [])]
         for dep in rule.get("recommends", []):
             if dep in step_index and step_index[dep] > i:
                 errs.append(f"{where}: ordine errato, '{dep}' deve precedere")
-            elif (dep in step_index and s.get("ready") is True and isinstance(steps[step_index[dep]], dict)
-                    and steps[step_index[dep]].get("ready") is False):
-                # un passo consigliato prima e non pronto non blocca, ma il piano lo segnala in notes
+            elif (dep in step_index and isinstance(steps[step_index[dep]], dict)
+                    and steps[step_index[dep]].get("ready") is False and dep not in rec_unready):
+                rec_unready.append(dep)
+        if s.get("ready") is True:
+            for dep in sorted(set(rec_unready)):
                 dskill = dep.split("/", 1)[1]
                 if not any(isinstance(n, dict) and n.get("step") == s.get("id") and isinstance(n.get("text"), str)
                            and dskill in n["text"] for n in notes):
-                    errs.append(f"{where}: pronto ma il passo consigliato prima '{dep}' non è pronto: "
+                    errs.append(f"{where}: ready=true ma l'esito o il passo consigliato prima '{dep}' non è pronto: "
                                 f"aggiungere in notes una nota per il passo {s.get('id')} che citi '{dskill}'")
         for dep in rule.get("requires", []):
             entry = by_ref.get(dep)
@@ -608,19 +665,21 @@ def validate(plan, root=ROOT, data=None):
                             "(inserire il passo prima di questo oppure dichiararlo in prerequisites con repo, skill, status e nota sulla fonte)")
             elif entry.get("status") in BLOCKING:
                 pass  # gestito sotto: il passo non è pronto
-            elif not meaningful(entry.get("note"), min_words=2, min_chars=8):
+            elif not meaningful(entry.get("note"), min_chars=3):
                 errs.append(f"{where}: prerequisito '{dep}' già noto richiede una nota sulla fonte (l'utente lo dichiara)")
         ready = s.get("ready")
+        own = bool(own_blocking.get(i))
         if ready is True:
-            if blocking.get(i):
+            if own:
                 errs.append(f"{where}: ready=true con prerequisito MANCANTE, DA_CONFERMARE, NON_VERIFICABILE, CONFLITTO_FONTI o IPOTESI")
             if dependent_not_ready:
                 errs.append(f"{where}: ready=true ma un prerequisito del piano non è pronto")
             if s.get("waits_for"):
                 errs.append(f"{where}: ready=true non può attendere domande")
         elif ready is False:
-            if not (blocking.get(i) or dependent_not_ready):
-                errs.append(f"{where}: ready=false senza prerequisito bloccante (stato bloccante o passo precedente non pronto)")
+            if not (own or dependent_not_ready):
+                errs.append(f"{where}: ready=false senza prerequisito bloccante (un fatto o un esito obbligatorio con stato bloccante, "
+                            "oppure un passo obbligatorio precedente non pronto: un esito solo consigliato non blocca)")
             if not s.get("waits_for"):
                 errs.append(f"{where}: passo non pronto senza domanda in questions (waits_for vuoto)")
 
@@ -688,25 +747,61 @@ def validate(plan, root=ROOT, data=None):
         for q in qids:
             if q not in used_questions:
                 errs.append(f"questions: la domanda '{q}' non è attesa da alcun passo")
-    # domande e prerequisiti: `resolves` indica il prerequisito che la risposta risolve
+    # domande e prerequisiti: `resolves` indica i prerequisiti che la risposta risolve (id o «Sx.n»)
     all_pids = {pid for ps in step_pids.values() for pid in ps}
+    step_by_id = {st.get("id"): j for j, st in enumerate(steps) if isinstance(st, dict)}
+    waits_of = {st.get("id"): set(st.get("waits_for") or []) for st in steps
+                if isinstance(st, dict) and _is_list(st.get("waits_for"))}
+    resolver = {}  # token -> id domanda
     for i, q in enumerate(questions):
         if not isinstance(q, dict) or q.get("id") not in qres:
             continue
         res = qres[q["id"]]
+        rl = [res] if isinstance(res, str) else [r for r in res if isinstance(r, str)] if _is_list(res) else []
+        w = f"questions[{i}]"
         cited = [j for j, st in enumerate(steps) if isinstance(st, dict) and isinstance(st.get("waits_for"), list) and q["id"] in st["waits_for"]]
-        if res is None:
+        if not rl:
             if cited and rules.get("questions_resolve"):
-                errs.append(f"questions[{i}].resolves: domanda attesa da un passo: indicare l'id del prerequisito che la risposta risolve")
+                errs.append(f"{w}.resolves: obbligatorio, domanda attesa da un passo: indicare l'id del prerequisito "
+                            "(oppure «Sx.n» se non ha id) che la risposta risolve")
             continue
         if not steps:
-            errs.append(f"questions[{i}].resolves: il piano non ha passi, la domanda non risolve alcun prerequisito (usare assente o null)")
-        elif res not in all_pids:
-            errs.append(f"questions[{i}].resolves: '{res}' non è l'id di alcun prerequisito del piano")
+            errs.append(f"{w}.resolves: il piano non ha passi, la domanda non risolve alcun prerequisito: deve essere vuoto o assente (usare assente o null)")
+            continue
+        known_refs = []  # riferimenti validi (esistenti e bloccanti)
+        for r in rl:
+            m = RESOLVES_RE.match(r)
+            if m:
+                sid, n = m.group(1), int(m.group(2))
+                j = step_by_id.get(sid)
+                pre = steps[j].get("prerequisites") if j is not None else None
+                if not (_is_list(pre) and 1 <= n <= len(pre)):
+                    errs.append(f"{w}.resolves: '{r}' non esiste nel piano"); continue
+                if r not in own_blocking.get(j, set()):
+                    errs.append(f"{w}.resolves: '{r}' non è un prerequisito bloccante (la risposta non sblocca nulla)"); continue
+                resolver[r] = q["id"]
+                if q["id"] not in waits_of.get(sid, set()):
+                    errs.append(f"{w}.resolves: '{r}' ma il passo {sid} non attende la domanda '{q['id']}' (waits_for)")
+            elif r not in all_pids:
+                errs.append(f"{w}.resolves: '{r}' non è l'id di alcun prerequisito del piano (e non è un riferimento «Sx.n»)")
+                continue
+            else:
+                resolver[r] = q["id"]
+            known_refs.append(r)
         for j in cited:
-            if res in all_pids and res not in unlock.get(j, set()):
-                errs.append(f"steps[{j}].waits_for: la domanda '{q['id']}' (resolves '{res}') non sblocca il passo: "
-                            f"'{res}' non è un suo prerequisito bloccante né di un passo da cui dipende")
+            if known_refs and not set(known_refs) & unlock.get(j, set()):
+                errs.append(f"steps[{j}].waits_for: la domanda '{q['id']}' (resolves {known_refs}) non sblocca il passo: "
+                            f"non risolve alcun prerequisito bloccante di {steps[j].get('id')} né di un passo da cui dipende")
+    if rules.get("blocking_needs_question"):
+        # ogni prerequisito bloccante di un passo non pronto ha la sua domanda
+        for j, st in enumerate(steps):
+            if not isinstance(st, dict) or st.get("ready") is not False:
+                continue
+            for n, p in blocking_prereqs(j, st):
+                toks = {f"{st.get('id')}.{n}"} | ({p["id"]} if isinstance(p.get("id"), str) else set())
+                if not toks & set(resolver):
+                    errs.append(f"steps[{j}].prerequisites[{n - 1}] ({st.get('id')}.{n}): prerequisito bloccante senza domanda che lo risolva "
+                                "(indicarlo in questions[].resolves)")
     if steps and rules.get("question_order"):
         counts = [sum(1 for st in steps if isinstance(st, dict) and isinstance(st.get("waits_for"), list) and q.get("id") in st["waits_for"])
                   for q in questions if isinstance(q, dict)]
@@ -740,7 +835,7 @@ def validate(plan, root=ROOT, data=None):
                         f"'referral'): niente nomi dalla memoria")
         elif data.get("referral_repos") is not None and rskill is not None and repo in data["referral_repos"] \
                 and rskill not in data["referral_repos"][repo] and ref(repo, rskill) not in referral_refs:
-            errs.append(f"{w}.skill: '{ref(repo, rskill)}' non è elencata per il repo nella mappa (usare null)")
+            errs.append(f"{w}.skill: '{ref(repo, rskill)}' non è elencata per il repo nella mappa (non è nello snapshot dei rinvii: usare null)")
         elif repo in _repos(data, "referral") and rskill is not None and ref(repo, rskill) not in referral_refs:
             errs.append(f"{w}.skill: '{ref(repo, rskill)}' non è nello snapshot dei rinvii (aggiornare lo snapshot o usare null)")
         if rskill is not None and not meaningful(rskill, min_chars=3):

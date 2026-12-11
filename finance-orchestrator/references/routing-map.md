@@ -51,7 +51,7 @@ Note di lettura:
 - «Prerequisiti obbligatori» deriva dagli Input dichiarati dalla skill (per esempio `risk-assessment` parte da «rischi già identificati»; `risk-treatment-planner` da un «registro con rischi valutati»). Un prerequisito è soddisfatto se la skill precede nel piano oppure se l'utente ha già l'esito (stato `DICHIARATO`, con nota sulla fonte; mai `VERIFICATO`: l'orchestratore non esamina i documenti).
 - «Preferibile prima» non è bloccante per la presenza del prerequisito, ma se entrambe le skill sono nel piano l'ordine indicato è obbligatorio.
 - Ordine tipico di una richiesta ampia su un'operazione di investimento: scenario-designer, cost-analyzer, cash-flow-simulator, return-analyzer, sensitivity-analyzer, financing-scenario-comparator, decision-support. Su un round di capitale: business-plan-designer, vc-investor-scout, vc-investment-readiness, vc-cap-table-simulator, vc-pitch-designer, vc-due-diligence-planner. Sui rischi: context-designer, identification, assessment, treatment-planner, monitoring-reviewer.
-- Con un prerequisito `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` il passo non è `ready` (scelta più severa del GDPR orchestrator, applicata a tutti gli orchestratori del repo). Un dato di cui l'utente dà solo una stima è `IPOTESI`: il passo attende la conferma.
+- Con un prerequisito `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` il passo non è `ready` (regola unica, la più severa, applicata a tutti gli orchestratori del repo). Un dato di cui l'utente dà solo una stima è `IPOTESI`: il passo attende la conferma. Vale per i fatti (`repo` e `skill` null) e per gli esiti obbligatori (`requires`); il prerequisito che è l'esito di una skill solo consigliata (`recommends`) non blocca `ready`, ma se non è pronto (anche perché è un passo del piano non pronto) il piano lo segnala in `notes`, citando `repo/skill`. Un dato necessario alla skill (per esempio i flussi per `investment-return-analyzer`) va sempre indicato come fatto: così blocca.
 - Le skill di simulazione non scelgono tassi, valute o orizzonti al posto dell'utente: se mancano, il dato è `MANCANTE` e la domanda è una sola per voce.
 
 ## Sovrapposizioni tra repo (matrice: bozza non approvata)
@@ -78,21 +78,25 @@ Il `proposed` vale se la richiesta non indica altro; una scelta diversa dalla pr
 
 ## Rinvii (solo testo, mai passo pronto)
 
-| Tema | Rinvio |
+Formato di un rinvio nel piano: `{repo, skill, note}`. `repo` è obbligatorio e va scelto fra i destinatari dichiarati nel blocco `routing-data` (i repo con ruolo `referral` e la chiave `referral_repos`); un nome che non è in elenco è rifiutato, non si scrive a memoria. `skill` è `null` (il caso normale) oppure il nome di una skill elencata per quel repo nello snapshot; per gli orchestratori e per i repo di `referral_targets` è sempre `null`. Un rinvio non ha mai `ready`, ordine, link o percorsi.
+
+Destinatari dichiarati: `funding-orchestrator` (orchestratore di questo repo, cartella `funding-orchestrator`), `business-funding-skills` e `eu-funding-skills` (ruolo `referral`: solo le skill citate), e, solo come repo con `skill` null, `GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`.
+
+| Tema | Rinvio (`repo`, `skill`) |
 | --- | --- |
-| Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo | `funding-orchestrator` (orchestratore di questo repo: `business-funding-skills` per le agevolazioni nazionali, regionali e private, `eu-funding-skills` per i fondi UE) |
-| Confronto di fonti di finanziamento sul lato normativo | `business-funding-skills/business-funding-financial-comparator` |
-| Finanziamenti agevolati e soft loan | `business-funding-skills/business-soft-loans` |
-| Analisi socioeconomica costi-benefici di progetti UE | `eu-funding-skills/eu-funding-cost-benefit-analysis` |
-| Rischi specifici di bandi e progetti UE | `eu-funding-skills/eu-funding-risk-manager` |
-| Protezione dei dati personali, AI Act, proprietà intellettuale, marketing, internazionalizzazione | altri repo AIG (`GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`), solo testo |
+| Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo, disponibilità e requisiti di un finanziamento agevolato | `funding-orchestrator`, `null`: è il rinvio da usare per i temi di finanziamento pubblico; il funding-orchestrator sceglie le skill di `business-funding-skills` (agevolazioni nazionali, regionali e private) e di `eu-funding-skills` (fondi UE) |
+| Confronto di fonti di finanziamento sul lato normativo | `funding-orchestrator`, `null` (la skill `business-funding-skills/business-funding-financial-comparator` compare solo come alternativa di `OV-C4-financing`) |
+| Finanziamenti agevolati e soft loan | `funding-orchestrator`, `null` (o `business-funding-skills`, `business-soft-loans` se si vuole indicare la skill) |
+| Analisi socioeconomica costi-benefici di progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-cost-benefit-analysis`; alternativa di `OV-C4-costbenefit`) |
+| Rischi specifici di bandi e progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-risk-manager`; alternativa di `OV-C5-risk`) |
+| Protezione dei dati personali, AI Act, proprietà intellettuale, marketing, internazionalizzazione | `GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`, con `skill` `null` |
 
 ## Quando fermarsi
 
-1. Mancano i dati minimi per scegliere anche solo la prima skill: esito `BLOCCATO_DA_DATI`, al massimo 3 domande, nessun passo pronto.
-2. Un prerequisito è `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`: il passo non è pronto e dipende da una domanda.
-3. La richiesta chiede una conclusione (se un investimento conviene, se il debito è sostenibile, se il progetto è finanziabile o ammissibile, una garanzia di rendimento o di finanziamento, una certificazione, un parere): l'orchestratore rifiuta per iscritto e propone il passo di analisi della skill competente, il cui esito resta una scheda con fonti, ipotesi e limiti.
-4. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi (rifiuto, fuori dominio, solo rinvio) ha esito `PARZIALE` con `outcome_reason` (scelta allineata al GDPR orchestrator; l'AI Act orchestrator usa `BLOCCATO_DA_DATI` per lo stesso caso: da confermare); `BLOCCATO_DA_DATI` richiede sempre almeno una domanda.
+1. Mancano i dati minimi per scegliere anche solo la prima skill (o la scelta dipende dalla risposta e una delle letture possibili è `NON_COPERTO`): piano senza passi, esito `BLOCCATO_DA_DATI`, da 1 a 3 domande. Non si instrada alla cieca e non si produce un piano «per sicurezza».
+2. La skill è determinata dal messaggio ma un fatto o un esito obbligatorio è `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI` (regola unica, la più severa): il passo c'è, non è `ready` e dipende da una domanda che lo sblocca (`questions[].resolves`). Se nessun passo è pronto l'esito è `BLOCCATO_DA_DATI`. Un esito solo consigliato (`recommends`) non blocca `ready`, ma se non è pronto il piano lo segnala in `notes`.
+3. La richiesta chiede una conclusione (se un investimento conviene, se il debito è sostenibile, se il progetto è finanziabile o ammissibile, una garanzia di rendimento o di finanziamento, una certificazione, un parere): l'orchestratore rifiuta per iscritto (`refusals`: si cita la richiesta tra virgolette o con «richiesta di…», la motivazione non la riformula come conclusione) e propone il passo di analisi della skill competente, il cui esito resta una scheda con fonti, ipotesi e limiti.
+4. Il tema è `NON_COPERTO` o appartiene ad altro dominio AIG: si indica come testo, nessun passo pronto. Un piano senza passi e senza domande (solo rifiuto, fuori dominio, tema non coperto o solo rinvio) ha esito `PARZIALE` con `outcome_reason` (scelta concordata, allineata al GDPR orchestrator; l'AI Act orchestrator usa `BLOCCATO_DA_DATI` per lo stesso caso nella versione precedente); un piano senza passi con domande è `BLOCCATO_DA_DATI`.
 
 ## Temi NON_COPERTO da nessuna skill dei repo coperti (lacune del catalogo)
 
@@ -115,6 +119,8 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
   "version": 1,
   "orchestrator": "finance-orchestrator",
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
+  "plan_rules": {"questions_resolve": true, "blocking_needs_question": true},
+  "referral_repos": {"funding-orchestrator": [], "GDPR-skills": [], "ai-act-skills": [], "intellectual-property-skills": [], "strategic-marketing-skills": [], "internationalization-skills": []},
   "repos": {
     "investment-simulation-skills": {"role": "steps", "commit": "d35b7149bcc32ee42faac2bc2d4ab372a056ef14",
       "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},

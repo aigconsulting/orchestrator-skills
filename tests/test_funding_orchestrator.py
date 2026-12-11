@@ -949,8 +949,8 @@ class QuestionsResolve(Rule):
         self.assertValid(self.p(self.two_gates(), [q("Q1", "ramo"), q("Q2", "aiuti_ricevuti")]))
 
     def test_rules_are_opt_in_per_map(self):
-        # la mappa del finance-orchestrator non dichiara plan_rules: nessuna domanda obbligatoriamente con resolves
-        self.assertNotIn("plan_rules", FIN)
+        # la mappa del finance-orchestrator dichiara solo una parte delle regole (non declared_needs_note né question_order)
+        self.assertEqual(FIN["plan_rules"], {"questions_resolve": True, "blocking_needs_question": True})
         d = copy.deepcopy(DATA); d.pop("plan_rules")
         self.assertEqual(errors(self.p(self.two_gates(), [q("Q1"), q("Q2")]), d), [])
         self.assertTrue(errors(self.p(self.two_gates(), [q("Q1"), q("Q2")])))

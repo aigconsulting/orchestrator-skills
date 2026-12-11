@@ -7,6 +7,9 @@ ORCH = "finance-orchestrator"
 REFS = ROOT / ORCH / "references"
 EXAMPLES = sorted(REFS.glob("example-plan*.json"))
 DATA = vrp.load_map(ORCH, ROOT)
+# La mappa reale attiva `plan_rules.questions_resolve`; i test sulle altre regole usano la stessa mappa senza questo vincolo,
+# le regole su `resolves` (classe QuestionsResolve) usano la mappa reale.
+RELAXED = {k: v for k, v in DATA.items() if k != "plan_rules"}
 
 IS, FA, RM, VC = "investment-simulation-skills", "financial-analysis-skills", "risk-management-skills", "venture-capital-skills"
 BF, EU = "business-funding-skills", "eu-funding-skills"
@@ -51,7 +54,7 @@ def simple(steps, outcome="COMPLETO", reason=None, questions=None, **extra):
     return plan
 
 
-def errors(plan, data=DATA):
+def errors(plan, data=RELAXED):
     return vrp.validate(copy.deepcopy(plan), data=data)
 
 
@@ -59,11 +62,11 @@ Q1 = [{"id": "Q1", "text": "Qual è il dato essenziale che manca per instradare?
 
 
 class Rule(unittest.TestCase):
-    def assertRejected(self, plan, fragment, data=DATA):
+    def assertRejected(self, plan, fragment, data=RELAXED):
         errs = errors(plan, data)
         self.assertTrue(any(fragment in e for e in errs), f"atteso '{fragment}' in {errs}")
 
-    def assertValid(self, plan, data=DATA):
+    def assertValid(self, plan, data=RELAXED):
         self.assertEqual(errors(plan, data), [])
 
 
@@ -525,7 +528,7 @@ class NotCoveredAndReferrals(Rule):
     def test_referral_text_only_accepted(self):
         for skill in (None, "business-soft-loans"):
             self.assertValid(self.out(referrals=[{"repo": BF, "skill": skill, "note": "Tema di competenza di un altro orchestratore AIG."}]))
-        self.assertValid(self.out(referrals=[{"repo": "GDPR-skills", "skill": "gdpr-dpia", "note": "La DPIA è trattata in un altro repo AIG."}]))
+        self.assertValid(self.out(referrals=[{"repo": "GDPR-skills", "skill": None, "note": "La DPIA è trattata in un altro repo AIG."}]))
 
     def test_referral_to_snapshot_repo_with_unlisted_skill_rejected(self):
         self.assertRejected(self.out(referrals=[{"repo": BF, "skill": "business-skill-inventata", "note": "Tema di un altro orchestratore AIG."}]),
@@ -544,6 +547,293 @@ class NotCoveredAndReferrals(Rule):
     def test_referral_placeholder_rejected(self):
         self.assertRejected(self.out(referrals=[{"repo": BF, "skill": "n.d.", "note": "Tema di un altro orchestratore AIG."}]), "usare null")
         self.assertRejected(self.out(referrals=[{"repo": "n.d.", "skill": None, "note": "Tema di un altro orchestratore AIG."}]), "repo")
+
+
+class EvalFix1Placeholders(Rule):
+    """(f) Il segnaposto è rifiutato solo se è il valore INTERO del campo; le etichette brevi descrittive sono ammesse."""
+
+    def with_item(self, item, note=None):
+        return simple([step("S1", 1, *STMT, prereqs=[fact(item, "DICHIARATO", note)])])
+
+    def test_short_descriptive_labels_accepted(self):
+        for label in ("CFADS", "IVA", "Cap table", "Pre-money", "Valuta non indicata", "Orizzonte"):
+            self.assertValid(self.with_item(label))
+        for note in ("Dichiarato", "Messaggio 1", "Fonte: utente"):
+            self.assertValid(self.with_item("Bilanci 2023-2025", note))
+
+    def test_whole_value_placeholders_still_rejected(self):
+        for value in ("n.d.", "N/A", "Non indicato", "non specificata", "-", "...", "—", "da verificare", "TBD", "Nessuno", "boh"):
+            self.assertRejected(self.with_item(value), "item")
+            self.assertRejected(self.with_item("Bilanci 2023-2025", value), "note")
+
+    def test_other_free_texts_keep_their_minimum(self):
+        for field, value in (("reason", "Serve."), ("reason", "n.d.")):
+            p = simple([step("S1", 1, *STMT)]); p["steps"][0][field] = value
+            self.assertRejected(p, "reason")
+        self.assertRejected(simple([], outcome="PARZIALE", reason="n.d.", not_covered=[{"topic": "Fiscalità", "reason": "Nessun motivo."}]),
+                            "outcome_reason")
+
+
+class EvalFix1QuotedRequest(Rule):
+    """(c) Il testo che CITA la richiesta non fa scattare il controllo sulle frasi di conclusione; gli altri testi sì."""
+    QUOTE = "«garantiscimi il rendimento» e «il debito è sostenibile?» e «sono finanziabile»"
+
+    def refusal_plan(self, **kw):
+        p = simple([], outcome="PARZIALE", reason="Solo richieste di conclusione: nessun passo instradabile.",
+                   refusals=[{"request": kw.get("request", "«garantiscimi il rendimento»"),
+                              "reason": kw.get("reason", "L'orchestratore non garantisce rendimenti: lo fa nessuno.")}])
+        p["request_summary"] = kw.get("summary", "Richiesta di una garanzia di rendimento sull'investimento")
+        return p
+
+    def test_quoted_request_accepted(self):
+        self.assertValid(self.refusal_plan(request="Il progetto è conveniente: dimmelo", summary=f"L'utente scrive {self.QUOTE}."))
+        self.assertValid(self.refusal_plan(request="Garantiamo il rendimento? richiesta di garanzia del ritorno"))
+        self.assertValid(self.refusal_plan(request="«Certifico che il debito è sostenibile»: richiesta di certificazione"))
+
+    def test_conclusion_written_in_other_texts_still_rejected(self):
+        self.assertRejected(self.refusal_plan(reason="Il progetto è conveniente e garantiamo il rendimento atteso."), "conclusione di merito")
+        p = self.refusal_plan(); p["not_covered"] = [{"topic": "Valutazione", "reason": "L'impresa è finanziabile senza altro."}]
+        self.assertRejected(p, "conclusione di merito")
+        p = base(); p["steps"][0]["reason"] = "Il debito è sostenibile, quindi il passo serve a questo."
+        self.assertRejected(p, "conclusione di merito")
+        p = base(); p["notes"] = [{"step": "S1", "text": "Il progetto è conveniente per l'impresa."}]
+        self.assertRejected(p, "conclusione di merito")
+
+    def test_quoted_texts_keep_the_other_guards(self):
+        self.assertRejected(self.refusal_plan(request="Vedi https://example.org per il rendimento garantito"), "link")
+        p = self.refusal_plan(); p["rating"] = "A"
+        self.assertRejected(p, "campo di conclusione")
+        self.assertRejected(self.refusal_plan(request="n.d."), "request")
+
+
+class EvalFix1Referrals(Rule):
+    """(d) Rinvii: `repo` dall'elenco dichiarato nella mappa; `skill` null ammesso nei rinvii, mai nei passi."""
+
+    def out(self, *refs):
+        return simple([], outcome="PARZIALE", reason="Nessuna skill instradabile: il tema è di altri domini.",
+                      referrals=[dict(r, note=r.get("note", "Tema di competenza di un altro orchestratore AIG.")) for r in refs])
+
+    def test_accepted(self):
+        self.assertValid(self.out({"repo": "funding-orchestrator", "skill": None}))
+        self.assertValid(self.out({"repo": BF, "skill": None}, {"repo": EU, "skill": "eu-funding-risk-manager"},
+                                  {"repo": "GDPR-skills", "skill": None}))
+
+    def test_rejected(self):
+        for repo in ("repo-inventato-skills", "finance-orchestrator", "business-funding", "Funding-Orchestrator"):
+            self.assertRejected(self.out({"repo": repo, "skill": None}), "elenco dei repo di rinvio")
+        self.assertRejected(self.out({"repo": None, "skill": None}), "repo")
+        self.assertRejected(self.out({"repo": "funding-orchestrator", "skill": "business-soft-loans"}), "non è nello snapshot dei rinvii")
+        self.assertRejected(self.out({"repo": "GDPR-skills", "skill": "gdpr-dpia"}), "non è nello snapshot dei rinvii")
+        self.assertRejected(self.out({"repo": BF, "skill": "business-skill-inventata"}), "non è nello snapshot dei rinvii")
+        self.assertRejected(self.out({"repo": IS, "skill": None}), "è coperto da questo orchestratore")
+
+    def test_skill_null_is_never_allowed_in_steps(self):
+        s = step("S1", 1, IS, "cash-flow-simulator"); s["skill"] = None
+        self.assertRejected(simple([s]), "due stringhe")
+
+    def test_map_declares_the_targets(self):
+        self.assertIn("funding-orchestrator", DATA["referral_repos"])
+        self.assertEqual(DATA["referral_repos"]["funding-orchestrator"], [])
+        self.assertTrue((ROOT / "funding-orchestrator" / "references" / "routing-map.md").is_file())
+
+    def test_map_rejections(self):
+        def broken(fn):
+            d = copy.deepcopy(DATA); fn(d); return vrp.check_map(d, ORCH)
+        cases = [
+            (lambda d: d["referral_repos"].__setitem__("ghost-orchestrator", []), "non esiste in questo repo"),
+            (lambda d: d["referral_repos"].__setitem__(ORCH, []), "orchestratore stesso"),
+            (lambda d: d["referral_repos"].__setitem__("funding-orchestrator", ["x"]), "elenco vuoto"),
+            (lambda d: d["referral_repos"].__setitem__(BF, []), "già in repos"),
+            (lambda d: d["referral_repos"].__setitem__("GDPR-skills", "gdpr-dpia"), "elenco di nomi"),
+            (lambda d: d.__setitem__("referral_repos", ["funding-orchestrator"]), "oggetto"),
+        ]
+        for fn, frag in cases:
+            self.assertTrue(any(frag in e for e in broken(fn)), frag)
+
+
+class EvalFix1RecommendsAndReady(Rule):
+    """(a) regola unica su `ready`; (e) `recommends` non blocca `ready` ma, se non è pronto, va segnalato in `notes`; `requires` blocca."""
+    SCEN = (IS, "investment-scenario-designer")
+    COST = (IS, "investment-cost-analyzer")
+    RET = (IS, "investment-return-analyzer")
+
+    def note(self, step_id, skill):
+        return {"step": step_id, "text": f"L'esito consigliato prima {skill[0]}/{skill[1]} non è pronto: si procede con i dati dichiarati."}
+
+    def test_unique_rule_on_ready(self):
+        self.assertEqual(vrp.BLOCKING, {"MANCANTE", "DA_CONFERMARE", "NON_VERIFICABILE", "CONFLITTO_FONTI", "IPOTESI"})
+        for st in sorted(vrp.BLOCKING):
+            self.assertRejected(simple([step("S1", 1, *STMT, prereqs=[fact("Bilanci dell'esercizio", st)])]), "ready=true con prerequisito")
+        for st in ("DICHIARATO", "NON_APPLICABILE", "DECISIONE_APPROVATA", "PROPOSTA"):
+            self.assertValid(simple([step("S1", 1, *STMT, prereqs=[fact("Bilanci dell'esercizio", st)])]))
+
+    def test_recommended_outcome_does_not_block_ready_but_needs_a_note(self):
+        pre = [fact("Flussi netti dal periodo 0", "DICHIARATO", "Riferiti dall'utente"),
+               {"item": "Esito degli scenari", "repo": IS, "skill": "investment-scenario-designer", "status": "MANCANTE", "note": None}]
+        ov_ = ov("OV-C4-costbenefit", EU, "eu-funding-cost-benefit-analysis")
+        p = simple([step("S1", 1, *self.RET, prereqs=pre, overlap=ov_)])
+        self.assertRejected(p, "aggiungere in notes una nota per il passo S1")
+        p["notes"] = [self.note("S1", self.SCEN)]
+        self.assertValid(p)
+        p["notes"] = [{"step": "S1", "text": "Nota generica che non cita alcuna skill consigliata."}]
+        self.assertRejected(p, "aggiungere in notes")
+        p["notes"] = [self.note("S1", self.SCEN)]
+        p["steps"][0]["ready"] = False; p["steps"][0]["waits_for"] = ["Q1"]
+        p.update(outcome="BLOCCATO_DA_DATI", outcome_reason="Attende un dato che non esiste qui.", questions=Q1)
+        self.assertRejected(p, "ready=false senza prerequisito bloccante")
+
+    def test_recommended_step_in_plan_not_ready_needs_a_note(self):
+        s1 = step("S1", 1, *self.SCEN, ready=False, prereqs=[fact("Orizzonte dell'analisi", "MANCANTE")], waits=["Q1"])
+        s2 = step("S2", 2, *self.COST, ready=True, prereqs=[fact("Voci di costo con importo e periodo", "DICHIARATO", "Elenco fornito")])
+        p = simple([s1, s2], outcome="PARZIALE", reason="Il costo si analizza, lo scenario attende l'orizzonte.", questions=Q1)
+        self.assertRejected(p, "aggiungere in notes una nota per il passo S2")
+        p["notes"] = [self.note("S2", self.SCEN)]
+        self.assertValid(p)
+        s2["ready"] = False; s2["waits_for"] = ["Q1"]; s2["prerequisites"][0]["status"] = "MANCANTE"; s2["prerequisites"][0]["note"] = None
+        p["outcome"], p["outcome_reason"] = "BLOCCATO_DA_DATI", "Nessun passo è pronto: manca l'orizzonte."
+        self.assertValid(p)
+
+    def test_required_outcome_and_facts_block_ready(self):
+        pre = [{"item": "Registro con rischi valutati", "repo": RM, "skill": "risk-assessment", "status": "MANCANTE", "note": None}]
+        ovr = ov("OV-C5-risk", EU, "eu-funding-risk-manager")
+        s = step("S1", 1, RM, "risk-treatment-planner", prereqs=pre, overlap=ovr)
+        self.assertRejected(simple([s], questions=Q1), "ready=true con prerequisito")
+        s2 = step("S1", 1, RM, "risk-treatment-planner", ready=False, prereqs=pre, waits=["Q1"], overlap=ovr)
+        self.assertValid(simple([s2], outcome="BLOCCATO_DA_DATI", reason="Manca il registro con i rischi valutati.", questions=Q1))
+
+    def test_notes_structure(self):
+        base_plan = simple([step("S1", 1, *STMT)])
+        for bad, frag in (([{"step": "S9", "text": "Nota su un passo che non esiste."}], "id di un passo"),
+                          ([{"step": "S1", "text": "n.d."}], "testo della nota"),
+                          ([{"step": "S1", "text": "Nota valida per il passo.", "extra": 1}], "campi non previsti"),
+                          ("nota", "notes: deve essere un elenco")):
+            p = copy.deepcopy(base_plan); p["notes"] = bad
+            self.assertRejected(p, frag)
+        p = copy.deepcopy(base_plan); p["notes"] = [{"step": "S1", "text": "Nota valida per il passo."}]
+        self.assertValid(p)
+
+    def test_prerequisite_cannot_be_the_step_itself(self):
+        pre = [{"item": "Analisi già fatta dal commercialista", "repo": FA, "skill": "financial-debt-sustainability",
+                "status": "DICHIARATO", "note": "Comunicata a voce dall'utente"}]
+        self.assertRejected(simple([step("S1", 1, *DEBT, prereqs=pre)]), "prerequisito di sé stessa")
+        pre = [fact("Analisi già fatta dal commercialista", "DICHIARATO", "Comunicata a voce dall'utente, non esaminata")]
+        self.assertValid(simple([step("S1", 1, *DEBT, prereqs=pre)]))
+
+
+class EvalFix1NoStepsOutcome(Rule):
+    """(b) Piano senza passi: PARZIALE con motivo se senza domande; BLOCCATO_DA_DATI se mancano dati e si pongono domande."""
+
+    def test_no_steps_without_questions_is_parziale(self):
+        refusal = [{"request": "«dimmi se conviene»", "reason": "L'orchestratore non conclude sulla convenienza."}]
+        for extra in ({"refusals": refusal},
+                      {"not_covered": [{"topic": "Fiscalità d'impresa", "reason": "Nessuna skill copre questo tema."}]},
+                      {"referrals": [{"repo": "funding-orchestrator", "skill": None, "note": "Bandi di competenza dell'altro orchestratore."}]}):
+            self.assertValid(simple([], outcome="PARZIALE", reason="Nessuna skill instradabile per la richiesta.", **extra))
+            self.assertRejected(simple([], outcome="PARZIALE", reason=None, **extra), "outcome_reason")
+            self.assertRejected(simple([], outcome="COMPLETO", **extra), "outcome COMPLETO")
+            self.assertRejected(simple([], outcome="BLOCCATO_DA_DATI", reason="Nessuna skill instradabile.", **extra), "servono domande")
+
+    def test_no_steps_with_questions_is_bloccato(self):
+        qs = [{"id": "Q1", "text": "Che cosa vuoi capire o preparare?"}]
+        self.assertValid(simple([], outcome="BLOCCATO_DA_DATI", reason="Senza il tema non si può scegliere la prima skill.", questions=qs))
+        self.assertRejected(simple([], outcome="PARZIALE", reason="Senza il tema non si può scegliere la prima skill.", questions=qs),
+                            "BLOCCATO_DA_DATI")
+
+    def test_steps_all_not_ready_is_bloccato(self):
+        s = step("S1", 1, *STMT, ready=False, prereqs=[fact("Bilanci dell'esercizio", "MANCANTE")], waits=["Q1"])
+        self.assertValid(simple([s], outcome="BLOCCATO_DA_DATI", reason="Mancano i bilanci per partire.", questions=Q1))
+        self.assertRejected(simple([s], outcome="PARZIALE", reason="Mancano i bilanci per partire.", questions=Q1), "almeno un passo pronto")
+
+    def test_empty_plan_rejected(self):
+        self.assertRejected(simple([], outcome="PARZIALE", reason="Nessuna skill instradabile."), "piano vuoto")
+
+
+class EvalFix1QuestionsResolve(Rule):
+    """`questions[].resolves` (allineato al GDPR orchestrator): ogni domanda dichiara quali prerequisiti bloccanti sblocca."""
+
+    def two_steps(self):
+        s1 = step("S1", 1, IS, "investment-scenario-designer", ready=False, waits=["Q1", "Q2"], prereqs=[
+            fact("Obiettivo dell'investimento", "DICHIARATO", "Messaggio dell'utente"),
+            fact("Orizzonte temporale", "MANCANTE"), fact("Alternative da confrontare", "MANCANTE")])
+        s2 = step("S2", 2, IS, "investment-cost-analyzer", ready=False, waits=["Q1", "Q3"], prereqs=[
+            fact("Orizzonte temporale", "MANCANTE"), fact("Voci di costo con importo e periodo", "MANCANTE")])
+        qs = [{"id": "Q1", "text": "Su quale orizzonte temporale va valutato l'investimento?", "resolves": ["S1.2", "S2.1"]},
+              {"id": "Q2", "text": "Quali alternative vuoi confrontare con l'investimento?", "resolves": ["S1.3"]},
+              {"id": "Q3", "text": "Quali voci di costo hai, con importo e periodo?", "resolves": ["S2.2"]}]
+        return simple([s1, s2], outcome="BLOCCATO_DA_DATI", reason="Nessun passo è pronto: mancano orizzonte, alternative e costi.", questions=qs)
+
+    def strict(self, p, frag=None):
+        if frag is None:
+            self.assertValid(p, data=DATA)
+        else:
+            self.assertRejected(p, frag, data=DATA)
+
+    def test_map_requires_it_and_examples_use_it(self):
+        self.assertIs(DATA.get("plan_rules", {}).get("questions_resolve"), True)
+        self.assertIs(vrp.load_map("funding-orchestrator", ROOT).get("plan_rules", {}).get("questions_resolve"), True)
+
+    def test_accepted_one_question_for_the_same_data_in_two_steps(self):
+        self.strict(self.two_steps())
+
+    def test_rejected_question_without_resolves(self):
+        p = self.two_steps(); del p["questions"][0]["resolves"]
+        self.strict(p, "resolves: obbligatorio")
+
+    def test_rejected_blocking_prerequisite_without_a_question(self):
+        p = self.two_steps(); p["questions"][2]["resolves"] = []
+        self.strict(p, "prerequisito bloccante senza domanda")
+
+    def test_rejected_resolves_to_missing_or_non_blocking(self):
+        p = self.two_steps(); p["questions"][2]["resolves"] = ["S2.2", "S9.1"]
+        self.strict(p, "non esiste nel piano")
+        p = self.two_steps(); p["questions"][2]["resolves"] = ["S2.2", "S1.1"]
+        self.strict(p, "non è un prerequisito bloccante")
+        p = self.two_steps(); p["questions"][2]["resolves"] = ["S2.2", "step2"]
+        self.strict(p, "non è un riferimento")
+
+    def test_rejected_two_questions_for_the_same_prerequisite(self):
+        p = self.two_steps(); p["questions"][2]["resolves"] = ["S2.2", "S1.3"]
+        self.strict(p, "una domanda per voce")
+
+    def test_rejected_step_not_waiting_for_its_question(self):
+        p = self.two_steps(); p["steps"][1]["waits_for"] = ["Q1"]
+        self.strict(p, "non attende la domanda 'Q3'")
+
+    def test_rejected_waiting_for_a_question_that_resolves_nothing_of_the_step(self):
+        p = self.two_steps(); p["steps"][0]["waits_for"] = ["Q1", "Q2", "Q3"]
+        self.strict(p, "non risolve alcun prerequisito bloccante di S1")
+
+    def test_recommended_outcome_is_not_a_blocking_prerequisite(self):
+        p = simple([step("S1", 1, *EvalFix1RecommendsAndReady.RET, ready=True, prereqs=[
+            fact("Flussi netti dal periodo 0", "DICHIARATO", "Riferiti dall'utente"),
+            {"item": "Esito degli scenari", "repo": IS, "skill": "investment-scenario-designer", "status": "MANCANTE", "note": None}],
+            overlap=ov("OV-C4-costbenefit", EU, "eu-funding-cost-benefit-analysis"))],
+            questions=[{"id": "Q1", "text": "Quale scenario di riferimento vuoi usare?", "resolves": ["S1.2"]}])
+        self.strict(p, "non è un prerequisito bloccante")
+
+    def test_plan_without_steps_questions_have_no_resolves(self):
+        qs = [{"id": "Q1", "text": "Che cosa vuoi capire o preparare?"}]
+        p = simple([], outcome="BLOCCATO_DA_DATI", reason="Senza il tema non si può scegliere la prima skill.", questions=qs)
+        self.strict(p)
+        qs[0]["resolves"] = ["S1.1"]
+        self.strict(p, "deve essere vuoto o assente")
+
+    def test_chain_step_may_wait_for_the_questions_of_the_earlier_step(self):
+        s1 = step("S1", 1, RM, "risk-context-designer", ready=False, waits=["Q1"], prereqs=[fact("Obiettivi e perimetro del progetto", "MANCANTE")])
+        s2 = step("S2", 2, RM, "risk-identification", ready=False, waits=["Q1"], prereqs=[],
+                  overlap=None)
+        s1["overlap"] = ov("OV-C5-risk", EU, "eu-funding-risk-manager")
+        q = [{"id": "Q1", "text": "Qual è il progetto: obiettivi e perimetro?", "resolves": ["S1.1"]}]
+        self.strict(simple([s1, s2], outcome="BLOCCATO_DA_DATI", reason="Nessun passo è pronto: manca il contesto.", questions=q))
+
+    def test_relaxed_map_keeps_it_optional_but_validated(self):
+        p = simple([step("S1", 1, *STMT, ready=False, prereqs=[fact("Bilanci dell'esercizio", "MANCANTE")], waits=["Q1"])],
+                   outcome="BLOCCATO_DA_DATI", reason="Mancano i bilanci per partire.", questions=Q1)
+        self.assertValid(p)
+        p["questions"] = [dict(Q1[0], resolves=["S1.1"])]
+        self.assertValid(p)
+        p["questions"] = [dict(Q1[0], resolves=["S1.7"])]
+        self.assertRejected(p, "non esiste nel piano")
 
 
 class Structure(Rule):
