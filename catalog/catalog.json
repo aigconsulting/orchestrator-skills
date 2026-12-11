@@ -4,6 +4,7 @@
       "main": "e78d0739c87b1fa732c7cd6410187dbee4825075",
       "orchestrators": {
         "referral": [
+          "cybersecurity-orchestrator",
           "finance-orchestrator",
           "funding-orchestrator"
         ],
@@ -35,6 +36,7 @@
       "main": "7ca4c57c57befa781bdb826bf9fa8ff25ec26480",
       "orchestrators": {
         "referral": [
+          "cybersecurity-orchestrator",
           "finance-orchestrator",
           "funding-orchestrator"
         ],
@@ -97,6 +99,24 @@
         "business-startup-incubation",
         "business-submission-checker",
         "business-venture-capital"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8",
+      "orchestrators": {
+        "referral": [],
+        "steps": [
+          "cybersecurity-orchestrator"
+        ]
+      },
+      "repo": "cybersecurity-skills",
+      "role": "skills",
+      "skill_count": 3,
+      "skills": [
+        "nis2-incident-notification",
+        "nis2-scope-classifier",
+        "nis2-security-measures"
       ],
       "skills_path": "."
     },
@@ -330,6 +350,7 @@
       "main": "f38a0e829086e09ace3447c8cdc08a2130baae84",
       "orchestrators": {
         "referral": [
+          "cybersecurity-orchestrator",
           "funding-orchestrator"
         ],
         "steps": [

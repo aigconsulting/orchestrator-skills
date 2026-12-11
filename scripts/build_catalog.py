@@ -35,7 +35,7 @@ KNOWN_REPOS = sorted([
     "investment-simulation-skills", "financial-analysis-skills", "risk-management-skills",
     "venture-capital-skills", "digital-transformation-skills", "internationalization-skills",
     "intellectual-property-skills", "innovation-skills", "strategic-marketing-skills", "training-skills",
-    CORE_REPO, SELF_REPO])
+    "cybersecurity-skills", CORE_REPO, SELF_REPO])
 
 _spec = importlib.util.spec_from_file_location("vrp", pathlib.Path(__file__).with_name("validate_routing_plan.py"))
 vrp = importlib.util.module_from_spec(_spec)
