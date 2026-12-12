@@ -43,7 +43,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/business-funding-skills
-          ref: ff57b0f4c2dbbb55eddf2b106f26389f57e4d45e
+          ref: ba366486305b29bf2bc8ae073f58ff8436260f7c
           path: .snapshot/business-funding-skills
       - name: Checkout eu-funding-skills (snapshot)
         uses: actions/checkout@v4
