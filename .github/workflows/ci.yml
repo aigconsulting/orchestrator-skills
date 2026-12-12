@@ -79,7 +79,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/GDPR-skills
-          ref: e78d0739c87b1fa732c7cd6410187dbee4825075
+          ref: 3a504341103684efb5fe6c3cc8fa3003ad2b26ce
           path: .snapshot/GDPR-skills
       - name: Vocabolario di stati (skills-core, commit fissato)
         uses: actions/checkout@v4

@@ -1,7 +1,7 @@
 {
   "repos": [
     {
-      "main": "e78d0739c87b1fa732c7cd6410187dbee4825075",
+      "main": "3a504341103684efb5fe6c3cc8fa3003ad2b26ce",
       "orchestrators": {
         "referral": [
           "cybersecurity-orchestrator",

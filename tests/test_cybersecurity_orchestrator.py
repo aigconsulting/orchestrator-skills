@@ -21,7 +21,7 @@ DATA = vrp.load_map(ORCH, ROOT)
 CS = "cybersecurity-skills"
 SCOPE, INC, MEAS = (CS, "nis2-scope-classifier"), (CS, "nis2-incident-notification"), (CS, "nis2-security-measures")
 SHA_CS = "1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8"
-SHA_GDPR = "e78d0739c87b1fa732c7cd6410187dbee4825075"
+SHA_GDPR = "3a504341103684efb5fe6c3cc8fa3003ad2b26ce"
 SHA_RISK = "3aed8c7df9c0364946753d555c30c5eb93281ff6"
 
 
