@@ -4,7 +4,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 
 | Repo | Ruolo | Skill | `main` | Orchestratori (passi) | Orchestratori (rinvio) |
 | --- | --- | --- | --- | --- | --- |
-| `GDPR-skills` | skills | 15 | `e78d0739c87b` | - | `cybersecurity-orchestrator`, `finance-orchestrator`, `funding-orchestrator` |
+| `GDPR-skills` | skills | 15 | `3a5043411036` | - | `cybersecurity-orchestrator`, `finance-orchestrator`, `funding-orchestrator` |
 | `ai-act-skills` | skills | 16 | `7ca4c57c57be` | - | `cybersecurity-orchestrator`, `finance-orchestrator`, `funding-orchestrator` |
 | `business-funding-skills` | skills | 20 | `ff57b0f4c2db` | `funding-orchestrator` | `finance-orchestrator` |
 | `cybersecurity-skills` | skills | 3 | `1bd2b85a4005` | `cybersecurity-orchestrator` | - |
