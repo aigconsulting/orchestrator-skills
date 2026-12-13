@@ -15,7 +15,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `risk-management-skills` | passi | `3aed8c7df9c0364946753d555c30c5eb93281ff6` | 5 |
 | `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
 | `business-funding-skills` | solo rinvio testuale | `ba366486305b29bf2bc8ae073f58ff8436260f7c` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
-| `eu-funding-skills` | solo rinvio testuale | `d6aa2d7c4339496a2003000291db9ce90381f4fc` | 2 citate |
+| `eu-funding-skills` | solo rinvio testuale | `61a3d3265e2d5287583068c9fdef1bc68240d4e8` | 2 citate |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` o nelle `alternatives` di una sovrapposizione, mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
 
@@ -80,8 +80,8 @@ Regola del piano: quando due skill sono candidate, il piano propone **una sola**
 | `OV-C4-cash` | 4 | dipende dalla richiesta: liquidità aziendale `financial-analysis-skills/financial-cash-management`; scenario di investimento `investment-simulation-skills/cash-flow-simulator` | l'altra delle due | Parziale |
 | `OV-C4-plan` | 4 | `financial-analysis-skills/financial-business-plan-designer` (la matrice: il piano finanziario dovrebbe rinviare a questa) | `business-funding-skills/business-application-drafter` | Parziale |
 | `OV-C4-financing` | 4 | `investment-simulation-skills/financing-scenario-comparator` (riferimento proposto: calcolo) | `business-funding-skills/business-funding-financial-comparator` (lato normativo e di ammissibilità, resta al funding-orchestrator) | Parziale |
-| `OV-C4-costbenefit` | 4 | `investment-simulation-skills/investment-return-analyzer` o `sensitivity-analyzer` (motore VAN/TIR) | `eu-funding-skills/eu-funding-cost-benefit-analysis` (analisi socioeconomica dei progetti UE) | Parziale |
-| `OV-C5-risk` | 5 | catena `risk-management-skills/*` (scale e registro) | `eu-funding-skills/eu-funding-risk-manager` (rischi specifici dei bandi) | Parziale |
+| `OV-C4-costbenefit` | 4 | `investment-simulation-skills/investment-return-analyzer` o `sensitivity-analyzer` (motore VAN/TIR) | `eu-funding-skills/eu-funding-cost-benefit-analysis` (registro dell'analisi costi-benefici dei progetti UE: parametri e voci come dichiarati o letti, nessun VAN, TIR o rapporto benefici/costi come esito, nessuna sensitività inventata) | Parziale |
+| `OV-C5-risk` | 5 | catena `risk-management-skills/*` (scale e registro) | `eu-funding-skills/eu-funding-risk-manager` (registro dei rischi specifici di proposte e progetti UE come dichiarati o letti, senza punteggi né livelli di rischio) | Parziale |
 
 Relazione «Distinta» nella matrice, quindi solo rinvio e non gruppo: `financial-analysis-skills/financial-debt-sustainability` e `business-funding-skills/business-soft-loans` (sostenibilità del debito e finanziamenti agevolati) sono temi diversi; il secondo è un rinvio testuale.
 
@@ -98,8 +98,8 @@ Destinatari dichiarati: `funding-orchestrator` (orchestratore di questo repo, ca
 | Bandi, incentivi, agevolazioni, ammissibilità, aiuti di Stato, cumulo, domanda di contributo, disponibilità e requisiti di un finanziamento agevolato | `funding-orchestrator`, `null`: è il rinvio da usare per i temi di finanziamento pubblico; il funding-orchestrator sceglie le skill di `business-funding-skills` (agevolazioni nazionali, regionali e private) e di `eu-funding-skills` (fondi UE) |
 | Confronto di fonti di finanziamento sul lato normativo | `funding-orchestrator`, `null` (la skill `business-funding-skills/business-funding-financial-comparator` compare solo come alternativa di `OV-C4-financing`) |
 | Finanziamenti agevolati e soft loan | `funding-orchestrator`, `null` (o `business-funding-skills`, `business-soft-loans` se si vuole indicare la skill) |
-| Analisi socioeconomica costi-benefici di progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-cost-benefit-analysis`; alternativa di `OV-C4-costbenefit`) |
-| Rischi specifici di bandi e progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-risk-manager`; alternativa di `OV-C5-risk`) |
+| Registro dell'analisi costi-benefici di progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-cost-benefit-analysis`; alternativa di `OV-C4-costbenefit`) |
+| Registro dei rischi specifici di proposte e progetti UE | `funding-orchestrator`, `null` (o `eu-funding-skills`, `eu-funding-risk-manager`; alternativa di `OV-C5-risk`) |
 | Protezione dei dati personali, AI Act, proprietà intellettuale, marketing, internazionalizzazione | `GDPR-skills`, `ai-act-skills`, `intellectual-property-skills`, `strategic-marketing-skills`, `internationalization-skills`, con `skill` `null` |
 
 ## Quando fermarsi
@@ -143,7 +143,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
     "business-funding-skills": {"role": "referral", "commit": "ba366486305b29bf2bc8ae073f58ff8436260f7c",
       "skills": ["business-application-drafter", "business-funding-financial-comparator", "business-investment-due-diligence", "business-investment-readiness", "business-soft-loans", "business-venture-capital"]},
-    "eu-funding-skills": {"role": "referral", "commit": "d6aa2d7c4339496a2003000291db9ce90381f4fc",
+    "eu-funding-skills": {"role": "referral", "commit": "61a3d3265e2d5287583068c9fdef1bc68240d4e8",
       "skills": ["eu-funding-cost-benefit-analysis", "eu-funding-risk-manager"]}
   },
   "skills": {
