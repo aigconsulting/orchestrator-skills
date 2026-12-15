@@ -10,7 +10,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 
 | Repo | Ruolo | Commit di main (snapshot) | Skill |
 | --- | --- | --- | --- |
-| `cybersecurity-skills` | passi | `1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8` | 3 (tutte quelle del repo) |
+| `cybersecurity-skills` | passi | `bfb5b8c1134cc3996bdbb7dc9c39dbe4d943fbf3` | 3 (tutte quelle del repo) |
 | `GDPR-skills` | solo rinvio testuale | `3a504341103684efb5fe6c3cc8fa3003ad2b26ce` | 1 citata (`gdpr-breach`; il repo ne ha 15) |
 | `risk-management-skills` | solo rinvio testuale | `b193de80389d10d5246fa27a1d43187e17d870f4` | 5 (tutte quelle del repo; repo coperto anche dal finance-orchestrator come passi e dal funding-orchestrator come rinvio: stesso SHA in tutte le mappe) |
 
@@ -123,7 +123,7 @@ Lo snapshot (commit e nomi delle skill) è verificato da `check_snapshot.py` e d
   "step_facts": {"incidente_dichiarato": "cybersecurity-skills/nis2-incident-notification", "soggetto_misure": "cybersecurity-skills/nis2-security-measures"},
   "personal_data_note": {"step": "cybersecurity-skills/nis2-incident-notification", "referral": "GDPR-skills/gdpr-breach", "token": "dati personali"},
   "repos": {
-    "cybersecurity-skills": {"role": "steps", "commit": "1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8",
+    "cybersecurity-skills": {"role": "steps", "commit": "bfb5b8c1134cc3996bdbb7dc9c39dbe4d943fbf3",
       "skills": ["nis2-incident-notification", "nis2-scope-classifier", "nis2-security-measures"]},
     "GDPR-skills": {"role": "referral", "commit": "3a504341103684efb5fe6c3cc8fa3003ad2b26ce",
       "skills": ["gdpr-breach"]},
