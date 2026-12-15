@@ -190,11 +190,18 @@ class LifecycleEncodedInTheMap(Rule):
     def req(self, skill):
         return set(DATA["skills"][vrp.ref(*skill)]["requires"])
 
-    def test_gates_before_project_and_application_planning(self):
+    def test_eligibility_gate_before_project_and_application_planning(self):
         for proj, elig in ((B_PROJ, B_ELIG), (E_PROJ, E_ELIG)):
-            self.assertEqual(self.req(proj), {vrp.ref(*elig), vrp.ref(*E_AID)})
+            self.assertEqual(self.req(proj), {vrp.ref(*elig)})
         for planner, elig in ((B_PLAN, B_ELIG), (E_PLAN, E_ELIG)):
-            self.assertEqual(self.req(planner), {vrp.ref(*elig), vrp.ref(*E_AID)})
+            self.assertEqual(self.req(planner), {vrp.ref(*elig)})
+
+    def test_state_aid_recommended_not_required_before_design_planning_and_drafting(self):
+        # decisione del 2026-12-15: lo screening degli aiuti è consigliato (recommends), non più un cancello (requires)
+        for s in (B_PROJ, B_PLAN, E_PROJ, E_PLAN, E_DRAFT):
+            self.assertIn(vrp.ref(*E_AID), DATA["skills"][vrp.ref(*s)]["recommends"], s)
+        for k, rule in DATA["skills"].items():
+            self.assertNotIn(vrp.ref(*E_AID), rule["requires"], k)
 
     def test_opportunity_before_eligibility(self):
         self.assertEqual(self.req(B_ELIG), {vrp.ref(*B_FIND)})
@@ -216,7 +223,7 @@ class LifecycleEncodedInTheMap(Rule):
         self.assertIn(vrp.ref(*B_TRACK), DATA["skills"][vrp.ref(*B_AWARD)]["recommends"])
         self.assertIn(vrp.ref(*(EU, "eu-funding-post-submission-tracker")), DATA["skills"][vrp.ref(*E_GA)]["recommends"])
 
-    def test_state_aid_is_a_gate_for_both_branches_and_follows_eligibility(self):
+    def test_state_aid_serves_both_branches_and_follows_eligibility(self):
         rec = set(DATA["skills"][vrp.ref(*E_AID)]["recommends"])
         self.assertEqual(rec, {vrp.ref(*B_ELIG), vrp.ref(*E_ELIG)})
 
@@ -241,17 +248,21 @@ class GatesBeforeDesign(Rule):
         for name, b in self.BRANCHES.items():
             self.assertValid(plan(self.chain(b, 6)))
 
-    def test_project_without_eligibility_and_aid_rejected(self):
+    def test_project_without_eligibility_rejected_state_aid_never_reported_missing(self):
         for name, b in self.BRANCHES.items():
             p = plan([step("S1", 1, b["proj"], overlap=b["ov_proj"])])
             self.assertRejected(p, f"prerequisito '{vrp.ref(*b['elig'])}' né nel piano né dichiarato")
-            self.assertRejected(p, f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
+            self.assertFalse(any(vrp.ref(*E_AID) in e for e in errors(p)), errors(p))
 
-    def test_project_with_only_eligibility_rejected_state_aid_missing(self):
+    def test_project_with_only_eligibility_accepted_state_aid_not_blocking(self):
         for name, b in self.BRANCHES.items():
             steps = self.chain(b, 2)[1:] + [step("S2", 2, b["proj"], overlap=b["ov_proj"])]
             steps[0]["id"], steps[0]["order"] = "S1", 1
-            self.assertRejected(plan(steps), f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
+            steps[0]["prerequisites"] = [known(b["find"])]
+            self.assertValid(plan(steps))
+            # anche con la sola ammissibilità dichiarata dall'utente, per progetto, pianificazione e bozza
+            self.assertValid(plan([step("S1", 1, b["proj"], prereqs=[known(b["elig"])], overlap=b["ov_proj"])]))
+            self.assertValid(plan([step("S1", 1, b["plan"], prereqs=[known(b["elig"])], overlap=b["ov_plan"])]))
 
     def test_project_before_a_gate_rejected(self):
         for name, b in self.BRANCHES.items():
@@ -301,9 +312,10 @@ class GatesBeforeDesign(Rule):
             ok["notes"] = [{"step": "S3", "text": f"Screening svolto prima di {b['elig'][1]}, ancora in attesa della dimensione."}]
             self.assertValid(ok)
 
-    def test_planner_needs_the_same_gates(self):
+    def test_planner_needs_the_eligibility_gate(self):
         for name, b in self.BRANCHES.items():
-            self.assertRejected(plan([step("S1", 1, b["plan"], overlap=b["ov_plan"])]), "né nel piano né dichiarato")
+            self.assertRejected(plan([step("S1", 1, b["plan"], overlap=b["ov_plan"])]),
+                                f"prerequisito '{vrp.ref(*b['elig'])}' né nel piano né dichiarato")
             self.assertValid(plan([step("S1", 1, b["plan"], prereqs=[known(b["elig"]), known(E_AID)], overlap=b["ov_plan"])]))
 
     def test_drafting_needs_the_project_and_review_needs_the_draft(self):
@@ -434,10 +446,14 @@ class BranchesAndOverlaps(Rule):
         steps = [step("S1", 1, E_AID, overlap=OV_AID), step("S2", 2, B_GRANTS)]
         self.assertRejected(plan(steps), "sovrapposizione 'OV-C1-stateaid'")
 
-    def test_business_grants_alone_does_not_satisfy_the_state_aid_gate(self):
+    def test_business_grants_as_alternative_leaves_the_project_unblocked(self):
+        # lo screening non è più un cancello: con business-grants al suo posto il progetto non è rifiutato
         steps = [step("S1", 1, B_FIND), step("S2", 2, B_ELIG, overlap=OV_ELIG_B),
                  step("S3", 3, B_GRANTS, overlap=ov("OV-C1-stateaid", E_AID)), step("S4", 4, B_PROJ, overlap=OV_PROJ_B)]
-        self.assertRejected(plan(steps), f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
+        self.assertValid(plan(steps))
+        # l'ammissibilità resta un cancello
+        no_elig = [steps[0], dict(steps[2], id="S2", order=2), dict(steps[3], id="S3", order=3, overlap=OV_PROJ_B)]
+        self.assertRejected(plan(no_elig), f"prerequisito '{vrp.ref(*B_ELIG)}' né nel piano né dichiarato")
 
     def test_overlap_on_skill_without_group_rejected(self):
         self.assertRejected(plan([step("S1", 1, B_FIND, overlap=ov("OV-C1-eligibility", E_ELIG))]), "non appartiene a nessun gruppo")
@@ -577,16 +593,17 @@ class ScenarioPlans(Rule):
 
     def test_case_7_missing_prerequisites_never_complete(self):
         steps = [step("S1", 1, B_FIND),
-                 step("S2", 2, B_ELIG, ready=False, prereqs=[with_id(fact("Ramo della misura da confermare", "DA_CONFERMARE"), "ramo")], waits=["Q2"], overlap=OV_ELIG_B),
-                 step("S3", 3, E_AID, ready=False, prereqs=[with_id(fact("Aiuti già ricevuti dall'impresa", "MANCANTE"), "aiuti_ricevuti")], waits=["Q1"], overlap=OV_AID),
-                 step("S4", 4, B_PROJ, ready=False, waits=["Q1", "Q2"], overlap=OV_PROJ_B),
-                 step("S5", 5, B_DRAFT, ready=False, waits=["Q1", "Q2"], overlap=OV_DRAFT_B)]
-        QS = [q("Q1", "aiuti_ricevuti"), q("Q2", "ramo")]
+                 step("S2", 2, B_ELIG, ready=False, prereqs=[with_id(fact("Ramo della misura da confermare", "DA_CONFERMARE"), "ramo")], waits=["Q1"], overlap=OV_ELIG_B),
+                 step("S3", 3, E_AID, ready=False, prereqs=[with_id(fact("Aiuti già ricevuti dall'impresa", "MANCANTE"), "aiuti_ricevuti")], waits=["Q2"], overlap=OV_AID),
+                 step("S4", 4, B_PROJ, ready=False, waits=["Q1"], overlap=OV_PROJ_B),
+                 step("S5", 5, B_DRAFT, ready=False, waits=["Q1"], overlap=OV_DRAFT_B)]
+        # progetto e bozza attendono solo il cancello di ammissibilità (ramo); lo screening non è un cancello
+        QS = [q("Q1", "ramo"), q("Q2", "aiuti_ricevuti")]
         p = plan(steps, outcome="PARZIALE", reason="La ricerca si avvia; ammissibilità, aiuti, progetto e bozza attendono i dati.", questions=QS)
         self.assertValid(p)
         p["outcome"], p["outcome_reason"], p["questions"] = "COMPLETO", None, []
         self.assertTrue(errors(p))
-        # progetto e bozza avviati in parallelo ai cancelli: rifiutati
+        # progetto e bozza avviati in parallelo al cancello di ammissibilità: rifiutati
         parallel = copy.deepcopy(steps); parallel[3]["ready"] = True; parallel[3]["waits_for"] = []
         self.assertRejected(plan(parallel, outcome="PARZIALE", reason="La ricerca si avvia; il resto attende.", questions=QS), "un prerequisito del piano non è pronto")
 
@@ -848,10 +865,26 @@ class RecommendsNotes(Rule):
         self.assertValid(plan([step("S1", 1, B_ELIG, prereqs=[known(B_FIND)], overlap=OV_ELIG_B), step("S2", 2, E_AID, overlap=OV_AID)]))
 
     def test_required_not_ready_step_still_blocks(self):
+        # l'ammissibilità resta un cancello: se non è pronta, il progetto non può essere pronto
+        s1 = blocked(B_ELIG, "DA_CONFERMARE", "ramo", overlap=OV_ELIG_B)
+        s1["prerequisites"].append(known(B_FIND))
+        s2 = step("S2", 2, B_PROJ, ready=True, prereqs=[fact()], overlap=OV_PROJ_B)
+        p = plan([s1, s2], outcome="PARZIALE", reason="Il progetto attende la verifica di ammissibilità.", questions=[q("Q1", "ramo")])
+        self.assertRejected(p, "un prerequisito del piano non è pronto")
+
+    def test_state_aid_not_ready_does_not_block_the_project_but_needs_a_note(self):
+        # lo screening degli aiuti è consigliato: non pronto non blocca il progetto, ma va segnalato in notes
         s1 = blocked(E_AID, "MANCANTE", "aiuti_ricevuti", overlap=OV_AID)
         s2 = step("S2", 2, B_PROJ, ready=True, prereqs=[known(B_ELIG)], overlap=OV_PROJ_B)
-        p = plan([s1, s2], outcome="PARZIALE", reason="Il progetto attende lo screening degli aiuti.", questions=[q("Q1", "aiuti_ricevuti")])
-        self.assertRejected(p, "un prerequisito del piano non è pronto")
+        p = plan([s1, s2], outcome="PARZIALE", reason="Il progetto parte; lo screening attende gli aiuti.", questions=[q("Q1", "aiuti_ricevuti")])
+        errs = errors(p)
+        self.assertFalse(any("un prerequisito del piano non è pronto" in e for e in errs), errs)
+        self.assertRejected(p, "il passo consigliato prima")
+        p["notes"] = [{"step": "S2", "text": "Progetto avviato prima di eu-funding-state-aid-checker, ancora in attesa degli aiuti ricevuti."}]
+        self.assertValid(p)
+        # il progetto in attesa dello screening sarebbe un blocco inventato: ready=false senza prerequisito bloccante
+        waiting = copy.deepcopy(p); waiting["steps"][1]["ready"] = False; waiting["steps"][1]["waits_for"] = ["Q1"]
+        self.assertRejected(waiting, "ready=false senza prerequisito bloccante")
 
     def test_notes_shape(self):
         base = plan([step("S1", 1, B_FIND)])
@@ -894,7 +927,10 @@ class QuestionsResolve(Rule):
                   waits=["Q1"], overlap=OV_ELIG_B)
         s2 = step("S2", 2, E_AID, ready=False, prereqs=[with_id(fact("Aiuti già ricevuti", "MANCANTE"), "aiuti_ricevuti")],
                   waits=["Q2"], overlap=OV_AID)
-        s3 = step("S3", 3, B_PROJ, ready=False, prereqs=[fact("Obiettivo e ambito del progetto")], waits=["Q1", "Q2"], overlap=OV_PROJ_B)
+        # lo screening non è un cancello del progetto: S3 attende Q2 per un proprio dato (aiuti già ricevuti per il budget)
+        s3 = step("S3", 3, B_PROJ, ready=False, prereqs=[fact("Obiettivo e ambito del progetto"),
+                                                          with_id(fact("Aiuti già ricevuti, per il budget del progetto", "MANCANTE", None), "aiuti_ricevuti")],
+                  waits=["Q1", "Q2"], overlap=OV_PROJ_B)
         return [s1, s2, s3]
 
     def p(self, steps, qs):
@@ -1031,7 +1067,7 @@ class ValidatorMessages(Rule):
     """I due difetti emersi nella prova (cancello mancante, overlap mancante) sono segnalati con il rimedio."""
 
     def test_missing_gate_message_says_how_to_fix(self):
-        errs = errors(plan([step("S1", 1, B_PROJ, prereqs=[known(B_ELIG)], overlap=OV_PROJ_B)]))
+        errs = errors(plan([step("S1", 1, B_PROJ, prereqs=[known(E_AID)], overlap=OV_PROJ_B)]))
         msg = [e for e in errs if "né nel piano né dichiarato" in e]
         self.assertTrue(msg and "inserire il passo" in msg[0] and "dichiararlo in prerequisites" in msg[0], errs)
 
@@ -1090,19 +1126,26 @@ class SecondTrial(Rule):
         p["notes"] = [{"step": "S2", "text": "La verifica parte prima di business-funding-classifier, ancora in attesa della misura."}]
         self.assertValid(p)
 
-    def test_horizon_coordinator_needs_the_state_aid_gate_for_project_and_planning(self):
-        # (10) regola esistente: il progetto UE richiede ammissibilità e screening degli aiuti, anche per un coordinatore
+    def test_horizon_coordinator_state_aid_recommended_eligibility_still_a_gate(self):
+        # (10) decisione del 2026-12-15: per il coordinatore lo screening degli aiuti è consigliato, non un cancello;
+        # l'ammissibilità resta un cancello di progetto e pianificazione
         decl = [known(E_ELIG, note="Verifica riferita dall'utente, non esaminata")]
-        self.assertRejected(plan([step("S1", 1, E_PROJ, prereqs=decl, overlap=ov("OV-C1-project", B_PROJ))]),
-                            f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
-        self.assertRejected(plan([step("S1", 1, E_PLAN, prereqs=decl, overlap=ov("OV-C1-appplan", B_PLAN))]),
-                            f"prerequisito '{vrp.ref(*E_AID)}' né nel piano né dichiarato")
-        both = decl + [known(E_AID, note="Screening riferito dall'utente, non esaminato")]
+        self.assertValid(plan([step("S1", 1, E_PROJ, prereqs=decl, overlap=ov("OV-C1-project", B_PROJ))]))
+        self.assertValid(plan([step("S1", 1, E_PLAN, prereqs=decl, overlap=ov("OV-C1-appplan", B_PLAN))]))
+        aid_only = [known(E_AID, note="Screening riferito dall'utente, non esaminato")]
+        self.assertRejected(plan([step("S1", 1, E_PROJ, prereqs=aid_only, overlap=ov("OV-C1-project", B_PROJ))]),
+                            f"prerequisito '{vrp.ref(*E_ELIG)}' né nel piano né dichiarato")
+        self.assertRejected(plan([step("S1", 1, E_PLAN, prereqs=aid_only, overlap=ov("OV-C1-appplan", B_PLAN))]),
+                            f"prerequisito '{vrp.ref(*E_ELIG)}' né nel piano né dichiarato")
+        both = decl + aid_only
         self.assertValid(plan([step("S1", 1, E_PROJ, prereqs=both, overlap=ov("OV-C1-project", B_PROJ))]))
         # non è un cancello per il partenariato: richiede solo l'ammissibilità
         self.assertValid(plan([step("S1", 1, (EU, "eu-funding-partnership-designer"), prereqs=decl)]))
-        self.assertEqual(DATA["skills"][vrp.ref(*E_PROJ)]["requires"], [vrp.ref(*E_ELIG), vrp.ref(*E_AID)])
-        self.assertEqual(DATA["skills"][vrp.ref(*E_PLAN)]["requires"], [vrp.ref(*E_ELIG), vrp.ref(*E_AID)])
+        self.assertEqual(DATA["skills"][vrp.ref(*E_PROJ)]["requires"], [vrp.ref(*E_ELIG)])
+        self.assertEqual(DATA["skills"][vrp.ref(*E_PLAN)]["requires"], [vrp.ref(*E_ELIG)])
+        # se lo screening è nel piano precede progetto, pianificazione e bozza (regola dei recommends)
+        late = [step("S1", 1, E_PROJ, prereqs=decl, overlap=ov("OV-C1-project", B_PROJ)), step("S2", 2, E_AID, overlap=OV_AID)]
+        self.assertRejected(plan(late), "ordine errato")
         self.assertEqual(DATA["skills"]["eu-funding-skills/eu-funding-partnership-designer"]["requires"], [vrp.ref(*E_ELIG)])
 
     def test_declared_amount_is_a_fact_but_an_estimate_blocks(self):

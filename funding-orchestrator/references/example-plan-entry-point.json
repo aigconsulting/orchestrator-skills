@@ -3,7 +3,7 @@
   "orchestrator": "funding-orchestrator",
   "request_summary": "Una PMI manifatturiera in Lombardia chiede da dove partire per finanziare un progetto di innovazione di processo, senza indicare misura, programma né ramo.",
   "outcome": "PARZIALE",
-  "outcome_reason": "Solo la ricerca di opportunità nazionali, regionali e private si può avviare; ammissibilità, screening degli aiuti di Stato e progetto attendono il ramo e gli aiuti già ricevuti.",
+  "outcome_reason": "Solo la ricerca di opportunità nazionali, regionali e private si può avviare; ammissibilità e progetto attendono il ramo, lo screening degli aiuti di Stato (consigliato, non bloccante) attende gli aiuti già ricevuti.",
   "steps": [
     {
       "id": "S1",
@@ -62,7 +62,7 @@
       "order": 3,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-state-aid-checker",
-      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening precede progetto e domanda per entrambi i rami.",
+      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening è consigliato prima di progetto e domanda per entrambi i rami, ma non è un cancello.",
       "ready": false,
       "prerequisites": [
         {
@@ -94,7 +94,7 @@
       "order": 4,
       "repo": "business-funding-skills",
       "skill": "business-project-designer",
-      "reason": "Il progetto di innovazione di processo va disegnato sui requisiti effettivi della misura, dopo i due cancelli e dopo la conferma del ramo.",
+      "reason": "Il progetto di innovazione di processo va disegnato sui requisiti effettivi della misura, dopo il cancello di ammissibilità e dopo la conferma del ramo; lo screening degli aiuti di Stato, se svolto, lo precede.",
       "ready": false,
       "prerequisites": [
         {
@@ -107,8 +107,7 @@
         }
       ],
       "waits_for": [
-        "Q1",
-        "Q2"
+        "Q1"
       ],
       "overlap": {
         "group": "OV-C1-project",

@@ -379,6 +379,33 @@ class OverlapRules(Rule):
         steps[0].pop("overlap")
         self.assertRejected(simple(steps), "serve overlap")
 
+    def test_costbenefit_has_no_fixed_proposal_like_cash(self):
+        # decisione del 2026-12-15: come OV-C4-cash, OV-C4-costbenefit dipende dalla richiesta (proposed null)
+        groups = {g["id"]: g for g in DATA["overlaps"]}
+        for gid in ("OV-C4-cash", "OV-C4-costbenefit"):
+            self.assertIsNone(groups[gid]["proposed"], gid)
+        refs = {r for c in groups["OV-C4-costbenefit"]["candidates"] for r in c["refs"]}
+        self.assertEqual(refs, {f"{IS}/investment-return-analyzer", f"{IS}/sensitivity-analyzer", f"{EU}/eu-funding-cost-benefit-analysis"})
+        text = (ROOT / ORCH / "references" / "routing-map.md").read_text(encoding="utf-8")
+        self.assertIn("Per `OV-C4-cash` e `OV-C4-costbenefit` non c'è proposta fissa", text)
+        self.assertNotIn("Per `OV-C4-cash` non c'è proposta fissa.", text)
+
+    def test_costbenefit_calculation_request_routes_to_return_or_sensitivity(self):
+        # richiesta di VAN o TIR: investment-return-analyzer; richiesta di sensitività: sensitivity-analyzer
+        for skill in ("investment-return-analyzer", "sensitivity-analyzer"):
+            o = ov("OV-C4-costbenefit", EU, "eu-funding-cost-benefit-analysis",
+                   reason="Nessuna proposta fissa: l'utente chiede un calcolo, quindi il motore di calcolo.")
+            self.assertValid(simple([step("S1", 1, IS, skill, overlap=o)]))
+            self.assertRejected(simple([step("S1", 1, IS, skill)]), "serve overlap")
+
+    def test_costbenefit_of_an_eu_project_goes_to_the_eu_register_as_text(self):
+        # progetto UE: eu-funding-cost-benefit-analysis (registro, nessun VAN/TIR come esito); qui è un rinvio, mai un passo
+        p = simple([], outcome="PARZIALE", reason="Analisi costi-benefici di un progetto UE: rinvio al registro della skill UE.")
+        p["referrals"] = [{"repo": EU, "skill": "eu-funding-cost-benefit-analysis",
+                           "note": "Registro dell'analisi costi-benefici del progetto UE, senza VAN né TIR come esito."}]
+        self.assertValid(p)
+        self.assertRejected(simple([step("S1", 1, EU, "eu-funding-cost-benefit-analysis")]), "rinvio")
+
     def test_same_referral_alternative_in_two_groups_is_allowed(self):
         steps = [step("S1", 1, VC, "vc-investor-scout", overlap=ov("OV-C3-scout", BF, "business-venture-capital")),
                  step("S2", 2, VC, "vc-cap-table-simulator", overlap=ov("OV-C3-captable", BF, "business-venture-capital"))]

@@ -39,7 +39,7 @@
       "overlap": {
         "group": "OV-C4-costbenefit",
         "status": "PROPOSTA",
-        "reason": "Motore VAN e TIR proposto dalla matrice in bozza; l'analisi socioeconomica dei progetti UE non è richiesta.",
+        "reason": "Nessuna proposta fissa nel gruppo: l'utente chiede il calcolo di VAN e TIR, quindi il motore di calcolo; il registro costi-benefici di una proposta o di un progetto UE non è richiesto.",
         "alternatives": [
           {
             "repo": "eu-funding-skills",
