@@ -13,7 +13,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `business-funding-skills` | passi | `ba366486305b29bf2bc8ae073f58ff8436260f7c` | 20 |
 | `eu-funding-skills` | passi | `21993586f68140f0d4be79c0067237b60a385e2b` | 43 (il README del repo dichiara 43: 18 del ciclo principale e 25 specialistiche) |
 | `risk-management-skills` | solo rinvio testuale | `b193de80389d10d5246fa27a1d43187e17d870f4` | 5 citate |
-| `internationalization-skills` | solo rinvio testuale | `51fd37f967a9c32ebf8e308eb3727698607dce6f` | 4 citate |
+| `internationalization-skills` | solo rinvio testuale | `c0dd7b6f2be257791309199e1e76c718b15da167` | 4 citate |
 | `innovation-skills` | solo rinvio testuale | `d0cdd5697e117f114fdb873b56ef68304e94f32c` | 2 citate |
 | `intellectual-property-skills` | solo rinvio testuale | `0f03964c15d0375a486e42c5e334d5c39bc48200` | 2 citate |
 
@@ -324,7 +324,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["eu-funding-application-planner", "eu-funding-audit-readiness", "eu-funding-business-model-designer", "eu-funding-call-finder", "eu-funding-closure-manager", "eu-funding-cost-benefit-analysis", "eu-funding-data-management", "eu-funding-dissemination-planner", "eu-funding-dnsh-checker", "eu-funding-eligibility-checker", "eu-funding-ethics-assessment", "eu-funding-evaluator-simulator", "eu-funding-financial-checker", "eu-funding-gender-equality", "eu-funding-grant-agreement-manager", "eu-funding-hierarchy", "eu-funding-impact-assessment", "eu-funding-innovation-assessment", "eu-funding-ipr-manager", "eu-funding-logical-framework", "eu-funding-monitoring-evaluation", "eu-funding-needs-assessment", "eu-funding-partnership-designer", "eu-funding-policy-alignment", "eu-funding-post-submission-tracker", "eu-funding-procurement-checker", "eu-funding-programme-finder", "eu-funding-project-designer", "eu-funding-project-intelligence", "eu-funding-project-manager", "eu-funding-proposal-drafter", "eu-funding-proposal-reviewer", "eu-funding-replication-scaling", "eu-funding-reporting-manager", "eu-funding-risk-manager", "eu-funding-stakeholder-analysis", "eu-funding-state-aid-checker", "eu-funding-submission-checker", "eu-funding-sustainability-planner", "eu-funding-synergy-designer", "eu-funding-theory-of-change", "eu-funding-work-package-designer", "eu-institutional-framework"]},
     "risk-management-skills": {"role": "referral", "commit": "b193de80389d10d5246fa27a1d43187e17d870f4",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
-    "internationalization-skills": {"role": "referral", "commit": "51fd37f967a9c32ebf8e308eb3727698607dce6f",
+    "internationalization-skills": {"role": "referral", "commit": "c0dd7b6f2be257791309199e1e76c718b15da167",
       "skills": ["export-compliance-navigator", "export-plan-designer", "export-readiness-assessor", "market-entry-strategist"]},
     "innovation-skills": {"role": "referral", "commit": "d0cdd5697e117f114fdb873b56ef68304e94f32c",
       "skills": ["innovation-needs-assessor", "innovation-technology-readiness"]},
