@@ -13,7 +13,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `investment-simulation-skills` | passi | `3b1ada041a53aea91de3347ac9fe2399c88befce` | 7 |
 | `financial-analysis-skills` | passi | `16d2d2426398159242de6d4d75da44d0b4535a81` | 5 |
 | `risk-management-skills` | passi | `b193de80389d10d5246fa27a1d43187e17d870f4` | 5 |
-| `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
+| `venture-capital-skills` | passi | `2b1421573bb79e422a6dd0674c7aaf26b7ed211f` | 5 |
 | `business-funding-skills` | solo rinvio testuale | `ba366486305b29bf2bc8ae073f58ff8436260f7c` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
 | `eu-funding-skills` | solo rinvio testuale | `21993586f68140f0d4be79c0067237b60a385e2b` | 2 citate |
 
@@ -139,7 +139,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["financial-business-plan-designer", "financial-cash-management", "financial-debt-sustainability", "financial-performance-reviewer", "financial-statement-analyzer"]},
     "risk-management-skills": {"role": "steps", "commit": "b193de80389d10d5246fa27a1d43187e17d870f4",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
-    "venture-capital-skills": {"role": "steps", "commit": "536b52c5f0f1def0c6dda1a5002d36b163280435",
+    "venture-capital-skills": {"role": "steps", "commit": "2b1421573bb79e422a6dd0674c7aaf26b7ed211f",
       "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
     "business-funding-skills": {"role": "referral", "commit": "ba366486305b29bf2bc8ae073f58ff8436260f7c",
       "skills": ["business-application-drafter", "business-funding-financial-comparator", "business-investment-due-diligence", "business-investment-readiness", "business-soft-loans", "business-venture-capital"]},
