@@ -37,7 +37,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/venture-capital-skills
-          ref: 536b52c5f0f1def0c6dda1a5002d36b163280435
+          ref: 2b1421573bb79e422a6dd0674c7aaf26b7ed211f
           path: .snapshot/venture-capital-skills
       - name: Checkout business-funding-skills (snapshot)
         uses: actions/checkout@v4

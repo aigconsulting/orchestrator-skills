@@ -21,7 +21,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
 | `strategic-marketing-skills` | skills | 5 | `83cd2eeca188` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `training-skills` | skills | 8 | `186bab13754f` | - | `funding-orchestrator` |
-| `venture-capital-skills` | skills | 5 | `536b52c5f0f1` | `finance-orchestrator` | - |
+| `venture-capital-skills` | skills | 5 | `2b1421573bb7` | `finance-orchestrator` | - |
 
 ## Skill per repo
 
