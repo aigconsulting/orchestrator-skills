@@ -20,7 +20,7 @@ REFS = ROOT / ORCH / "references"
 DATA = vrp.load_map(ORCH, ROOT)
 CS = "cybersecurity-skills"
 SCOPE, INC, MEAS = (CS, "nis2-scope-classifier"), (CS, "nis2-incident-notification"), (CS, "nis2-security-measures")
-SHA_CS = "1bd2b85a4005dbc4bd5cd8ef676e5bf0cd3de9e8"
+SHA_CS = "bfb5b8c1134cc3996bdbb7dc9c39dbe4d943fbf3"
 SHA_GDPR = "3a504341103684efb5fe6c3cc8fa3003ad2b26ce"
 SHA_RISK = "b193de80389d10d5246fa27a1d43187e17d870f4"
 
