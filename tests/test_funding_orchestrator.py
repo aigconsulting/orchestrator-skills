@@ -349,7 +349,7 @@ class AfterSubmission(Rule):
     def test_contract_execution_closure_chain_business(self):
         track = ov("OV-C1-post", (EU, "eu-funding-post-submission-tracker"))
         exe = ov("OV-C1-execution", E_REP)
-        steps = [step("S1", 1, B_TRACK, prereqs=[fact("Codice e ricevuta della domanda forniti dall'utente")], overlap=track),
+        steps = [step("S1", 1, B_TRACK, prereqs=[fact("Misura e soggetto della domanda dichiarati dall'utente")], overlap=track),
                  step("S2", 2, B_AWARD),
                  step("S3", 3, B_EXEC, overlap=exe), step("S4", 4, B_CLOSE)]
         self.assertValid(plan(steps))
@@ -373,11 +373,11 @@ class AfterSubmission(Rule):
         steps = [step("S1", 1, B_CLOSE, overlap=ov("OV-C1-execution", E_REP)), step("S2", 2, B_AWARD)]
         self.assertRejected(plan(steps), "ordine errato")
 
-    def test_declared_submission_without_receipt_blocks_the_tracker(self):
+    def test_missing_measure_blocks_the_tracker(self):
         track = ov("OV-C1-post", (EU, "eu-funding-post-submission-tracker"))
-        p = plan([step("S1", 1, B_TRACK, ready=False, prereqs=[with_id(fact("Ricevuta o protocollo della domanda inviata", "MANCANTE"), "ricevuta_invio")],
-                       waits=["Q1"], overlap=track)], outcome="BLOCCATO_DA_DATI", reason="Manca la ricevuta di invio.",
-                 questions=[q("Q1", "ricevuta_invio")])
+        p = plan([step("S1", 1, B_TRACK, ready=False, prereqs=[with_id(fact("Misura della domanda presentata", "MANCANTE"), "misura")],
+                       waits=["Q1"], overlap=track)], outcome="BLOCCATO_DA_DATI", reason="Manca la misura della domanda presentata.",
+                 questions=[q("Q1", "misura")])
         self.assertValid(p)
         p["steps"][0].update(ready=True, waits_for=[])
         self.assertRejected(p, "ready=true con prerequisito")
@@ -1191,7 +1191,7 @@ class SkillDocumentation(unittest.TestCase):
 
 
 class StructuredEuSkillRows(unittest.TestCase):
-    """Le righe delle 14 skill eu-funding strutturate non promettono ciò che la SKILL.md rifiuta (snapshot d978d22)."""
+    """Le righe delle 14 skill eu-funding strutturate non promettono ciò che la SKILL.md rifiuta (snapshot 2199358)."""
 
     TEXT = (REFS / "routing-map.md").read_text(encoding="utf-8")
     FORBIDDEN = {
@@ -1234,10 +1234,10 @@ class StructuredEuSkillRows(unittest.TestCase):
 
     def test_receipt_rule_distinguishes_the_eu_tracker(self):
         self.assertNotIn("Prima di `*-post-submission-tracker`", self.TEXT)
-        self.assertIn("la ricevuta è un evento del registro della skill, non un prerequisito del piano", self.TEXT)
+        self.assertIn("la ricevuta o il protocollo sono eventi del registro della skill, non prerequisiti del piano", self.TEXT)
 
     def test_snapshot_commit(self):
-        self.assertEqual(DATA["repos"]["eu-funding-skills"]["commit"], "d978d22e20ded93f36cf91e24c11b73f34735174")
+        self.assertEqual(DATA["repos"]["eu-funding-skills"]["commit"], "21993586f68140f0d4be79c0067237b60a385e2b")
 
 if __name__ == "__main__":
     unittest.main()
