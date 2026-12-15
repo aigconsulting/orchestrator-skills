@@ -1189,5 +1189,55 @@ class SkillDocumentation(unittest.TestCase):
         self.assertIn("seconda prova", cases)
 
 
+
+class StructuredEuSkillRows(unittest.TestCase):
+    """Le righe delle 14 skill eu-funding strutturate non promettono ciò che la SKILL.md rifiuta (snapshot d978d22)."""
+
+    TEXT = (REFS / "routing-map.md").read_text(encoding="utf-8")
+    FORBIDDEN = {
+        "eu-funding-call-finder": ("verificati (stato",),
+        "eu-funding-programme-finder": ("coerenti con l'obiettivo",),
+        "eu-funding-eligibility-checker": ("Verifica preliminare documentata di ammissibilità",),
+        "eu-funding-financial-checker": ("Quanto finanzia", "simulazione"),
+        "eu-funding-partnership-designer": ("candidati con evidenze", "mappa delle competenze"),
+        "eu-funding-application-planner": ("fasi, criteri",),
+        "eu-funding-proposal-drafter": ("formulario applicabile", "avviso univoco"),
+        "eu-funding-proposal-reviewer": ("Revisione critica e tracciabile",),
+        "eu-funding-submission-checker": ("pacchetto candidato",),
+        "eu-funding-post-submission-tracker": ("ricevuta verificabile", "periodo |"),
+    }
+
+    def row(self, skill):
+        rows = [l for l in self.TEXT.splitlines() if l.startswith(f"| `eu-funding-skills/{skill}` |")]
+        self.assertEqual(len(rows), 1, skill)
+        return rows[0]
+
+    def test_rows_do_not_promise_refused_outputs(self):
+        for skill, needles in self.FORBIDDEN.items():
+            r = self.row(skill)
+            for n in needles:
+                self.assertNotIn(n, r, (skill, n))
+
+    def test_rows_state_the_limits(self):
+        self.assertIn("nessuna call trovata a memoria", self.row("eu-funding-call-finder"))
+        self.assertIn("nessuna scelta", self.row("eu-funding-programme-finder"))
+        self.assertIn("nessuna conclusione di ammissibilità", self.row("eu-funding-eligibility-checker"))
+        self.assertIn("nessun contributo spettante", self.row("eu-funding-financial-checker"))
+        self.assertIn("nessun partner proposto", self.row("eu-funding-partnership-designer"))
+        for s in ("eu-funding-project-designer", "eu-funding-logical-framework"):
+            self.assertIn("caselle PROPOSTA", self.row(s), s)
+        self.assertIn("né data ricavata a ritroso", self.row("eu-funding-application-planner"))
+        self.assertIn("non è obbligatorio", self.row("eu-funding-proposal-drafter"))
+        self.assertIn("nessuna revisione critica", self.row("eu-funding-proposal-reviewer"))
+        self.assertIn("nessuna conclusione di pacchetto pronto, completo o conforme", self.row("eu-funding-submission-checker"))
+        self.assertIn("basta l'acronimo", self.row("eu-funding-post-submission-tracker"))
+
+    def test_receipt_rule_distinguishes_the_eu_tracker(self):
+        self.assertNotIn("Prima di `*-post-submission-tracker`", self.TEXT)
+        self.assertIn("la ricevuta è un evento del registro della skill, non un prerequisito del piano", self.TEXT)
+
+    def test_snapshot_commit(self):
+        self.assertEqual(DATA["repos"]["eu-funding-skills"]["commit"], "d978d22e20ded93f36cf91e24c11b73f34735174")
+
 if __name__ == "__main__":
     unittest.main()

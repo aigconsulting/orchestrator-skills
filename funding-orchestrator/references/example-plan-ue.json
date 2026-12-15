@@ -10,7 +10,7 @@
       "order": 1,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-project-designer",
-      "reason": "Il progetto va costruito sul topic indicato, con contesto, obiettivi, attività, risultati e indicatori verificabili, distinguendo fatti, dichiarazioni e ipotesi.",
+      "reason": "La struttura del progetto per il topic indicato (contesto, obiettivi, attività, risultati, indicatori) si riempie con voci dichiarate o lette, con caselle PROPOSTA vuote per i componenti ancora senza voci.",
       "ready": true,
       "prerequisites": [
         {
@@ -36,7 +36,7 @@
           "note": "Dichiarazione riferita dall'utente, non esaminata"
         },
         {
-          "item": "Idea, destinatari e risorse del progetto",
+          "item": "Progetto descritto dall'utente",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
@@ -61,11 +61,11 @@
       "order": 2,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-logical-framework",
-      "reason": "La logica d'intervento del progetto va specializzata in una matrice con indicatori, baseline, target e assunzioni.",
+      "reason": "La matrice del quadro logico raccoglie per livello indicatori, baseline, target, fonti di verifica e assunzioni come dichiarati o letti, con caselle PROPOSTA vuote per i livelli senza righe.",
       "ready": true,
       "prerequisites": [
         {
-          "item": "Topic e versione del formulario indicati dall'utente",
+          "item": "Progetto e topic indicati dall'utente",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
@@ -79,7 +79,7 @@
       "order": 3,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-partnership-designer",
-      "reason": "Il topic può richiedere un partenariato: servono i requisiti ufficiali e la mappa delle competenze necessarie e disponibili.",
+      "reason": "Il topic può richiedere un partenariato: la skill registra i requisiti di consorzio letti nella call e i partner indicati dall'utente, senza proporne.",
       "ready": false,
       "prerequisites": [
         {
@@ -107,7 +107,7 @@
       "order": 4,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-application-planner",
-      "reason": "La candidatura richiede un piano di documenti, fasi e criteri ricavato dalle istruzioni ufficiali dell'avviso.",
+      "reason": "La candidatura richiede l'elenco degli elementi e dei termini della domanda, come letti nella call e nel modello della proposta o dichiarati.",
       "ready": true,
       "prerequisites": [
         {
@@ -125,7 +125,7 @@
           "note": "Dichiarazione riferita dall'utente, non esaminata"
         },
         {
-          "item": "Avviso con istruzioni e allegati ufficiali",
+          "item": "Topic indicato dall'utente",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
@@ -150,11 +150,11 @@
       "order": 5,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-proposal-drafter",
-      "reason": "La bozza della proposta si redige sul formulario del topic e sul progetto documentato, con segnaposto per i dati assenti.",
+      "reason": "La bozza della proposta si redige sul progetto documentato, con ogni frase collegata ai fatti dichiarati o letti; i dati assenti diventano domande della skill.",
       "ready": true,
       "prerequisites": [
         {
-          "item": "Formulario ufficiale e versione del topic",
+          "item": "Topic della proposta",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
@@ -162,7 +162,7 @@
         }
       ],
       "waits_for": [],
-      "condition": "Si redige solo sul formulario ufficiale vigente del topic indicato dall'utente.",
+      "condition": "Si redige solo sui fatti dichiarati o letti, sulle sezioni che l'utente indica.",
       "overlap": {
         "group": "OV-C1-draft",
         "status": "PROPOSTA",
@@ -195,7 +195,7 @@
   "notes": [
     {
       "step": "S4",
-      "text": "Pianificazione avviata prima del partenariato (eu-funding-partnership-designer), ancora in attesa dei soggetti coinvolti: i requisiti di partenariato vanno riportati nel piano dopo."
+      "text": "Pianificazione avviata prima del partenariato (eu-funding-partnership-designer), ancora in attesa dei soggetti coinvolti: i requisiti di consorzio vanno riportati nell'elenco degli elementi dopo."
     },
     {
       "step": "S5",
