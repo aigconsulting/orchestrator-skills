@@ -15,7 +15,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `risk-management-skills` | passi | `3aed8c7df9c0364946753d555c30c5eb93281ff6` | 5 |
 | `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
 | `business-funding-skills` | solo rinvio testuale | `ba366486305b29bf2bc8ae073f58ff8436260f7c` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
-| `eu-funding-skills` | solo rinvio testuale | `d978d22e20ded93f36cf91e24c11b73f34735174` | 2 citate |
+| `eu-funding-skills` | solo rinvio testuale | `21993586f68140f0d4be79c0067237b60a385e2b` | 2 citate |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` o nelle `alternatives` di una sovrapposizione, mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
 
@@ -143,7 +143,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
     "business-funding-skills": {"role": "referral", "commit": "ba366486305b29bf2bc8ae073f58ff8436260f7c",
       "skills": ["business-application-drafter", "business-funding-financial-comparator", "business-investment-due-diligence", "business-investment-readiness", "business-soft-loans", "business-venture-capital"]},
-    "eu-funding-skills": {"role": "referral", "commit": "d978d22e20ded93f36cf91e24c11b73f34735174",
+    "eu-funding-skills": {"role": "referral", "commit": "21993586f68140f0d4be79c0067237b60a385e2b",
       "skills": ["eu-funding-cost-benefit-analysis", "eu-funding-risk-manager"]}
   },
   "skills": {
