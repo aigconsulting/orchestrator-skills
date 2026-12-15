@@ -12,7 +12,7 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | --- | --- | --- | --- |
 | `investment-simulation-skills` | passi | `3b1ada041a53aea91de3347ac9fe2399c88befce` | 7 |
 | `financial-analysis-skills` | passi | `16d2d2426398159242de6d4d75da44d0b4535a81` | 5 |
-| `risk-management-skills` | passi | `3aed8c7df9c0364946753d555c30c5eb93281ff6` | 5 |
+| `risk-management-skills` | passi | `b193de80389d10d5246fa27a1d43187e17d870f4` | 5 |
 | `venture-capital-skills` | passi | `536b52c5f0f1def0c6dda1a5002d36b163280435` | 5 |
 | `business-funding-skills` | solo rinvio testuale | `ba366486305b29bf2bc8ae073f58ff8436260f7c` | 6 citate (il repo ne ha 20, tutte instradate come passi dal funding-orchestrator di questo repo) |
 | `eu-funding-skills` | solo rinvio testuale | `21993586f68140f0d4be79c0067237b60a385e2b` | 2 citate |
@@ -137,7 +137,7 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["cash-flow-simulator", "financing-scenario-comparator", "investment-cost-analyzer", "investment-decision-support", "investment-return-analyzer", "investment-scenario-designer", "sensitivity-analyzer"]},
     "financial-analysis-skills": {"role": "steps", "commit": "16d2d2426398159242de6d4d75da44d0b4535a81",
       "skills": ["financial-business-plan-designer", "financial-cash-management", "financial-debt-sustainability", "financial-performance-reviewer", "financial-statement-analyzer"]},
-    "risk-management-skills": {"role": "steps", "commit": "3aed8c7df9c0364946753d555c30c5eb93281ff6",
+    "risk-management-skills": {"role": "steps", "commit": "b193de80389d10d5246fa27a1d43187e17d870f4",
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
     "venture-capital-skills": {"role": "steps", "commit": "536b52c5f0f1def0c6dda1a5002d36b163280435",
       "skills": ["vc-cap-table-simulator", "vc-due-diligence-planner", "vc-investment-readiness", "vc-investor-scout", "vc-pitch-designer"]},
