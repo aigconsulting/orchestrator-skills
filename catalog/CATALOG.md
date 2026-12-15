@@ -12,8 +12,8 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `digital-transformation-skills` | skills | 5 | `f11764b173d9` | - | - |
 | `eu-funding-skills` | skills | 43 | `21993586f681` | `funding-orchestrator` | `finance-orchestrator` |
 | `financial-analysis-skills` | skills | 5 | `16d2d2426398` | `finance-orchestrator` | - |
-| `innovation-skills` | skills | 5 | `c9ca96ece3f3` | - | `funding-orchestrator` |
-| `intellectual-property-skills` | skills | 5 | `59be3af9a5bb` | - | `finance-orchestrator`, `funding-orchestrator` |
+| `innovation-skills` | skills | 5 | `d0cdd5697e11` | - | `funding-orchestrator` |
+| `intellectual-property-skills` | skills | 5 | `0f03964c15d0` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `internationalization-skills` | skills | 5 | `51fd37f967a9` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `investment-simulation-skills` | skills | 7 | `3b1ada041a53` | `finance-orchestrator` | - |
 | `orchestrator-skills` | orchestrators | 3 | - | - | - |

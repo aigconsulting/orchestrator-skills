@@ -61,13 +61,13 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/innovation-skills
-          ref: c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e
+          ref: d0cdd5697e117f114fdb873b56ef68304e94f32c
           path: .snapshot/innovation-skills
       - name: Checkout intellectual-property-skills (snapshot)
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/intellectual-property-skills
-          ref: 59be3af9a5bb13fd6719d387af97ebca62f8ef9e
+          ref: 0f03964c15d0375a486e42c5e334d5c39bc48200
           path: .snapshot/intellectual-property-skills
       - name: Checkout cybersecurity-skills (snapshot)
         uses: actions/checkout@v4

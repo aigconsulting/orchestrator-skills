@@ -14,8 +14,8 @@ Il blocco `routing-data` fissa, per ogni repo, il commit di `main` (SHA completo
 | `eu-funding-skills` | passi | `21993586f68140f0d4be79c0067237b60a385e2b` | 43 (il README del repo dichiara 43: 18 del ciclo principale e 25 specialistiche) |
 | `risk-management-skills` | solo rinvio testuale | `b193de80389d10d5246fa27a1d43187e17d870f4` | 5 citate |
 | `internationalization-skills` | solo rinvio testuale | `51fd37f967a9c32ebf8e308eb3727698607dce6f` | 4 citate |
-| `innovation-skills` | solo rinvio testuale | `c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e` | 2 citate |
-| `intellectual-property-skills` | solo rinvio testuale | `59be3af9a5bb13fd6719d387af97ebca62f8ef9e` | 2 citate |
+| `innovation-skills` | solo rinvio testuale | `d0cdd5697e117f114fdb873b56ef68304e94f32c` | 2 citate |
+| `intellectual-property-skills` | solo rinvio testuale | `0f03964c15d0375a486e42c5e334d5c39bc48200` | 2 citate |
 
 Ruolo «solo rinvio testuale»: le skill citate possono comparire soltanto in `referrals` (o come alternative testuali), mai come passo. Per aggiornare lo snapshot vedi il README del repo («Aggiornare lo snapshot»).
 
@@ -326,9 +326,9 @@ Lo snapshot (commit e nomi delle skill) e le sovrapposizioni sono verificati da 
       "skills": ["risk-assessment", "risk-context-designer", "risk-identification", "risk-monitoring-reviewer", "risk-treatment-planner"]},
     "internationalization-skills": {"role": "referral", "commit": "51fd37f967a9c32ebf8e308eb3727698607dce6f",
       "skills": ["export-compliance-navigator", "export-plan-designer", "export-readiness-assessor", "market-entry-strategist"]},
-    "innovation-skills": {"role": "referral", "commit": "c9ca96ece3f3fe6da9b5f399d1455ff9d452ef5e",
+    "innovation-skills": {"role": "referral", "commit": "d0cdd5697e117f114fdb873b56ef68304e94f32c",
       "skills": ["innovation-needs-assessor", "innovation-technology-readiness"]},
-    "intellectual-property-skills": {"role": "referral", "commit": "59be3af9a5bb13fd6719d387af97ebca62f8ef9e",
+    "intellectual-property-skills": {"role": "referral", "commit": "0f03964c15d0375a486e42c5e334d5c39bc48200",
       "skills": ["ip-asset-inventory", "ip-protection-strategist"]}
   },
   "skills": {
