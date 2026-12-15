@@ -3,7 +3,7 @@
   "orchestrator": "funding-orchestrator",
   "request_summary": "Una srl di Roma con 12 dipendenti cerca una misura nazionale o regionale per finanziare un investimento in digitalizzazione da circa 120 mila euro e vuole arrivare alla domanda.",
   "outcome": "PARZIALE",
-  "outcome_reason": "Ricerca, classificazione e verifica preliminare di ammissibilità si possono avviare con i dati dichiarati; screening degli aiuti di Stato, progetto e domanda attendono gli aiuti già ricevuti.",
+  "outcome_reason": "Ricerca, classificazione, verifica preliminare di ammissibilità, progetto, pianificazione e bozza si possono avviare in ordine con i dati dichiarati; lo screening degli aiuti di Stato, consigliato prima di progetto e domanda ma non bloccante, attende gli aiuti già ricevuti.",
   "steps": [
     {
       "id": "S1",
@@ -88,7 +88,7 @@
       "order": 4,
       "repo": "eu-funding-skills",
       "skill": "eu-funding-state-aid-checker",
-      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening precede progetto e domanda, anche per una misura nazionale o regionale.",
+      "reason": "Regime di aiuto, de minimis e cumulo condizionano intensità e spese: lo screening è consigliato prima di progetto e domanda, anche per una misura nazionale o regionale, ma non è un cancello.",
       "ready": false,
       "prerequisites": [
         {
@@ -120,8 +120,8 @@
       "order": 5,
       "repo": "business-funding-skills",
       "skill": "business-project-designer",
-      "reason": "Il progetto di digitalizzazione va disegnato sui requisiti effettivi della misura, dopo i due cancelli di ammissibilità e aiuti di Stato.",
-      "ready": false,
+      "reason": "Il progetto di digitalizzazione va disegnato sui requisiti effettivi della misura, dopo il cancello di ammissibilità; lo screening degli aiuti di Stato, se svolto, lo precede.",
+      "ready": true,
       "prerequisites": [
         {
           "item": "Obiettivo e ambito dell'investimento (digitalizzazione)",
@@ -132,9 +132,8 @@
           "id": "obiettivo_investimento"
         }
       ],
-      "waits_for": [
-        "Q1"
-      ],
+      "waits_for": [],
+      "condition": "Si esegue se l'esito del passo S3 non evidenzia blocchi documentati.",
       "overlap": {
         "group": "OV-C1-project",
         "status": "PROPOSTA",
@@ -152,12 +151,10 @@
       "order": 6,
       "repo": "business-funding-skills",
       "skill": "business-application-planner",
-      "reason": "La pianificazione di documenti, canale e scadenze presuppone la misura, l'ammissibilità e il regime di aiuto: segue i due cancelli.",
-      "ready": false,
+      "reason": "La pianificazione di documenti, canale e scadenze presuppone la misura e l'ammissibilità: segue il cancello di ammissibilità e, se svolto, lo screening degli aiuti di Stato.",
+      "ready": true,
       "prerequisites": [],
-      "waits_for": [
-        "Q1"
-      ],
+      "waits_for": [],
       "condition": "Si pianifica sul formulario ufficiale vigente della misura confermata.",
       "overlap": {
         "group": "OV-C1-appplan",
@@ -177,11 +174,9 @@
       "repo": "business-funding-skills",
       "skill": "business-application-drafter",
       "reason": "La bozza della domanda si redige sul formulario della misura e sul progetto documentato, non prima.",
-      "ready": false,
+      "ready": true,
       "prerequisites": [],
-      "waits_for": [
-        "Q1"
-      ],
+      "waits_for": [],
       "condition": "Si redige solo sul formulario ufficiale vigente della misura confermata.",
       "overlap": {
         "group": "OV-C1-draft",
@@ -216,6 +211,14 @@
     {
       "step": "S1",
       "text": "Ricerca nel ramo nazionale e regionale come indicato dall'utente; i programmi UE sarebbero un secondo piano, solo su richiesta."
+    },
+    {
+      "step": "S5",
+      "text": "Lo screening degli aiuti di Stato (eu-funding-state-aid-checker, passo S4) è consigliato prima del progetto ma non pronto: il progetto può partire, e il regime di aiuto andrà riletto sulla scheda dello screening quando sarà disponibile."
+    },
+    {
+      "step": "S6",
+      "text": "Lo screening degli aiuti di Stato (eu-funding-state-aid-checker, passo S4) è consigliato prima della pianificazione della domanda ma non pronto: la pianificazione può partire senza attenderlo."
     }
   ]
 }

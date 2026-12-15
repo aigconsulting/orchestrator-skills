@@ -37,7 +37,7 @@ Regole attivate dalla mappa (`plan_rules` nel blocco `routing-data` del funding-
 
 ## Cancelli del ciclo di vita
 
-Prima di progetto e domanda il piano contiene (o dichiara come `DICHIARATO` con nota sulla fonte) la verifica di ammissibilità del ramo e lo screening degli aiuti di Stato: sono prerequisiti obbligatori nella mappa. Un cancello con stato `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`, o non pronto, rende non pronti i passi che lo richiedono (`ready` false, con domanda in `waits_for`). Il piano non riporta l'esito dei cancelli.
+Prima di progetto e domanda il piano contiene (o dichiara come `DICHIARATO` con nota sulla fonte) la verifica di ammissibilità del ramo: è il prerequisito obbligatorio (cancello) nella mappa. Lo screening degli aiuti di Stato (`eu-funding-skills/eu-funding-state-aid-checker`) è consigliato (`recommends`) prima di progetto, pianificazione della domanda e bozza UE, non obbligatorio: se manca il passo non è rifiutato, se è nel piano li precede, e il piano non lo dichiara `NON_APPLICABILE` per inferenza. Un cancello con stato `MANCANTE`, `DA_CONFERMARE`, `NON_VERIFICABILE`, `CONFLITTO_FONTI` o `IPOTESI`, o non pronto, rende non pronti i passi che lo richiedono (`ready` false, con domanda in `waits_for`). Il piano non riporta l'esito dei cancelli.
 
 ## Un piano per ramo
 
