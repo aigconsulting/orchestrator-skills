@@ -31,7 +31,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/risk-management-skills
-          ref: 3aed8c7df9c0364946753d555c30c5eb93281ff6
+          ref: b193de80389d10d5246fa27a1d43187e17d870f4
           path: .snapshot/risk-management-skills
       - name: Checkout venture-capital-skills (snapshot)
         uses: actions/checkout@v4
