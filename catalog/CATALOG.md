@@ -8,7 +8,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `ai-act-skills` | skills | 16 | `d88573dc823c` | - | `cybersecurity-orchestrator`, `finance-orchestrator`, `funding-orchestrator` |
 | `business-funding-skills` | skills | 20 | `ba366486305b` | `funding-orchestrator` | `finance-orchestrator` |
 | `cybersecurity-skills` | skills | 3 | `1bd2b85a4005` | `cybersecurity-orchestrator` | - |
-| `design-italia-skills` | skills | 16 | `01ecb4c97b8a` | - | - |
+| `design-italia-skills` | skills | 16 | `b9483038c6a1` | - | - |
 | `digital-transformation-skills` | skills | 5 | `f11764b173d9` | - | - |
 | `eu-funding-skills` | skills | 43 | `21993586f681` | `funding-orchestrator` | `finance-orchestrator` |
 | `financial-analysis-skills` | skills | 5 | `698f37215622` | `finance-orchestrator` | - |
