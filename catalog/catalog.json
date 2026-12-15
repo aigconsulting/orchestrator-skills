@@ -168,7 +168,7 @@
       "skills_path": "."
     },
     {
-      "main": "61a3d3265e2d5287583068c9fdef1bc68240d4e8",
+      "main": "d978d22e20ded93f36cf91e24c11b73f34735174",
       "orchestrators": {
         "referral": [
           "finance-orchestrator"

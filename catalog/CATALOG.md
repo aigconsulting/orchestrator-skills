@@ -10,7 +10,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `cybersecurity-skills` | skills | 3 | `1bd2b85a4005` | `cybersecurity-orchestrator` | - |
 | `design-italia-skills` | skills | 16 | `01ecb4c97b8a` | - | - |
 | `digital-transformation-skills` | skills | 5 | `f11764b173d9` | - | - |
-| `eu-funding-skills` | skills | 43 | `61a3d3265e2d` | `funding-orchestrator` | `finance-orchestrator` |
+| `eu-funding-skills` | skills | 43 | `d978d22e20de` | `funding-orchestrator` | `finance-orchestrator` |
 | `financial-analysis-skills` | skills | 5 | `698f37215622` | `finance-orchestrator` | - |
 | `innovation-skills` | skills | 5 | `c9ca96ece3f3` | - | `funding-orchestrator` |
 | `intellectual-property-skills` | skills | 5 | `59be3af9a5bb` | - | `finance-orchestrator`, `funding-orchestrator` |
