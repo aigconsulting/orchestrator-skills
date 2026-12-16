@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
   "orchestrator": "cybersecurity-orchestrator",
-  "request_summary": "«Abbiamo già la scheda di ambito della nostra azienda di logistica. Vogliamo organizzare le evidenze sulle misure di sicurezza, fare l'analisi dei rischi e capire se ci sono contributi per gli interventi. Dicci anche se le misure sono adeguate e fai una scansione delle vulnerabilità.»",
+  "request_summary": "«Abbiamo già la scheda di ambito della nostra azienda di logistica. Vogliamo organizzare le evidenze sulle misure di sicurezza per tutta l'azienda, fare l'analisi dei rischi e capire se ci sono contributi per gli interventi. Dicci anche se le misure sono adeguate e fai una scansione delle vulnerabilità.»",
   "outcome": "PARZIALE",
   "outcome_reason": "Il passo delle misure è pronto; l'analisi dei rischi e i contributi sono rinvii, il giudizio di adeguatezza è rifiutato e la scansione delle vulnerabilità non è coperta.",
   "steps": [
@@ -43,7 +43,7 @@
   "referrals": [
     {
       "repo": "risk-management-skills",
-      "skill": "risk-identification",
+      "skill": null,
       "note": "L'analisi dei rischi (contesto, identificazione, valutazione, trattamento) è di quel repo: rinvio solo testuale; la scheda delle misure ne registra soltanto le evidenze."
     },
     {

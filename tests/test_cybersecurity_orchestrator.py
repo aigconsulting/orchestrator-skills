@@ -1002,6 +1002,29 @@ class BlindEval20261216(Rule):
         d = copy.deepcopy(DATA); del d["plan_rules"]["named_repo_needs_referral"]
         self.assertValid(bad, d)
 
+    def test_t10_internal_consistency(self):
+        # tema 10: rinvio ai rischi con skill null nell'esempio delle misure; incidente ipotizzato; richiesta di soli esiti
+        mis = self.example("example-plan-misure.json")
+        self.assertTrue(any(r["repo"] == "risk-management-skills" and r["skill"] is None for r in mis["referrals"]))
+        self.assertIn("per tutta l'azienda", mis["request_summary"])
+        self.assertIn("Incidente ipotizzato", self.SKILL)
+        self.assertIn("Anche una richiesta di soli esiti", self.SKILL)
+        # incidente ipotizzato: passo presente, IPOTESI, non pronto (ammesso); pronto con IPOTESI (rifiutato)
+        s2 = step("S2", 2, INC, False, [incident_fact("IPOTESI"), scope_card()], ["Q1"])
+        s1 = step("S1", 1, SCOPE, False, scope_facts("MANCANTE", "DICHIARATO", "DICHIARATO"), ["Q1"])
+        ok = plan([s1, s2], "BLOCCATO_DA_DATI", "Manca lo Stato membro e l'incidente è solo ipotizzato.",
+                  [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?")],
+                  notes=[{"step": "S2", "text": "L'incidente è solo ipotizzato dall'utente («forse»): sarà chiesto al giro successivo. Dati personali non dichiarati: li registra la skill."}])
+        s2b = copy.deepcopy(s2); s2b["waits_for"] = ["Q1", "Q2"]
+        ok2 = copy.deepcopy(ok); ok2["steps"][1] = s2b
+        ok2["questions"].append(q("Q2", "incidente_dichiarato", "Si è verificato un incidente da gestire?"))
+        self.assertValid(ok2)
+        bad = copy.deepcopy(ok2); bad["steps"][1]["ready"] = True; bad["steps"][1]["waits_for"] = []
+        self.assertRejected(bad, "IPOTESI")
+        # il link ai casi di prova esiste nel repo (era rotto solo nella copia cieca)
+        self.assertTrue((REFS / "test-cases.md").is_file())
+        self.assertIn("](references/test-cases.md)", self.SKILL)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
