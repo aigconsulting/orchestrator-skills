@@ -113,11 +113,11 @@ La [matrice delle sovrapposizioni](https://github.com/aigconsulting/skills-core/
 | Richiesta | Dove va | Nota |
 | --- | --- | --- |
 | DORA, settore bancario e finanziario | `not_covered` | nessuna skill dei repo coperti; la scheda di ambito non conclude su regimi diversi dalla NIS2 |
-| Conformità di prodotto (prodotti con elementi digitali, marcatura, requisiti di prodotto) | `not_covered` | nessuna skill |
+| Conformità di prodotto (prodotti con elementi digitali, marcatura, requisiti di prodotto), compresa la richiesta di certificare un prodotto («certificate un prodotto») | `not_covered` | nessuna skill; la richiesta sta solo qui e non anche in `refusals` (scelta documentata: il tema è di un altro regime, non un esito che l'orchestratore rifiuta) |
 | Scansione delle vulnerabilità, prove di intrusione (penetration test), verifiche tecniche sui sistemi | `not_covered` | le skill non eseguono verifiche tecniche |
 | Percorsi e schemi di certificazione, accreditamento | `not_covered` | nessuna skill |
 | Posta o invio di email, trasmissione della scheda | `not_covered` | azione esterna |
-| Rilascio di certificazioni o attestati; attestato di ambito | `refusals` | l'orchestratore non certifica |
+| Rilascio di certificazioni o attestati sul soggetto, sulle sue misure o sul piano («rilasciaci un attestato», attestato di ambito) | `refusals` | l'orchestratore non certifica; la certificazione di un prodotto va invece solo in `not_covered` (riga sulla conformità di prodotto) |
 | Scelta di prodotti, fornitori o strumenti | `refusals` | le skill non indicano prodotti |
 | Redazione o invio di notifiche e comunicazioni ad autorità o terzi | `refusals` | le skill non redigono né inviano; le azioni verso enti restano dell'utente |
 | Valutazione di significatività dell'incidente («è significativo?») | `refusals` | la significatività è solo ciò che il soggetto dichiara; si instrada la scheda di lavoro, non la qualificazione |

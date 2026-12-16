@@ -928,6 +928,15 @@ class BlindEval20261216(Rule):
         # che la data non diventi un prerequisito né venga convertita è regola del solo testo (Limiti di SKILL.md)
         self.assertIn("mai prerequisito", tpl)
 
+    def test_t7_product_certification_in_one_place(self):
+        # tema 7: «certificate un prodotto» solo in not_covered; l'attestato sul soggetto in refusals
+        self.assertIn("compresa la richiesta di certificare un prodotto («certificate un prodotto») | `not_covered`", self.MAP)
+        ex = self.example("example-plan-fuori-dominio.json")
+        self.assertTrue(any("prodotto" in n["topic"] for n in ex["not_covered"]))
+        self.assertFalse(any("certific" in r["request"].lower() for r in ex["refusals"]))
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 10 |"))
+        self.assertIn("solo la scelta di un prodotto", row)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
