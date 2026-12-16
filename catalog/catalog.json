@@ -103,7 +103,7 @@
       "skills_path": "."
     },
     {
-      "main": "bfb5b8c1134cc3996bdbb7dc9c39dbe4d943fbf3",
+      "main": "dcf7ffbbce81f92f67aeac4ce66ef93dcb4782bc",
       "orchestrators": {
         "referral": [],
         "steps": [
@@ -112,8 +112,11 @@
       },
       "repo": "cybersecurity-skills",
       "role": "skills",
-      "skill_count": 3,
+      "skill_count": 6,
       "skills": [
+        "architecture-assessment",
+        "compliance-assessment",
+        "cyber-risk-assessment",
         "nis2-incident-notification",
         "nis2-scope-classifier",
         "nis2-security-measures"
@@ -248,6 +251,20 @@
       "skills_path": "."
     },
     {
+      "main": "38a14067374acfb245a513dc0b3f52590a562411",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "gap-analysis-skills",
+      "role": "skills",
+      "skill_count": 1,
+      "skills": [
+        "gap-analysis"
+      ],
+      "skills_path": "."
+    },
+    {
       "main": "d0cdd5697e117f114fdb873b56ef68304e94f32c",
       "orchestrators": {
         "referral": [
@@ -332,6 +349,20 @@
       "skills_path": "."
     },
     {
+      "main": "ed8b0b0b65a661fd7ac84680df5276723bd5e842",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "italian-institutional-editor-skills",
+      "role": "skills",
+      "skill_count": 1,
+      "skills": [
+        "italian-institutional-editor"
+      ],
+      "skills_path": "."
+    },
+    {
       "main": null,
       "orchestrators": {
         "referral": [],
@@ -344,6 +375,34 @@
         "cybersecurity-orchestrator",
         "finance-orchestrator",
         "funding-orchestrator"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "4213a806e6b1b361e239a5e506affa44163e91a2",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "remediation-planning-skills",
+      "role": "skills",
+      "skill_count": 1,
+      "skills": [
+        "remediation-planning"
+      ],
+      "skills_path": "."
+    },
+    {
+      "main": "d71a753ebc8aad5bd0a4d8362a9047937465a658",
+      "orchestrators": {
+        "referral": [],
+        "steps": []
+      },
+      "repo": "report-generation-skills",
+      "role": "skills",
+      "skill_count": 1,
+      "skills": [
+        "report-generation"
       ],
       "skills_path": "."
     },

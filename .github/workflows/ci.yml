@@ -73,7 +73,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           repository: aigconsulting/cybersecurity-skills
-          ref: bfb5b8c1134cc3996bdbb7dc9c39dbe4d943fbf3
+          ref: dcf7ffbbce81f92f67aeac4ce66ef93dcb4782bc
           path: .snapshot/cybersecurity-skills
       - name: Checkout GDPR-skills (snapshot)
         uses: actions/checkout@v4
