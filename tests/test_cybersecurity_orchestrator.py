@@ -188,11 +188,17 @@ class MapAndExamples(Rule):
         for s in METHOD:
             self.assertTrue(any(f"`{vrp.ref(*s)}`" in r for r in rows[10:]), s)
         self.assertIn("Atteso", text)
-        self.assertIn("non ancora eseguiti con un agente isolato", text)
+        self.assertIn("eseguiti una volta con agente isolato, in una prova cieca del 2026-12-16", text)
         results = (REFS / "eval-results.md").read_text(encoding="utf-8")
         for needle in ("2026-12-11", "8 PASS", "scheda di ambito", "Limiti", "non sono stati eseguiti"):
             self.assertIn(needle, results, needle)
         self.assertIn("8 scenari", (ROOT / "README.md").read_text(encoding="utf-8"))
+        # prova cieca sui casi della tabella: nuova sezione, la precedente resta
+        self.assertIn("# Prova cieca sui casi della tabella (2026-12-16)", results)
+        self.assertLess(results.index("2026-12-11"), results.index("# Prova cieca sui casi della tabella (2026-12-16)"))
+        for needle in ("10/14", "12/14", "Temi e correzioni", "da confermare"):
+            self.assertIn(needle, results, needle)
+        self.assertIn("prova cieca sui 14 casi di prova del 2026-12-16", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 def method_step(sid, order, skill, ready=True, perimeter_status="DICHIARATO", waits=None):
