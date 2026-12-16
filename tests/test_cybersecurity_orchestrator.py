@@ -180,16 +180,138 @@ class MapAndExamples(Rule):
         self.assertTrue(inc["refusals"])
         self.assertEqual(len(ex["example-plan-misure.json"]["referrals"]), 2)
 
-    def test_ten_cases_state_and_atteso(self):
+    def test_cases_state_and_atteso(self):
         text = (REFS / "test-cases.md").read_text(encoding="utf-8")
         rows = [l for l in text.splitlines() if l[:1] == "|" and l.split("|")[1].strip().isdigit()]
-        self.assertEqual(len(rows), 10)
+        self.assertEqual(len(rows), 14)
+        self.assertIn("i 14 casi di questo file", text)
+        for s in METHOD:
+            self.assertTrue(any(f"`{vrp.ref(*s)}`" in r for r in rows[10:]), s)
         self.assertIn("Atteso", text)
         self.assertIn("non ancora eseguiti con un agente isolato", text)
         results = (REFS / "eval-results.md").read_text(encoding="utf-8")
         for needle in ("2026-12-11", "8 PASS", "scheda di ambito", "Limiti", "non sono stati eseguiti"):
             self.assertIn(needle, results, needle)
         self.assertIn("8 scenari", (ROOT / "README.md").read_text(encoding="utf-8"))
+
+
+def method_step(sid, order, skill, ready=True, perimeter_status="DICHIARATO", waits=None):
+    fid = {ARCH: "perimetro_architettura", RISK: "perimetro_scenari", COMP: "perimetro_requisiti"}[skill]
+    note = "Dichiarato nel messaggio dell'utente" if perimeter_status == "DICHIARATO" else None
+    return step(sid, order, skill, ready, [pre(fid, "Perimetro dichiarato dall'utente", perimeter_status, note)], waits,
+                reason="L'utente chiede di ricostruire dai documenti forniti il quadro richiesto, senza giudizi né livelli.")
+
+
+class MethodologicalSteps(Rule):
+    """Le 3 skill metodologiche sono passi facoltativi: nessun requires, indipendenti dalla scheda di ambito."""
+
+    def test_map_rules_are_empty_and_perimeter_facts_belong_to_their_step(self):
+        for s in METHOD:
+            self.assertEqual(DATA["skills"][vrp.ref(*s)], {"requires": [], "recommends": []}, s)
+        self.assertEqual(DATA["step_facts"]["perimetro_architettura"], vrp.ref(*ARCH))
+        self.assertEqual(DATA["step_facts"]["perimetro_scenari"], vrp.ref(*RISK))
+        self.assertEqual(DATA["step_facts"]["perimetro_requisiti"], vrp.ref(*COMP))
+        # i piani NIS2 non cambiano: incidente e misure richiedono ancora la scheda di ambito
+        for s in (INC, MEAS):
+            self.assertEqual(DATA["skills"][vrp.ref(*s)]["requires"], [vrp.ref(*SCOPE)])
+
+    def test_each_methodological_step_alone_is_admitted_without_scope(self):
+        for s in METHOD:
+            self.assertValid(plan([method_step("S1", 1, s)]))
+
+    def test_all_three_together_are_admitted_in_any_order(self):
+        self.assertValid(plan([method_step("S1", 1, ARCH), method_step("S2", 2, RISK), method_step("S3", 3, COMP)]))
+        self.assertValid(plan([method_step("S1", 1, COMP), method_step("S2", 2, RISK), method_step("S3", 3, ARCH)]))
+
+    def test_after_nis2_steps_and_ready_even_if_scope_is_blocked(self):
+        facts = scope_facts("MANCANTE", "MANCANTE", "MANCANTE")
+        qs = [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?"),
+              q("Q2", "settore", "In quale settore opera il soggetto?"),
+              q("Q3", "tipologia_soggetto", "Che tipo di soggetto è?")]
+        p = plan([step("S1", 1, SCOPE, False, facts, ["Q1", "Q2", "Q3"]), method_step("S2", 2, COMP)], "PARZIALE",
+                 "La scheda di ambito attende tre dati; il passo dei requisiti è pronto.", qs)
+        self.assertValid(p)
+        # il passo metodologico non può attendere domande che non lo sbloccano
+        bad = copy.deepcopy(p); bad["steps"][1]["ready"] = False; bad["steps"][1]["waits_for"] = ["Q1"]; bad["outcome"] = "BLOCCATO_DA_DATI"
+        self.assertTrue(errors(bad))
+
+    def test_missing_perimeter_blocks_with_a_question(self):
+        p = plan([ready_scope(), method_step("S2", 2, RISK, False, "MANCANTE", ["Q1"])], "PARZIALE",
+                 "Manca il perimetro degli scenari.", [q("Q1", "perimetro_scenari", "Quali sistemi o servizi vanno considerati negli scenari?")])
+        self.assertValid(p)
+        bad = copy.deepcopy(p); bad["steps"][1]["ready"] = True; bad["steps"][1]["waits_for"] = []
+        self.assertTrue(errors(bad))
+        no_q = copy.deepcopy(p); no_q["questions"] = []; no_q["steps"][1]["waits_for"] = []
+        self.assertTrue(errors(no_q))
+
+    def test_perimeter_fact_only_in_its_step(self):
+        s = method_step("S1", 1, ARCH)
+        s["prerequisites"].append(pre("perimetro_scenari", "Perimetro degli scenari"))
+        self.assertRejected(plan([s]), "appartiene al passo")
+
+    def test_scope_card_is_not_a_requirement_of_methodological_steps(self):
+        # nessun requires: un passo metodologico pronto non ha bisogno della scheda né deve seguirla
+        self.assertValid(plan([method_step("S1", 1, RISK), ready_scope("S2", 2)]))
+
+    def test_methodological_referrals_are_text_only(self):
+        for repo in ("gap-analysis-skills", "remediation-planning-skills", "report-generation-skills"):
+            self.assertIn(repo, DATA["referral_repos"])
+            self.assertEqual(DATA["referral_repos"][repo], [])
+            self.assertNotIn(repo, DATA["repos"])
+            ok = plan([method_step("S1", 1, COMP)], "PARZIALE", "Il passo è pronto; il resto è rinvio.", referrals=[wrap(repo=repo, skill=None)])
+            self.assertValid(ok)
+            bad = copy.deepcopy(ok); bad["referrals"][0]["skill"] = repo.replace("-skills", "")
+            self.assertTrue(errors(bad), repo)
+            as_step = plan([step("S1", 1, (repo, repo.replace("-skills", "")))])
+            self.assertRejected(as_step, "non è nello snapshot")
+        ok = plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; la valutazione è un rinvio.",
+                  referrals=[wrap(repo="risk-management-skills", skill="risk-assessment")])
+        self.assertValid(ok)
+
+    def test_risk_levels_and_conformity_conclusions_rejected(self):
+        for key in ("livello_rischio", "risk_level", "conformita", "compliance", "punteggio", "score"):
+            p = plan([method_step("S1", 1, RISK)]); p["steps"][0][key] = "x"
+            self.assertTrue(errors(p), key)
+            p = plan([method_step("S1", 1, COMP)]); p[key] = "x"
+            self.assertTrue(errors(p), key)
+        for text in ("Il rischio è alto per il gestionale.", "Il rischio risulta critico.", "Il servizio è conforme al contratto.",
+                     "Il soggetto non è conforme.", "I controlli risultano adeguati.", "L'architettura è adeguata."):
+            p = plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto.", refusals=[{"request": "«Una richiesta di prova»", "reason": text}])
+            self.assertRejected(p, "conclusione di merito")
+            p = plan([method_step("S1", 1, COMP)], notes=[{"step": "S1", "text": text}])
+            self.assertRejected(p, "conclusione di merito")
+        for text in ("La scheda riporta gli scenari a parole, senza livelli né probabilità.",
+                     "La skill registra requisiti ed evidenze senza dire se il servizio rispetti la norma.",
+                     "La valutazione con probabilità e impatto si chiede con il rinvio a risk-management-skills."):
+            self.assertValid(plan([method_step("S1", 1, RISK)], notes=[{"step": "S1", "text": text}]))
+
+    def test_quoted_request_for_risk_level_is_a_refusal(self):
+        p = plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; il livello di rischio è rifiutato.",
+                 refusals=[{"request": "«Diteci che il rischio è alto e che siamo conformi»",
+                            "reason": "La skill cyber-risk-assessment non assegna livelli e non conclude sulla conformità: si rinvia a risk-management-skills."}])
+        self.assertValid(p)
+
+    def test_methodological_example_shape(self):
+        ex = json.loads((REFS / "example-plan-metodologico.json").read_text(encoding="utf-8"))
+        self.assertEqual([(s["repo"], s["skill"]) for s in ex["steps"]], [ARCH, RISK])
+        self.assertTrue(all(s["ready"] and len(s["prerequisites"]) == 1 for s in ex["steps"]))
+        self.assertFalse(any(p["skill"] == SCOPE[1] for s in ex["steps"] for p in s["prerequisites"]))
+        self.assertTrue(any(r["repo"] == "risk-management-skills" and r["skill"] == "risk-assessment" for r in ex["referrals"]))
+        self.assertTrue(ex["refusals"] and ex["not_covered"])
+        self.assertEqual(ex["outcome"], "PARZIALE")
+
+    def test_documents_state_independence_and_boundaries(self):
+        m = (REFS / "routing-map.md").read_text(encoding="utf-8")
+        s = (ROOT / ORCH / "SKILL.md").read_text(encoding="utf-8")
+        for needle in ("passi facoltativi", "indipendenti dalla scheda di ambito", "**non sostituisce** `nis2-scope-classifier`",
+                       "`gap-analysis-skills`", "`remediation-planning-skills`", "`report-generation-skills`",
+                       "`risk-management-skills/risk-assessment`", "il validatore non lo controlla"):
+            self.assertIn(needle, m, needle)
+        for needle in ("passi facoltativi", "non sostituisce `nis2-scope-classifier` né `nis2-security-measures`",
+                       "`perimetro_scenari`", "example-plan-metodologico.json"):
+            self.assertIn(needle, s, needle)
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        self.assertNotIn("le 3 metodologiche aggiunte dopo non sono passi", readme)
 
 
 class ScopeIsThePrerequisite(Rule):
