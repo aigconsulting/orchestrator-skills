@@ -22,7 +22,7 @@ Un orchestratore NON svolge l'analisi di merito, NON duplica le regole delle ski
   references/routing-map.md     tabelle leggibili + blocco JSON `routing-data` (snapshot, ordine, sovrapposizioni)
   references/plan-template.md   modello del piano
   references/example-plan*.json esempi validi (validati in CI)
-  references/test-cases.md      10 scenari con «Atteso»
+  references/test-cases.md      almeno 10 scenari con «Atteso»
 scripts/                        strumenti condivisi da tutti gli orchestratori
 tests/                          test del validatore, del catalogo e dello snapshot
 ```
@@ -95,4 +95,4 @@ Regole facoltative, attivate dalla mappa dell'orchestratore e verificate solo pe
 - Lo snapshot è una fotografia: non si aggiorna da solo e non vede le modifiche alle skill dopo lo SHA fissato (lo si verifica con `check_snapshot.py` e la CI).
 - La matrice delle sovrapposizioni è una bozza non approvata, ricavata da nomi e descrizioni: le scelte sono proposte da confermare.
 - I rinvii a repo fuori dallo snapshot sono testo libero: il validatore non ne verifica l'esistenza.
-- I casi di prova dei tre orchestratori (dieci ciascuno, quattordici per cybersecurity-orchestrator con i passi metodologici) non sono stati eseguiti con un agente isolato; per finance-orchestrator e funding-orchestrator sono state fatte due prove da otto scenari, per cybersecurity-orchestrator una, precedente ai passi metodologici (indicative: una sola esecuzione per scenario, un solo modello; le regole nate dalle prove non sono state riprovate), vedi `references/eval-results.md` di ciascuno.
+- I casi di prova dei tre orchestratori (dieci per finance-orchestrator e funding-orchestrator, quattordici per cybersecurity-orchestrator con i passi metodologici) non sono stati eseguiti con un agente isolato; per finance-orchestrator e funding-orchestrator sono state fatte due prove da otto scenari, per cybersecurity-orchestrator una, precedente ai passi metodologici (indicative: una sola esecuzione per scenario, un solo modello; le regole nate dalle prove non sono state riprovate), vedi `references/eval-results.md` di ciascuno.

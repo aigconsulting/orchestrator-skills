@@ -24,7 +24,7 @@ class Catalog(unittest.TestCase):
     def test_readme_matches_directories(self):
         self.assertEqual(cs.check_readme([f.parent.name for f in cs.orchestrators()]), [])
 
-    def test_every_orchestrator_has_its_files_and_ten_cases(self):
+    def test_every_orchestrator_has_its_files_and_at_least_ten_cases(self):
         for name in vrp.discover_orchestrators():
             refs = ROOT / name / "references"
             for f in cs.REQUIRED_FILES:
@@ -32,7 +32,7 @@ class Catalog(unittest.TestCase):
             self.assertTrue(list(refs.glob("example-plan*.json")), name)
             text = (refs / "test-cases.md").read_text(encoding="utf-8")
             rows = [l for l in text.splitlines() if l[:1] == "|" and l.split("|")[1].strip().isdigit()]
-            self.assertEqual(len(rows), 10, name)
+            self.assertGreaterEqual(len(rows), 10, name)  # almeno dieci (cybersecurity-orchestrator ne ha 14)
             self.assertIn("Atteso", text)
             self.assertTrue("non ancora eseguiti con un agente isolato" in text or "eseguiti una volta con agente isolato" in text, name)
 
