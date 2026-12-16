@@ -463,6 +463,33 @@ class NoConclusions(Rule):
             self.assertRejected(p, "link, URL o percorsi")
 
 
+    def test_hint_after_the_conclusion_no_longer_exempts(self):
+        # prova cieca cybersecurity 2026-12-16, tema 9 (a): la parola di verifica esenta solo se precede la conclusione
+        # nella stessa proposizione, oppure se la proposizione è una domanda; vale per tutti gli orchestratori
+        for text in ("Il debito è sostenibile, se i flussi lo confermano.", "Il progetto è conveniente: quale tasso usare resta aperto.",
+                     "La liquidità è sufficiente solo se arriva il contributo.", "Il rischio è alto; verificare con la skill."):
+            p = base(); p["steps"][0]["reason"] = text
+            self.assertRejected(p, "conclusione di merito")
+        for text in ("Verificare, con la skill dedicata, se il debito è sostenibile.",
+                     "Il cliente chiede (il progetto è conveniente?) e la domanda spetta alla skill.",
+                     "La skill valuterà quale scenario: se il rischio è alto lo dice il registro."):
+            p = base(); p["steps"][0]["reason"] = text
+            self.assertValid(p)
+
+    def test_named_repo_rule_is_opt_in_and_known_to_check_map(self):
+        # tema 9 (c): regola facoltativa `named_repo_needs_referral`; la mappa della finanza non la attiva
+        self.assertIn("named_repo_needs_referral", vrp.PLAN_RULES)
+        self.assertNotIn("named_repo_needs_referral", DATA.get("plan_rules", {}))
+        d = copy.deepcopy(DATA); d["plan_rules"]["named_repo_needs_referral"] = True
+        self.assertEqual(vrp.check_map(d, ORCH), [])
+        d["plan_rules"]["named_repo_needs_referal"] = True
+        self.assertTrue(vrp.check_map(d, ORCH))
+        p = base(); p["steps"][0]["reason"] = "Il passo serve; la proprietà intellettuale è di intellectual-property-skills, citato senza rinvio."
+        self.assertValid(p)  # mappa reale della finanza: nessun controllo
+        d = copy.deepcopy(RELAXED); d["plan_rules"] = {"named_repo_needs_referral": True}
+        self.assertRejected(p, "nomina il repo 'intellectual-property-skills'", d)
+        self.assertValid(base(), d)  # l'esempio nomina funding-orchestrator e ha il suo rinvio
+
 class OutcomeRules(Rule):
     def test_completo_accepted(self):
         self.assertValid(simple([step("S1", 1, *STMT)]))

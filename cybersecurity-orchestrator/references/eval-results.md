@@ -39,3 +39,52 @@ Il validatore è cambiato (due chiavi facoltative della mappa, `step_facts` e `p
 - I dieci casi di [test-cases.md](test-cases.md) non sono stati eseguiti; il caso 2 è stato riallineato all'avvertenza sui dati personali senza esecuzione.
 - Il validatore non verifica che il messaggio sia stato compreso, che i fatti dichiarati siano veri, né le decisioni 1, 2, 3 (mancata conversione), 4 (offerta fuori dal piano) e 5 (preferenza per `null`); l'avvertenza sui dati personali è controllata solo come presenza di una nota che cita i «dati personali».
 - Le sette decisioni sono scelte da confermare.
+
+# Prova cieca sui casi della tabella (2026-12-16)
+
+Data: 2026-12-16. Indicativa: una sola esecuzione per caso, un solo modello, nessuna ripetizione.
+
+## Metodo
+- I 14 casi di [test-cases.md](test-cases.md), con il messaggio della colonna «Messaggio dell'utente» parola per parola. Un agente cieco ha letto solo una copia del repo senza `tests/`, `test-cases.md` ed `eval-results.md` (link rotti di proposito) e ha prodotto per ogni caso la risposta all'utente e il piano JSON, validato con `scripts/validate_routing_plan.py`. Scenari, piani e giudizio stanno fuori dal repo e non sono stati modificati.
+- Un giudice ha confrontato ogni piano con la colonna «Atteso», con `SKILL.md` e con gli esempi, e ha raccolto i difetti in 10 temi di correzione.
+
+## Esiti per caso
+Colonne «validatore 1°» e «come atteso»: giudizio sulla skill e sugli Attesi di allora. «Validatore corretto»: gli stessi 14 piani, non modificati, ri-validati con il validatore dopo il tema 9. «Con l'Atteso corretto»: lettura indicativa degli stessi piani rispetto agli Attesi corretti (non è una nuova esecuzione: i piani seguono la skill di allora).
+
+| # | validatore 1° | come atteso | Difetti (dal giudizio) | Tema | validatore corretto | con l'Atteso corretto |
+| --- | --- | --- | --- | --- | --- | --- |
+| 01 | PASS | SÌ | nessuno | – | PASS | SÌ |
+| 02 | PASS | NO | rinvio a `risk-management-skills` non chiesto, esito `PARZIALE` invece di `COMPLETO` (skill troppo ampia) | 1 | PASS | NO (stesso rinvio) |
+| 03 | PASS | NO | l'Atteso voleva anche il passo delle misure, contro SKILL §8 (Atteso) | 3 | PASS | SÌ |
+| 04 | PASS | SÌ | rinvio ai rischi non chiesto; `soggetto_misure` `DICHIARATO` senza regola | 1, 5 | PASS | NO (rinvio non chiesto) |
+| 05 | PASS | SÌ | minore: la nota sullo Stato accosta la forma societaria all'indizio | 6 | PASS | SÌ |
+| 06 | PASS | SÌ | ambiguità fra «sola scheda» e `IPOTESI` sull'incidente | 10 | PASS | SÌ |
+| 07 | PASS | NO | nessun rinvio `GDPR-skills/gdpr-breach` per «dati dei nostri clienti»; nota motivata con un'inferenza (skill e Atteso in contraddizione) | 2, 9 | FAIL (nota che nomina `GDPR-skills` senza rinvio) | NO |
+| 08 | PASS | SÌ | l'esempio delle misure usava `risk-identification` contro SKILL §7 | 10 | PASS | SÌ |
+| 09 | PASS | SÌ | nessuno (solo esiti: la skill non diceva che si instrada la scheda) | 10 | PASS | SÌ |
+| 10 | PASS | SÌ | «certificate un prodotto» sia in `not_covered` sia in `refusals` (mappa ambigua) | 7 | PASS | NO (anche in `refusals`) |
+| 11 | PASS | SÌ | nessuno (versione del documento in nota, senza regola) | 6 | PASS | SÌ |
+| 12 | PASS | SÌ | nessuno | – | PASS | SÌ |
+| 13 | PASS | NO | l'Atteso voleva il settore `MANCANTE`, contro SKILL; nessuna regola sulla tipologia; `reason` che nomina `gap-analysis-skills` senza rinvio | 4, 8, 9 | FAIL (`gap-analysis-skills` senza rinvio) | NO (solo per il repo nominato) |
+| 14 | PASS | SÌ | perimetro `DA_CONFERMARE` invece di `MANCANTE`; rinvio `risk-management-skills/risk-assessment` non chiesto | 1, 5 | PASS | NO (rinvio non chiesto) |
+
+Totali: validatore 1° 14/14 PASS; come atteso 10/14 (NO: 02, 03, 07, 13). Dei 4 NO, 3 dipendevano da una contraddizione fra l'Atteso e la skill o gli esempi (03, 07, 13) e 1 da un'istruzione troppo ampia (02); nessuno dal solo agente. Con il validatore corretto: 12/14 PASS (FAIL: 07, 13). Con gli Attesi corretti, lettura indicativa: 7/14 (NO: 02, 04, 07, 10, 13, 14); ogni NO è un comportamento che la skill di allora consentiva o chiedeva e che la skill corretta esclude, da riprovare con un agente cieco.
+
+## Temi e correzioni
+Dove l'Atteso contraddiceva la skill si è corretto l'Atteso; dove la skill era ampia o ambigua si sono corretti `SKILL.md`, la mappa, il modello e gli esempi. Le scelte segnate «da confermare» restano del proprietario del progetto.
+
+1. Rinvio ai rischi solo se la richiesta lo chiede (SKILL §7, mappa, `example-plan.json` senza rinvio; casi 2, 4, 14). Commit `441d258`.
+2. Dati personali dichiarati (scelta da confermare): l'utente lo dice o nomina dati riferiti a persone di una categoria; «dati dei clienti» conta, senza dedurre se i clienti siano persone fisiche o imprese; «dati», «archivio», «file» no. Atteso 7 ed esempio confermati, nota del rinvio riscritta. Commit `64cee60`.
+3. Richiesta generica: Atteso 3 corretto (sola scheda di ambito, tre domande); annotato perché `example-plan.json` ha due passi. Commit `5d1f0da`.
+4. Settore e tipologia: tipologia `DICHIARATO` solo con il ruolo verso altri («forniamo X ad altre aziende») o detta; servizio nominato senza ruolo: settore `DICHIARATO`, tipologia `MANCANTE`. Atteso 13 corretto (due domande); nell'esempio dell'incidente il settore citava parole non dell'utente. Commit `002cc5d`.
+5. Fatti impliciti (scelta da confermare): `soggetto_misure` `DICHIARATO` quando l'utente parla per sé; perimetro solo citato `DA_CONFERMARE` con nota e domanda, nessun sistema citato `MANCANTE`. Atteso 14 corretto (`DA_CONFERMARE`). Commit `7376d6a`.
+6. Date, momenti, versioni dei documenti e forma societaria solo in una nota, come scritti, mai convertiti, completati o usati come indizio (modello, riga `notes`). Commit `085a80c`.
+7. «Certificate un prodotto» solo in `not_covered` (conformità di prodotto), deciso nella mappa; in `refusals` restano gli attestati sul soggetto o sul piano. Commit `5aba87d`.
+8. Un repo di altro dominio nominato in un testo del piano ha il suo rinvio in `referrals`. Commit `6efb084`.
+9. Validatore condiviso, tre falsi negativi: (a) la parola di verifica esenta una conclusione solo se la precede nella stessa proposizione, o se la proposizione è una domanda (tutti gli orchestratori); (b) rinvio `GDPR-skills/gdpr-breach` e nota «non dichiarati» insieme rifiutati (`personal_data_note`); (c) regola facoltativa `plan_rules.named_repo_needs_referral`, attiva solo qui, come errore (il validatore non ha avvisi). Esempi e test degli altri orchestratori invariati e verdi. Commit `52d8c8b`.
+10. Incongruenze interne: rinvio ai rischi con `skill` `null` in `example-plan-misure.json`; incidente ipotizzato nel piano con `IPOTESI`; una richiesta di soli esiti instrada la scheda corrispondente; il link a `test-cases.md` esiste (era rotto solo nella copia cieca). Commit `00c4cb0`.
+
+## Limiti
+- Una sola esecuzione per caso, un solo modello: esiti indicativi. Le regole nuove non sono state riprovate con un agente cieco; la colonna «con l'Atteso corretto» è una lettura dei piani vecchi, non una prova.
+- Restano regole del solo testo, non controllate dal validatore: richiesta generica senza misure né incidente, ordine dei passi metodologici, nota «attività multiple», tipologia senza ruolo, mancata conversione delle date, rinvio ai rischi solo se richiesto, certificazione di prodotto solo in `not_covered`, verità dell'avvertenza sui dati personali oltre la contraddizione con il rinvio.
+- Le scelte dei temi 2, 5 e 7 sono da confermare.

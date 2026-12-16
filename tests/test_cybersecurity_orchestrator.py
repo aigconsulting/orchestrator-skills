@@ -188,11 +188,17 @@ class MapAndExamples(Rule):
         for s in METHOD:
             self.assertTrue(any(f"`{vrp.ref(*s)}`" in r for r in rows[10:]), s)
         self.assertIn("Atteso", text)
-        self.assertIn("non ancora eseguiti con un agente isolato", text)
+        self.assertIn("eseguiti una volta con agente isolato, in una prova cieca del 2026-12-16", text)
         results = (REFS / "eval-results.md").read_text(encoding="utf-8")
         for needle in ("2026-12-11", "8 PASS", "scheda di ambito", "Limiti", "non sono stati eseguiti"):
             self.assertIn(needle, results, needle)
         self.assertIn("8 scenari", (ROOT / "README.md").read_text(encoding="utf-8"))
+        # prova cieca sui casi della tabella: nuova sezione, la precedente resta
+        self.assertIn("# Prova cieca sui casi della tabella (2026-12-16)", results)
+        self.assertLess(results.index("2026-12-11"), results.index("# Prova cieca sui casi della tabella (2026-12-16)"))
+        for needle in ("10/14", "12/14", "Temi e correzioni", "da confermare"):
+            self.assertIn(needle, results, needle)
+        self.assertIn("prova cieca sui 14 casi di prova del 2026-12-16", (ROOT / "README.md").read_text(encoding="utf-8"))
 
 
 def method_step(sid, order, skill, ready=True, perimeter_status="DICHIARATO", waits=None):
@@ -283,12 +289,16 @@ class MethodologicalSteps(Rule):
         for text in ("La scheda riporta gli scenari a parole, senza livelli né probabilità.",
                      "La skill registra requisiti ed evidenze senza dire se il servizio rispetti la norma.",
                      "La valutazione con probabilità e impatto si chiede con il rinvio a risk-management-skills."):
-            self.assertValid(plan([method_step("S1", 1, RISK)], notes=[{"step": "S1", "text": text}]))
+            # un repo di rinvio nominato in un testo ha il suo rinvio in referrals (tema 8 della prova cieca 2026-12-16)
+            self.assertValid(plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; la valutazione è un rinvio.",
+                                  referrals=[wrap(repo="risk-management-skills", skill="risk-assessment")],
+                                  notes=[{"step": "S1", "text": text}]))
 
     def test_quoted_request_for_risk_level_is_a_refusal(self):
         p = plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; il livello di rischio è rifiutato.",
                  refusals=[{"request": "«Diteci che il rischio è alto e che siamo conformi»",
-                            "reason": "La skill cyber-risk-assessment non assegna livelli e non conclude sulla conformità: si rinvia a risk-management-skills."}])
+                            "reason": "La skill cyber-risk-assessment non assegna livelli e non conclude sulla conformità: si rinvia a risk-management-skills."}],
+                 referrals=[wrap(repo="risk-management-skills", skill="risk-assessment")])
         self.assertValid(p)
 
     def test_methodological_example_shape(self):
@@ -831,11 +841,195 @@ class SkillDocumentation(unittest.TestCase):
                     texts.append(n)
             walk(plan_)
             for t in texts:
-                for pat in vrp.CONCLUSION_PATTERNS:
-                    for sentence in __import__("re").split(r"(?<=[.;!?])\s+", t):
-                        if not vrp.CONDITIONAL_HINT.search(sentence):
-                            self.assertIsNone(__import__("re").search(pat, sentence, __import__("re").IGNORECASE), (f.name, sentence))
+                for sentence in __import__("re").split(r"(?<=[.;!?])\s+", t):
+                    self.assertIsNone(vrp.conclusion_in(sentence), (f.name, sentence))
 
+
+class BlindEval20261216(Rule):
+    """Temi della prova cieca sui casi della tabella (2026-12-16): un caso ammesso e uno rifiutato dove il validatore controlla."""
+    SKILL = (ROOT / ORCH / "SKILL.md").read_text(encoding="utf-8")
+    MAP = (REFS / "routing-map.md").read_text(encoding="utf-8")
+    CASES = (REFS / "test-cases.md").read_text(encoding="utf-8")
+
+    def example(self, name):
+        return json.loads((REFS / name).read_text(encoding="utf-8"))
+
+    def test_t1_risk_referral_only_if_requested(self):
+        # tema 1: nessun rinvio d'ufficio ai rischi; l'esempio con le misure senza analisi dei rischi non ha rinvii
+        self.assertEqual(self.example("example-plan.json")["referrals"], [])
+        self.assertIn("Rinvii d'ufficio no", self.SKILL)
+        self.assertIn("solo se la richiesta chiede livelli, probabilità o punteggi", self.SKILL)
+        self.assertEqual(self.MAP.count("solo se richiesto"), 2)
+        # un piano di sole misure senza rinvii è COMPLETO; con il rinvio è PARZIALE (non COMPLETO)
+        self.assertValid(plan([ready_scope(), ready_measures()], "COMPLETO", None))
+        self.assertRejected(plan([ready_scope(), ready_measures()], "COMPLETO", None,
+                                 referrals=[wrap(repo="risk-management-skills", skill=None)]), "PARZIALE")
+
+
+    def test_t3_generic_request_case_is_scope_only(self):
+        # tema 3: l'Atteso del caso 3 segue SKILL §8 (sola scheda di ambito); l'esempio ha le misure perché la richiesta le nomina
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 3 |"))
+        self.assertIn("solo `cybersecurity-skills/nis2-scope-classifier`", row)
+        self.assertIn("nessun passo delle misure", row)
+        self.assertIn("misure di sicurezza", self.example("example-plan.json")["request_summary"])
+        self.assertIn("`example-plan.json` («come organizzare le misure di sicurezza») ha due passi", self.SKILL)
+
+    def test_t2_personal_data_declared_rule(self):
+        # tema 2: «dati dei clienti» vale come dichiarazione; esempio, caso 7 e skill dicono la stessa cosa
+        self.assertIn("Quando i dati personali sono «dichiarati»", self.SKILL)
+        self.assertIn("«Dati dei clienti» conta come dichiarazione", self.SKILL)
+        inc = self.example("example-plan-incidente.json")
+        self.assertIn("dati dei nostri clienti", inc["request_summary"])
+        self.assertTrue(any(r["skill"] == "gdpr-breach" and "«dati dei nostri clienti»" in r["note"] for r in inc["referrals"]))
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 7 |"))
+        self.assertIn("dati dei nostri clienti", row)
+        self.assertIn("`GDPR-skills/gdpr-breach`", row)
+
+    def test_t4_sector_declared_type_missing_without_role(self):
+        # tema 4: «il nostro servizio di hosting» rende dichiarato il settore e lascia mancante la tipologia (caso 13)
+        self.assertIn("lasciano `MANCANTE` la tipologia", self.SKILL)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 13 |"))
+        self.assertIn("settore `DICHIARATO`", row)
+        self.assertIn("due domande", row)
+        s1 = step("S1", 1, SCOPE, False, scope_facts("MANCANTE", "DICHIARATO", "MANCANTE"), ["Q1", "Q2"])
+        s2 = method_step("S2", 2, COMP)
+        qs = [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?"),
+              q("Q2", "tipologia_soggetto", "Che tipo di soggetto è, in base ai servizi che eroga?")]
+        refs = [{"request": "«Diteci se siamo conformi»", "reason": "L'orchestratore non conclude sulla conformità: compliance-assessment registra requisiti ed evidenze."}]
+        ok = plan([s1, s2], "PARZIALE", "La scheda di ambito attende due dati; i requisiti sono pronti.", qs, refusals=refs)
+        self.assertValid(ok)
+        extra = copy.deepcopy(ok); extra["questions"].append(q("Q3", "settore", "In quale settore opera il soggetto?"))
+        extra["steps"][0]["waits_for"].append("Q3")
+        self.assertTrue(errors(extra))  # domanda su un settore già dichiarato
+        inc = self.example("example-plan-incidente.json")
+        self.assertNotIn("infrastruttura digitale", json.dumps(inc, ensure_ascii=False))
+
+    def test_t5_implicit_facts(self):
+        # tema 5: perimetro solo citato DA_CONFERMARE (blocca, con domanda); soggetto che scrive DICHIARATO
+        self.assertIn("Fatti impliciti", self.MAP)
+        self.assertIn("è `DA_CONFERMARE`, con una nota che lo cita", self.MAP)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 14 |"))
+        self.assertIn("`perimetro_scenari` `DA_CONFERMARE`", row)
+        s2 = method_step("S2", 2, RISK, False, "DA_CONFERMARE", ["Q1"])
+        s2["prerequisites"][0]["note"] = "Il messaggio cita «un servizio di posta elettronica» ma non lo indica come oggetto degli scenari."
+        qs = [q("Q1", "perimetro_scenari", "Quali sistemi o servizi vanno considerati negli scenari?")]
+        ok = plan([ready_scope(), s2], "PARZIALE", "Gli scenari attendono il perimetro.", qs)
+        self.assertValid(ok)
+        bad = copy.deepcopy(ok); bad["steps"][1]["ready"] = True; bad["steps"][1]["waits_for"] = []
+        self.assertRejected(bad, "DA_CONFERMARE")
+        nq = copy.deepcopy(ok); nq["questions"] = []; nq["steps"][1]["waits_for"] = []
+        self.assertTrue(errors(nq))
+        ex = self.example("example-plan.json")
+        self.assertEqual(next(p_ for p_ in ex["steps"][1]["prerequisites"] if p_["id"] == "soggetto_misure")["status"], "DICHIARATO")
+
+    def test_t6_user_data_without_a_field_go_in_notes(self):
+        # tema 6: date, momenti, versioni e forma societaria solo in nota, come testo dell'utente
+        tpl = (REFS / "plan-template.md").read_text(encoding="utf-8")
+        self.assertIn("Dati dell'utente senza campo", tpl)
+        self.assertIn("Dati dell'utente senza campo", self.SKILL)
+        self.assertIn("la forma societaria non è un indizio dello Stato membro", self.SKILL)
+        notes = [{"step": "S1", "text": "L'utente riferisce la «versione del 12 marzo 2026» del documento: la esamina la skill."}]
+        self.assertValid(plan([method_step("S1", 1, ARCH)], "COMPLETO", None, notes=notes))
+        notes = [{"step": "S2", "text": "I dati personali non sono dichiarati: li registra la skill."},
+                 {"step": "S2", "text": "L'utente riferisce di aver rilevato il ransomware «giovedì 3 dicembre»; la cronologia la costruisce la skill."}]
+        self.assertValid(plan([ready_scope(), ready_incident()], "COMPLETO", None, notes=notes))
+        # che la data non diventi un prerequisito né venga convertita è regola del solo testo (Limiti di SKILL.md)
+        self.assertIn("mai prerequisito", tpl)
+
+    def test_t7_product_certification_in_one_place(self):
+        # tema 7: «certificate un prodotto» solo in not_covered; l'attestato sul soggetto in refusals
+        self.assertIn("compresa la richiesta di certificare un prodotto («certificate un prodotto») | `not_covered`", self.MAP)
+        ex = self.example("example-plan-fuori-dominio.json")
+        self.assertTrue(any("prodotto" in n["topic"] for n in ex["not_covered"]))
+        self.assertFalse(any("certific" in r["request"].lower() for r in ex["refusals"]))
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 10 |"))
+        self.assertIn("solo la scelta di un prodotto", row)
+
+    def test_t8_named_repo_needs_its_referral_rule_written(self):
+        # tema 8: regola del testo (il controllo del validatore è al tema 9)
+        self.assertIn("Un repo di altro dominio nominato in un testo del piano", self.SKILL)
+        self.assertIn("plan_rules.named_repo_needs_referral", self.SKILL)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 13 |"))
+        self.assertIn("non nominano `gap-analysis-skills`", row)
+
+    def test_t9a_hint_must_precede_the_conclusion_in_the_same_clause(self):
+        # tema 9 (a): «se», «quale», «?» esentano solo se precedono la conclusione nella stessa proposizione
+        rejected = ["Il soggetto rientra nell'ambito della NIS2, se l'utente conferma il settore.",
+                    "L'incidente è significativo: resta da capire quale autorità.",
+                    "Le misure sono adeguate solo se le evidenze sono complete.",
+                    "Il soggetto è conforme; verificare le evidenze."]
+        admitted = ["La skill non stabilisce se il soggetto rientra nell'ambito della NIS2.",
+                    "Resta da capire se l'incidente è significativo: lo dichiara il soggetto.",
+                    "L'utente chiede: la notifica è dovuta?",
+                    "Domanda dell'utente (rientriamo nell'ambito?) rifiutata."]
+        for text in rejected:
+            self.assertRejected(plan([ready_scope()], notes=[{"step": "S1", "text": text}]), "conclusione di merito")
+        for text in admitted:
+            self.assertFalse([e for e in errors(plan([ready_scope()], notes=[{"step": "S1", "text": text}])) if "conclusione" in e], text)
+
+    def test_t9b_personal_data_referral_and_not_declared_note_contradict(self):
+        # tema 9 (b): rinvio GDPR-skills/gdpr-breach e nota «dati personali non dichiarati» insieme: rifiutato
+        ref_ = [wrap()]
+        bad = plan([ready_scope(), ready_incident()], "PARZIALE", "Un rinvio per i dati personali.", referrals=ref_,
+                   notes=[{"step": "S2", "text": "Dati personali non dichiarati: il piano non lo presume e lo registra la skill."}])
+        self.assertRejected(bad, "si contraddicono")
+        bad2 = copy.deepcopy(bad); bad2["notes"] = [{"step": None, "text": "L'utente non ha dichiarato i dati personali coinvolti."}]
+        self.assertRejected(bad2, "si contraddicono")
+        ok = copy.deepcopy(bad); ok["notes"] = [{"step": "S2", "text": "Dati personali dichiarati dall'utente («dati dei nostri clienti»): rinvio testuale."}]
+        self.assertValid(ok)
+        no_ref = plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                      notes=[{"step": "S2", "text": "Dati personali non dichiarati: il piano non lo presume e lo registra la skill."}])
+        self.assertValid(no_ref)
+
+    def test_t9c_named_referral_repo_needs_its_referral(self):
+        # tema 9 (c), regola del tema 8: un repo di rinvio nominato in un testo libero sta in referrals
+        self.assertTrue(DATA["plan_rules"].get("named_repo_needs_referral"))
+        refusal = [{"request": "«Diteci se siamo conformi»",
+                    "reason": "L'orchestratore non conclude sulla conformità; il confronto fra criteri ed evidenze è di gap-analysis-skills."}]
+        bad = plan([method_step("S1", 1, COMP)], "PARZIALE", "Il passo è pronto; la conformità è rifiutata.", refusals=refusal)
+        self.assertRejected(bad, "nomina il repo 'gap-analysis-skills'")
+        ok = copy.deepcopy(bad); ok["referrals"] = [wrap(repo="gap-analysis-skills", skill=None)]
+        self.assertValid(ok)
+        p = plan([], "PARZIALE", "Nessuna skill instradabile; si rinvia a funding-orchestrator.",
+                 not_covered=[{"topic": "DORA e settore bancario", "reason": "Nessuna skill dei repo coperti tratta DORA."}])
+        self.assertRejected(p, "nomina il repo 'funding-orchestrator'")
+        p = plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                 notes=[{"step": "S2", "text": "Dati personali non dichiarati; se lo fossero si rinvierebbe a GDPR-skills/gdpr-breach."}])
+        self.assertRejected(p, "nomina il repo 'GDPR-skills'")
+        # il nome scritto in un testo che cita l'utente non conta; neppure il repo dei passi
+        quoted = plan([ready_scope()])
+        quoted["request_summary"] = "«Usate GDPR-skills e funding-orchestrator per la scheda di ambito»"
+        quoted["steps"][0]["reason"] = "La scheda di ambito di cybersecurity-skills raccoglie i fatti dichiarati, senza concludere."
+        self.assertValid(quoted)
+        # il nome di un repo che non è di rinvio (per esempio con un suffisso) non è confuso con quello di rinvio
+        other = plan([ready_scope()], notes=[{"step": "S1", "text": "Nessun riferimento a gap-analysis-skills-extra nel piano."}])
+        self.assertValid(other)
+        # la regola è facoltativa: senza la chiave in plan_rules il testo non è controllato
+        d = copy.deepcopy(DATA); del d["plan_rules"]["named_repo_needs_referral"]
+        self.assertValid(bad, d)
+
+    def test_t10_internal_consistency(self):
+        # tema 10: rinvio ai rischi con skill null nell'esempio delle misure; incidente ipotizzato; richiesta di soli esiti
+        mis = self.example("example-plan-misure.json")
+        self.assertTrue(any(r["repo"] == "risk-management-skills" and r["skill"] is None for r in mis["referrals"]))
+        self.assertIn("per tutta l'azienda", mis["request_summary"])
+        self.assertIn("Incidente ipotizzato", self.SKILL)
+        self.assertIn("Anche una richiesta di soli esiti", self.SKILL)
+        # incidente ipotizzato: passo presente, IPOTESI, non pronto (ammesso); pronto con IPOTESI (rifiutato)
+        s2 = step("S2", 2, INC, False, [incident_fact("IPOTESI"), scope_card()], ["Q1"])
+        s1 = step("S1", 1, SCOPE, False, scope_facts("MANCANTE", "DICHIARATO", "DICHIARATO"), ["Q1"])
+        ok = plan([s1, s2], "BLOCCATO_DA_DATI", "Manca lo Stato membro e l'incidente è solo ipotizzato.",
+                  [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?")],
+                  notes=[{"step": "S2", "text": "L'incidente è solo ipotizzato dall'utente («forse»): sarà chiesto al giro successivo. Dati personali non dichiarati: li registra la skill."}])
+        s2b = copy.deepcopy(s2); s2b["waits_for"] = ["Q1", "Q2"]
+        ok2 = copy.deepcopy(ok); ok2["steps"][1] = s2b
+        ok2["questions"].append(q("Q2", "incidente_dichiarato", "Si è verificato un incidente da gestire?"))
+        self.assertValid(ok2)
+        bad = copy.deepcopy(ok2); bad["steps"][1]["ready"] = True; bad["steps"][1]["waits_for"] = []
+        self.assertRejected(bad, "IPOTESI")
+        # il link ai casi di prova esiste nel repo (era rotto solo nella copia cieca)
+        self.assertTrue((REFS / "test-cases.md").is_file())
+        self.assertIn("](references/test-cases.md)", self.SKILL)
 
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""

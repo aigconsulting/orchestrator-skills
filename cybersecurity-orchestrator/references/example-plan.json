@@ -94,13 +94,7 @@
     }
   ],
   "not_covered": [],
-  "referrals": [
-    {
-      "repo": "risk-management-skills",
-      "skill": null,
-      "note": "L'analisi dei rischi, se serve a monte delle misure, è di competenza di quel repo: rinvio solo testuale, non un passo di questo piano."
-    }
-  ],
+  "referrals": [],
   "refusals": [],
   "notes": [
     {
