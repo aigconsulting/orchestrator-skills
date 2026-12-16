@@ -937,6 +937,12 @@ class BlindEval20261216(Rule):
         row = next(l for l in self.CASES.splitlines() if l.startswith("| 10 |"))
         self.assertIn("solo la scelta di un prodotto", row)
 
+    def test_t8_named_repo_needs_its_referral_rule_written(self):
+        # tema 8: regola del testo (il controllo del validatore è al tema 9)
+        self.assertIn("Un repo di altro dominio nominato in un testo del piano", self.SKILL)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 13 |"))
+        self.assertIn("non nominano `gap-analysis-skills`", row)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
