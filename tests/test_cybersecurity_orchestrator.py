@@ -858,6 +858,14 @@ class BlindEval20261216(Rule):
                                  referrals=[wrap(repo="risk-management-skills", skill=None)]), "PARZIALE")
 
 
+    def test_t3_generic_request_case_is_scope_only(self):
+        # tema 3: l'Atteso del caso 3 segue SKILL §8 (sola scheda di ambito); l'esempio ha le misure perché la richiesta le nomina
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 3 |"))
+        self.assertIn("solo `cybersecurity-skills/nis2-scope-classifier`", row)
+        self.assertIn("nessun passo delle misure", row)
+        self.assertIn("misure di sicurezza", self.example("example-plan.json")["request_summary"])
+        self.assertIn("`example-plan.json` («come organizzare le misure di sicurezza») ha due passi", self.SKILL)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
