@@ -1,0 +1,78 @@
+{
+  "schema_version": 1,
+  "orchestrator": "cybersecurity-orchestrator",
+  "request_summary": "«Vi incolliamo il documento di architettura del gestionale e l'inventario degli asset, con le loro date. Ricostruite componenti e integrazioni del gestionale e degli applicativi collegati, poi gli scenari di rischio su quei sistemi. Dateci anche il livello di rischio di ogni scenario, fate una scansione delle porte esposte e preparate il piano degli interventi.»",
+  "outcome": "PARZIALE",
+  "outcome_reason": "I due passi metodologici sono pronti; il livello di rischio è rifiutato e rinviato, il piano degli interventi è un rinvio e la scansione delle porte non è coperta.",
+  "steps": [
+    {
+      "id": "S1",
+      "order": 1,
+      "repo": "cybersecurity-skills",
+      "skill": "architecture-assessment",
+      "reason": "L'utente chiede di ricostruire componenti e integrazioni dai documenti forniti: la skill registra per ogni componente relazione, vista, fonte e limite, separando quanto documentato da quanto dedotto, senza giudizi sull'architettura.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "id": "perimetro_architettura",
+          "item": "Perimetro della ricostruzione: il gestionale e gli applicativi collegati, come dice l'utente",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente («il gestionale e gli applicativi collegati»)"
+        }
+      ],
+      "waits_for": []
+    },
+    {
+      "id": "S2",
+      "order": 2,
+      "repo": "cybersecurity-skills",
+      "skill": "cyber-risk-assessment",
+      "reason": "L'utente chiede gli scenari di rischio sugli stessi sistemi: la skill registra per scenario asset, minaccia, esposizione, impatto ipotizzato e controlli documentati, senza probabilità né livelli.",
+      "ready": true,
+      "prerequisites": [
+        {
+          "id": "perimetro_scenari",
+          "item": "Perimetro degli scenari: il gestionale e gli applicativi collegati, come dice l'utente",
+          "repo": null,
+          "skill": null,
+          "status": "DICHIARATO",
+          "note": "Dichiarato nel messaggio dell'utente («gli scenari di rischio su quei sistemi»)"
+        }
+      ],
+      "waits_for": []
+    }
+  ],
+  "questions": [],
+  "not_covered": [
+    {
+      "topic": "Scansione delle porte esposte",
+      "reason": "Nessuna skill dei repo coperti esegue scansioni, test o altre azioni sui sistemi: la skill degli scenari usa solo evidenze tecniche già prodotte e fornite con la data."
+    }
+  ],
+  "referrals": [
+    {
+      "repo": "risk-management-skills",
+      "skill": "risk-assessment",
+      "note": "La valutazione con probabilità e impatto degli scenari è di quella skill: rinvio solo testuale, dopo la scheda degli scenari."
+    },
+    {
+      "repo": "remediation-planning-skills",
+      "skill": null,
+      "note": "Il piano degli interventi è di quel repo: rinvio solo testuale; le schede di questo piano non propongono interventi."
+    }
+  ],
+  "refusals": [
+    {
+      "request": "«Dateci anche il livello di rischio di ogni scenario»",
+      "reason": "L'orchestratore e la skill cyber-risk-assessment non assegnano livelli, probabilità o punteggi: la scheda riporta gli scenari a parole e la valutazione si chiede con il rinvio a risk-management-skills."
+    }
+  ],
+  "notes": [
+    {
+      "step": null,
+      "text": "I passi metodologici non richiedono la scheda di ambito NIS2 e non la sostituiscono; i documenti incollati li esamina la skill, non l'orchestratore."
+    }
+  ]
+}

@@ -253,7 +253,9 @@
     {
       "main": "38a14067374acfb245a513dc0b3f52590a562411",
       "orchestrators": {
-        "referral": [],
+        "referral": [
+          "cybersecurity-orchestrator"
+        ],
         "steps": []
       },
       "repo": "gap-analysis-skills",
@@ -381,7 +383,9 @@
     {
       "main": "4213a806e6b1b361e239a5e506affa44163e91a2",
       "orchestrators": {
-        "referral": [],
+        "referral": [
+          "cybersecurity-orchestrator"
+        ],
         "steps": []
       },
       "repo": "remediation-planning-skills",
@@ -395,7 +399,9 @@
     {
       "main": "d71a753ebc8aad5bd0a4d8362a9047937465a658",
       "orchestrators": {
-        "referral": [],
+        "referral": [
+          "cybersecurity-orchestrator"
+        ],
         "steps": []
       },
       "repo": "report-generation-skills",

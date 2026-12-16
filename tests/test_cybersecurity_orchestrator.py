@@ -20,6 +20,8 @@ REFS = ROOT / ORCH / "references"
 DATA = vrp.load_map(ORCH, ROOT)
 CS = "cybersecurity-skills"
 SCOPE, INC, MEAS = (CS, "nis2-scope-classifier"), (CS, "nis2-incident-notification"), (CS, "nis2-security-measures")
+ARCH, RISK, COMP = (CS, "architecture-assessment"), (CS, "cyber-risk-assessment"), (CS, "compliance-assessment")
+METHOD = (ARCH, RISK, COMP)
 SHA_CS = "dcf7ffbbce81f92f67aeac4ce66ef93dcb4782bc"
 SHA_GDPR = "3a504341103684efb5fe6c3cc8fa3003ad2b26ce"
 SHA_RISK = "b193de80389d10d5246fa27a1d43187e17d870f4"
@@ -120,7 +122,7 @@ class MapAndExamples(Rule):
 
     def test_map_is_consistent(self):
         self.assertEqual(vrp.check_map(DATA, ORCH), [])
-        self.assertEqual(vrp.refs_of(DATA, "steps"), {vrp.ref(*SCOPE), vrp.ref(*INC), vrp.ref(*MEAS)})
+        self.assertEqual(vrp.refs_of(DATA, "steps"), {vrp.ref(*s) for s in (SCOPE, INC, MEAS) + METHOD})
         self.assertEqual(sorted(DATA["skills"]), sorted(vrp.refs_of(DATA, "steps")))
 
     def test_snapshot_repos_roles_and_shas(self):
@@ -132,7 +134,8 @@ class MapAndExamples(Rule):
         self.assertEqual(repos["GDPR-skills"]["skills"], ["gdpr-breach"])
         self.assertEqual(repos["risk-management-skills"]["commit"], SHA_RISK)
         self.assertEqual(len(repos["risk-management-skills"]["skills"]), 5)
-        self.assertEqual(sorted(repos[CS]["skills"]), sorted(["nis2-scope-classifier", "nis2-incident-notification", "nis2-security-measures"]))
+        self.assertEqual(sorted(repos[CS]["skills"]), sorted(["nis2-scope-classifier", "nis2-incident-notification", "nis2-security-measures",
+                                                       "architecture-assessment", "cyber-risk-assessment", "compliance-assessment"]))
 
     def test_shared_repos_have_the_same_sha_in_every_map(self):
         for other in ("finance-orchestrator", "funding-orchestrator"):
@@ -157,7 +160,7 @@ class MapAndExamples(Rule):
     def test_examples_are_valid(self):
         examples = sorted(REFS.glob("example-plan*.json"))
         self.assertEqual([f.name for f in examples], ["example-plan-fuori-dominio.json", "example-plan-incidente.json",
-                                                      "example-plan-misure.json", "example-plan.json"])
+                                                      "example-plan-metodologico.json", "example-plan-misure.json", "example-plan.json"])
         for f in examples:
             self.assertEqual(vrp.validate(json.loads(f.read_text(encoding="utf-8")), ROOT), [], f.name)
 
