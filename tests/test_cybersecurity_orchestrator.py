@@ -896,6 +896,24 @@ class BlindEval20261216(Rule):
         inc = self.example("example-plan-incidente.json")
         self.assertNotIn("infrastruttura digitale", json.dumps(inc, ensure_ascii=False))
 
+    def test_t5_implicit_facts(self):
+        # tema 5: perimetro solo citato DA_CONFERMARE (blocca, con domanda); soggetto che scrive DICHIARATO
+        self.assertIn("Fatti impliciti", self.MAP)
+        self.assertIn("è `DA_CONFERMARE`, con una nota che lo cita", self.MAP)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 14 |"))
+        self.assertIn("`perimetro_scenari` `DA_CONFERMARE`", row)
+        s2 = method_step("S2", 2, RISK, False, "DA_CONFERMARE", ["Q1"])
+        s2["prerequisites"][0]["note"] = "Il messaggio cita «un servizio di posta elettronica» ma non lo indica come oggetto degli scenari."
+        qs = [q("Q1", "perimetro_scenari", "Quali sistemi o servizi vanno considerati negli scenari?")]
+        ok = plan([ready_scope(), s2], "PARZIALE", "Gli scenari attendono il perimetro.", qs)
+        self.assertValid(ok)
+        bad = copy.deepcopy(ok); bad["steps"][1]["ready"] = True; bad["steps"][1]["waits_for"] = []
+        self.assertRejected(bad, "DA_CONFERMARE")
+        nq = copy.deepcopy(ok); nq["questions"] = []; nq["steps"][1]["waits_for"] = []
+        self.assertTrue(errors(nq))
+        ex = self.example("example-plan.json")
+        self.assertEqual(next(p_ for p_ in ex["steps"][1]["prerequisites"] if p_["id"] == "soggetto_misure")["status"], "DICHIARATO")
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
