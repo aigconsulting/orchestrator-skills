@@ -9,7 +9,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `business-funding-skills` | skills | 20 | `ba366486305b` | `funding-orchestrator` | `finance-orchestrator` |
 | `cybersecurity-skills` | skills | 3 | `bfb5b8c1134c` | `cybersecurity-orchestrator` | - |
 | `design-italia-skills` | skills | 16 | `b9483038c6a1` | - | - |
-| `digital-transformation-skills` | skills | 5 | `266821d4c344` | - | - |
+| `digital-transformation-skills` | skills | 5 | `0ef355abe490` | - | - |
 | `eu-funding-skills` | skills | 43 | `21993586f681` | `funding-orchestrator` | `finance-orchestrator` |
 | `financial-analysis-skills` | skills | 5 | `16d2d2426398` | `finance-orchestrator` | - |
 | `innovation-skills` | skills | 5 | `d0cdd5697e11` | - | `funding-orchestrator` |
@@ -20,7 +20,7 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `risk-management-skills` | skills | 5 | `b193de80389d` | `finance-orchestrator` | `cybersecurity-orchestrator`, `funding-orchestrator` |
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
 | `strategic-marketing-skills` | skills | 5 | `281ae7f9dfc0` | - | `finance-orchestrator`, `funding-orchestrator` |
-| `training-skills` | skills | 8 | `186bab13754f` | - | `funding-orchestrator` |
+| `training-skills` | skills | 8 | `46ee2c8254f1` | - | `funding-orchestrator` |
 | `venture-capital-skills` | skills | 5 | `2b1421573bb7` | `finance-orchestrator` | - |
 
 ## Skill per repo
