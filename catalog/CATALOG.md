@@ -12,19 +12,19 @@ Generato da `scripts/build_catalog.py` (non modificare a mano; vedi README, «Ca
 | `digital-transformation-skills` | skills | 5 | `0ef355abe490` | - | - |
 | `eu-funding-skills` | skills | 43 | `21993586f681` | `funding-orchestrator` | `finance-orchestrator` |
 | `financial-analysis-skills` | skills | 5 | `16d2d2426398` | `finance-orchestrator` | - |
-| `gap-analysis-skills` | skills | 1 | `38a14067374a` | - | - |
+| `gap-analysis-skills` | skills | 1 | `38a14067374a` | - | `cybersecurity-orchestrator` |
 | `innovation-skills` | skills | 5 | `d0cdd5697e11` | - | `funding-orchestrator` |
 | `intellectual-property-skills` | skills | 5 | `0f03964c15d0` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `internationalization-skills` | skills | 5 | `c0dd7b6f2be2` | - | `finance-orchestrator`, `funding-orchestrator` |
 | `investment-simulation-skills` | skills | 7 | `3b1ada041a53` | `finance-orchestrator` | - |
 | `italian-institutional-editor-skills` | skills | 1 | `ed8b0b0b65a6` | - | - |
 | `orchestrator-skills` | orchestrators | 3 | - | - | - |
-| `remediation-planning-skills` | skills | 1 | `4213a806e6b1` | - | - |
-| `report-generation-skills` | skills | 1 | `d71a753ebc8a` | - | - |
+| `remediation-planning-skills` | skills | 1 | `4213a806e6b1` | - | `cybersecurity-orchestrator` |
+| `report-generation-skills` | skills | 1 | `d71a753ebc8a` | - | `cybersecurity-orchestrator` |
 | `risk-management-skills` | skills | 5 | `b193de80389d` | `finance-orchestrator` | `cybersecurity-orchestrator`, `funding-orchestrator` |
 | `skills-core` | core | 0 | `961ddb527f25` | - | - |
 | `strategic-marketing-skills` | skills | 5 | `281ae7f9dfc0` | - | `finance-orchestrator`, `funding-orchestrator` |
-| `training-skills` | skills | 8 | `46ee2c8254f1` | - | `funding-orchestrator` |
+| `training-skills` | skills | 8 | `511245dc2ff2` | - | `funding-orchestrator` |
 | `venture-capital-skills` | skills | 5 | `2b1421573bb7` | `finance-orchestrator` | - |
 
 ## Skill per repo
