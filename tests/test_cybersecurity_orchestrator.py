@@ -914,6 +914,20 @@ class BlindEval20261216(Rule):
         ex = self.example("example-plan.json")
         self.assertEqual(next(p_ for p_ in ex["steps"][1]["prerequisites"] if p_["id"] == "soggetto_misure")["status"], "DICHIARATO")
 
+    def test_t6_user_data_without_a_field_go_in_notes(self):
+        # tema 6: date, momenti, versioni e forma societaria solo in nota, come testo dell'utente
+        tpl = (REFS / "plan-template.md").read_text(encoding="utf-8")
+        self.assertIn("Dati dell'utente senza campo", tpl)
+        self.assertIn("Dati dell'utente senza campo", self.SKILL)
+        self.assertIn("la forma societaria non è un indizio dello Stato membro", self.SKILL)
+        notes = [{"step": "S1", "text": "L'utente riferisce la «versione del 12 marzo 2026» del documento: la esamina la skill."}]
+        self.assertValid(plan([method_step("S1", 1, ARCH)], "COMPLETO", None, notes=notes))
+        notes = [{"step": "S2", "text": "I dati personali non sono dichiarati: li registra la skill."},
+                 {"step": "S2", "text": "L'utente riferisce di aver rilevato il ransomware «giovedì 3 dicembre»; la cronologia la costruisce la skill."}]
+        self.assertValid(plan([ready_scope(), ready_incident()], "COMPLETO", None, notes=notes))
+        # che la data non diventi un prerequisito né venga convertita è regola del solo testo (Limiti di SKILL.md)
+        self.assertIn("mai prerequisito", tpl)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
