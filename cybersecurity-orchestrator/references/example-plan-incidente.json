@@ -23,11 +23,11 @@
         },
         {
           "id": "settore",
-          "item": "Settore del soggetto: infrastruttura digitale, come lo descrive l'utente",
+          "item": "Settore del soggetto: posta elettronica gestita, come la descrive l'utente",
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": "Dichiarato nel messaggio dell'utente, descrizione con parole proprie"
+          "note": "Dichiarato nel messaggio dell'utente con parole proprie («forniamo posta elettronica gestita»); il piano non lo riclassifica"
         },
         {
           "id": "tipologia_soggetto",
@@ -35,7 +35,7 @@
           "repo": null,
           "skill": null,
           "status": "DICHIARATO",
-          "note": "Dichiarata nel messaggio dell'utente, non classificata dal piano"
+          "note": "Dichiarata nel messaggio dell'utente con il ruolo verso altri («ad altre aziende»); non classificata dal piano"
         }
       ],
       "waits_for": []

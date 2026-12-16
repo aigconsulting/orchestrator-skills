@@ -877,6 +877,25 @@ class BlindEval20261216(Rule):
         self.assertIn("dati dei nostri clienti", row)
         self.assertIn("`GDPR-skills/gdpr-breach`", row)
 
+    def test_t4_sector_declared_type_missing_without_role(self):
+        # tema 4: «il nostro servizio di hosting» rende dichiarato il settore e lascia mancante la tipologia (caso 13)
+        self.assertIn("lasciano `MANCANTE` la tipologia", self.SKILL)
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 13 |"))
+        self.assertIn("settore `DICHIARATO`", row)
+        self.assertIn("due domande", row)
+        s1 = step("S1", 1, SCOPE, False, scope_facts("MANCANTE", "DICHIARATO", "MANCANTE"), ["Q1", "Q2"])
+        s2 = method_step("S2", 2, COMP)
+        qs = [q("Q1", "stato_membro", "In quale Stato membro opera il soggetto?"),
+              q("Q2", "tipologia_soggetto", "Che tipo di soggetto è, in base ai servizi che eroga?")]
+        refs = [{"request": "«Diteci se siamo conformi»", "reason": "L'orchestratore non conclude sulla conformità: compliance-assessment registra requisiti ed evidenze."}]
+        ok = plan([s1, s2], "PARZIALE", "La scheda di ambito attende due dati; i requisiti sono pronti.", qs, refusals=refs)
+        self.assertValid(ok)
+        extra = copy.deepcopy(ok); extra["questions"].append(q("Q3", "settore", "In quale settore opera il soggetto?"))
+        extra["steps"][0]["waits_for"].append("Q3")
+        self.assertTrue(errors(extra))  # domanda su un settore già dichiarato
+        inc = self.example("example-plan-incidente.json")
+        self.assertNotIn("infrastruttura digitale", json.dumps(inc, ensure_ascii=False))
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 

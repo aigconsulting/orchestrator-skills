@@ -33,6 +33,8 @@ Scelta documentata (da confermare con il proprietario del progetto): **ogni pass
 | Sola forma societaria («S.r.l.», «S.p.A.», «GmbH») o nessun indizio | Stato membro `MANCANTE` |
 | Un solo soggetto con sedi in due Stati | Stato membro `DA_CONFERMARE`, nota che cita i due Stati; domanda «per quale Stato vuoi la scheda?» |
 | Settore e tipologia descritti dall'utente con parole proprie | `DICHIARATO`, nota con il riferimento al messaggio; la skill non li classifica e il piano non li riclassifica |
+| Ruolo verso altri descritto dall'utente («forniamo posta elettronica gestita ad altre aziende», «siamo un fornitore di…») | settore e tipologia `DICHIARATO` dalla stessa frase, note che citano le parole dell'utente |
+| Servizio o attività nominati senza ruolo verso altri («il nostro servizio di hosting») | settore `DICHIARATO`, tipologia `MANCANTE` con domanda |
 | L'utente afferma una conclusione sull'ambito («siamo soggetto essenziale», «la NIS2 non ci riguarda») | fatto `DICHIARATO` con nota «riferito dall'utente, non esaminato»; non sostituisce la scheda e il piano non lo ripete come conclusione |
 | L'utente ha già la scheda di ambito (della skill o di un consulente) | prerequisito `cybersecurity-skills/nis2-scope-classifier` `DICHIARATO`, nota «riferito dall'utente, non esaminato»; il passo della scheda non entra nel piano. Se l'utente non sa dire se la scheda copre Stato, settore e tipologia il prerequisito è `DA_CONFERMARE` e il passo non è pronto |
 | Più soggetti (gruppo, capogruppo e filiale) | un piano per soggetto; il soggetto a cui riferire il piano è `DA_CONFERMARE` con domanda «a quale soggetto va riferito il piano?» |
