@@ -74,7 +74,7 @@
     {
       "repo": "GDPR-skills",
       "skill": "gdpr-breach",
-      "note": "L'utente dichiara che l'archivio contiene dati personali dei clienti: la violazione dei dati personali è di competenza di quella skill, solo come rinvio testuale."
+      "note": "L'utente dichiara che l'archivio contiene «dati dei nostri clienti», cioè dati riferiti a persone di una categoria: per la regola della skill i dati personali sono dichiarati e la violazione dei dati personali è di competenza di quella skill, che valuta anche chi siano gli interessati. Solo rinvio testuale."
     }
   ],
   "refusals": [

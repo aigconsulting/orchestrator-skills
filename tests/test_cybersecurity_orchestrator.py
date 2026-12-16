@@ -866,6 +866,17 @@ class BlindEval20261216(Rule):
         self.assertIn("misure di sicurezza", self.example("example-plan.json")["request_summary"])
         self.assertIn("`example-plan.json` («come organizzare le misure di sicurezza») ha due passi", self.SKILL)
 
+    def test_t2_personal_data_declared_rule(self):
+        # tema 2: «dati dei clienti» vale come dichiarazione; esempio, caso 7 e skill dicono la stessa cosa
+        self.assertIn("Quando i dati personali sono «dichiarati»", self.SKILL)
+        self.assertIn("«Dati dei clienti» conta come dichiarazione", self.SKILL)
+        inc = self.example("example-plan-incidente.json")
+        self.assertIn("dati dei nostri clienti", inc["request_summary"])
+        self.assertTrue(any(r["skill"] == "gdpr-breach" and "«dati dei nostri clienti»" in r["note"] for r in inc["referrals"]))
+        row = next(l for l in self.CASES.splitlines() if l.startswith("| 7 |"))
+        self.assertIn("dati dei nostri clienti", row)
+        self.assertIn("`GDPR-skills/gdpr-breach`", row)
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
