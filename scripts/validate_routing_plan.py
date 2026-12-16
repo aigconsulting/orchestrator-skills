@@ -11,7 +11,8 @@ che ogni passo citi `repo` e `skill` presenti nello snapshot, che l'ordine e i
 prerequisiti rispettino la mappa, che stati ed esiti siano coerenti e che il piano
 non contenga conclusioni di merito (il testo che cita la richiesta dell'utente è escluso dal filtro
 sulle frasi). Le regole facoltative si attivano nella mappa con un solo meccanismo: `plan_rules`
-(`declared_needs_note`, `questions_resolve`, `blocking_needs_question`, `question_order`) e `referral_repos` (destinatari dei rinvii).
+(`declared_needs_note`, `questions_resolve`, `blocking_needs_question`, `question_order`, `named_repo_needs_referral`)
+e `referral_repos` (destinatari dei rinvii).
 Aggiungere un orchestratore significa aggiungere una cartella con la sua mappa: questo file non cambia.
 
 NON controlla che l'instradamento sia quello giusto, che il messaggio dell'utente sia
@@ -58,7 +59,7 @@ FORBIDDEN_KEYS_EXACT = {
     "punteggio", "ranking", "classifica", "valutazione", "decisione", "decision",
 }
 # Asserzioni di merito nei testi (euristica): una frase che le contiene e non è formulata
-# come verifica da svolgere (se, verificare, valutare...) è rifiutata.
+# come verifica da svolgere (se, verificare, valutare... prima della conclusione: vedi HINT_WORDS) è rifiutata.
 CONCLUSION_PATTERNS = [
     r"\b(?:è|sono|risulta|risultano|rientra|rientrano|resta|restano)\s+(?:un\s+sistema\s+|una\s+pratica\s+)?(?:ad\s+|a\s+)?(?:alto|elevato)\s+rischio",
     r"\brischio\s+(?:(?:è|risulta|appare)\s+)?(?:alto|elevato|basso|medio|critico|inaccettabile|trascurabile)\b",
@@ -92,11 +93,15 @@ CONCLUSION_PATTERNS = [
     r"\bin\s+ritardo\s+(?:con|nella|per)\s+(?:la\s+)?(?:notific\w*|comunicazion\w*|segnalazion\w*)",
     r"\b(?:è|sono|siete|siamo|risulta|risultano)\s+(?:\w+\s+){0,2}in\s+regola\b",
 ]
-CONDITIONAL_HINT = re.compile(
+# Parole che rendono una frase una verifica da svolgere: esentano una conclusione solo se la PRECEDONO nella stessa
+# proposizione (tra due segni fra , ; : ( ) — –), oppure se la proposizione è una domanda (finisce con «?»). Una parola
+# che segue la conclusione («è conforme, se…», «è conforme solo se…») non la esenta.
+HINT_WORDS = re.compile(
     r"\b(?:se|verificare|verifica|valutare|stabilire|determinare|capire|accertare|"
-    r"classificare|qualificare|eventuale|eventuali|oppure|ovvero|quale|quali|dubbio|calcolare)\b|\?",
+    r"classificare|qualificare|eventuale|eventuali|oppure|ovvero|quale|quali|dubbio|calcolare)\b",
     re.IGNORECASE,
 )
+CLAUSE_BOUNDARY = re.compile(r"[,;:()—–]")
 LINK_RE = re.compile(r"https?://|\]\(|\.\./|\.md\b")
 QUESTION_ID = re.compile(r"^Q\d{1,3}$")
 STEP_ID = re.compile(r"^S\d{1,3}$")
@@ -117,6 +122,7 @@ PLAN_RULES = {
     "questions_resolve",     # ogni domanda attesa da un passo indica in `resolves` il prerequisito che risolve
     "question_order",        # domande ordinate per numero di passi che sbloccano (dal maggiore)
     "blocking_needs_question",  # (con questions_resolve) ogni prerequisito bloccante di un passo non pronto ha la sua domanda
+    "named_repo_needs_referral",  # un repo di rinvio (referral_repos o role 'referral') nominato in un testo libero è in referrals
 }
 OVERLAP_KEYS = {"group", "status", "reason", "alternatives"}
 
@@ -397,12 +403,39 @@ def _walk_values(node, path, errors):
         if _is_quoted(path):
             return  # la richiesta citata non è una conclusione dell'orchestratore; il resto dei testi resta controllato
         for sentence in re.split(r"(?<=[.;!?])\s+", node):
-            if CONDITIONAL_HINT.search(sentence):
+            if conclusion_in(sentence):
+                errors.append(f"{path}: conclusione di merito nel testo ('{sentence.strip()[:60]}'): spetta alla skill dedicata")
+
+
+def conclusion_in(sentence):
+    """Restituisce il primo pattern di conclusione presente nella frase e non esentato, oppure None.
+
+    Una conclusione è esentata se nella stessa proposizione una parola di verifica (HINT_WORDS) la precede, oppure se
+    la proposizione è una domanda. Prima (fino al 2026-12) bastava un indizio in qualsiasi punto della frase."""
+    for pat in CONCLUSION_PATTERNS:
+        for m in re.finditer(pat, sentence, re.IGNORECASE):
+            starts = [b.end() for b in CLAUSE_BOUNDARY.finditer(sentence, 0, m.start())]
+            start = starts[-1] if starts else 0
+            nxt = CLAUSE_BOUNDARY.search(sentence, m.end())
+            end = nxt.start() if nxt else len(sentence)
+            if HINT_WORDS.search(sentence, start, m.start()) or "?" in sentence[m.start():end]:
                 continue
-            for pat in CONCLUSION_PATTERNS:
-                if re.search(pat, sentence, re.IGNORECASE):
-                    errors.append(f"{path}: conclusione di merito nel testo ('{sentence.strip()[:60]}'): spetta alla skill dedicata")
-                    break
+            return pat
+    return None
+
+
+def _free_texts(node, path="$"):
+    """Testi liberi del piano: esclusi i campi repo e skill e i testi che citano l'utente (_is_quoted)."""
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k in ("repo", "skill") and not isinstance(v, (dict, list)):
+                continue
+            yield from _free_texts(v, f"{path}.{k}")
+    elif isinstance(node, list):
+        for i, v in enumerate(node):
+            yield from _free_texts(v, f"{path}[{i}]")
+    elif isinstance(node, str) and not _is_quoted(path):
+        yield path, node
 
 
 def _is_list(x):
@@ -930,6 +963,29 @@ def validate(plan, root=ROOT, data=None):
                                    and n.get("step") in (None, sid) and pdn["token"] in n["text"].lower() for n in notes):
             errs.append(f"notes: il passo {sid} è nel piano e il rinvio '{pdn['referral']}' no: aggiungere in notes un'avvertenza "
                         f"che cita «{pdn['token']}» (non dichiarati: li registra la skill; esclusi dall'utente: lo dice)")
+
+        # con il rinvio presente, un'avvertenza che dice i dati personali «non dichiarati» si contraddice
+        if has_ref:
+            for k, n in enumerate(notes):
+                if not (isinstance(n, dict) and isinstance(n.get("text"), str)):
+                    continue
+                for sentence in re.split(r"(?<=[.;!?])\s+", n["text"]):
+                    low = sentence.lower()
+                    if pdn["token"] in low and re.search(r"\bnon\s+(?:\w+\s+){0,3}dichiarat\w*", low):
+                        errs.append(f"notes[{k}]: il piano ha il rinvio '{pdn['referral']}' (dati personali dichiarati) e una nota "
+                                    f"che li dice non dichiarati: le due cose si contraddicono")
+                        break
+
+    # --- repo di rinvio nominati nei testi liberi (plan_rules: named_repo_needs_referral)
+    if rules.get("named_repo_needs_referral"):
+        used = {r.get("repo") for r in referrals if isinstance(r, dict)}
+        for name_ in sorted(allowed_referral - used):
+            pat = re.compile(r"(?<![\w-])" + re.escape(name_) + r"(?![\w-])", re.IGNORECASE)
+            for path, text in _free_texts(plan):
+                if pat.search(text):
+                    errs.append(f"{path}: il testo nomina il repo '{name_}' ma referrals non ha un rinvio a quel repo "
+                                f"(aggiungere il rinvio oppure non nominarlo)")
+                    break
 
     # --- coerenza dell'esito
     n_ready = sum(1 for s in steps if isinstance(s, dict) and s.get("ready") is True)

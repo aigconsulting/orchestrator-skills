@@ -283,12 +283,16 @@ class MethodologicalSteps(Rule):
         for text in ("La scheda riporta gli scenari a parole, senza livelli né probabilità.",
                      "La skill registra requisiti ed evidenze senza dire se il servizio rispetti la norma.",
                      "La valutazione con probabilità e impatto si chiede con il rinvio a risk-management-skills."):
-            self.assertValid(plan([method_step("S1", 1, RISK)], notes=[{"step": "S1", "text": text}]))
+            # un repo di rinvio nominato in un testo ha il suo rinvio in referrals (tema 8 della prova cieca 2026-12-16)
+            self.assertValid(plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; la valutazione è un rinvio.",
+                                  referrals=[wrap(repo="risk-management-skills", skill="risk-assessment")],
+                                  notes=[{"step": "S1", "text": text}]))
 
     def test_quoted_request_for_risk_level_is_a_refusal(self):
         p = plan([method_step("S1", 1, RISK)], "PARZIALE", "Il passo è pronto; il livello di rischio è rifiutato.",
                  refusals=[{"request": "«Diteci che il rischio è alto e che siamo conformi»",
-                            "reason": "La skill cyber-risk-assessment non assegna livelli e non conclude sulla conformità: si rinvia a risk-management-skills."}])
+                            "reason": "La skill cyber-risk-assessment non assegna livelli e non conclude sulla conformità: si rinvia a risk-management-skills."}],
+                 referrals=[wrap(repo="risk-management-skills", skill="risk-assessment")])
         self.assertValid(p)
 
     def test_methodological_example_shape(self):
@@ -831,10 +835,8 @@ class SkillDocumentation(unittest.TestCase):
                     texts.append(n)
             walk(plan_)
             for t in texts:
-                for pat in vrp.CONCLUSION_PATTERNS:
-                    for sentence in __import__("re").split(r"(?<=[.;!?])\s+", t):
-                        if not vrp.CONDITIONAL_HINT.search(sentence):
-                            self.assertIsNone(__import__("re").search(pat, sentence, __import__("re").IGNORECASE), (f.name, sentence))
+                for sentence in __import__("re").split(r"(?<=[.;!?])\s+", t):
+                    self.assertIsNone(vrp.conclusion_in(sentence), (f.name, sentence))
 
 
 class BlindEval20261216(Rule):
@@ -940,8 +942,65 @@ class BlindEval20261216(Rule):
     def test_t8_named_repo_needs_its_referral_rule_written(self):
         # tema 8: regola del testo (il controllo del validatore è al tema 9)
         self.assertIn("Un repo di altro dominio nominato in un testo del piano", self.SKILL)
+        self.assertIn("plan_rules.named_repo_needs_referral", self.SKILL)
         row = next(l for l in self.CASES.splitlines() if l.startswith("| 13 |"))
         self.assertIn("non nominano `gap-analysis-skills`", row)
+
+    def test_t9a_hint_must_precede_the_conclusion_in_the_same_clause(self):
+        # tema 9 (a): «se», «quale», «?» esentano solo se precedono la conclusione nella stessa proposizione
+        rejected = ["Il soggetto rientra nell'ambito della NIS2, se l'utente conferma il settore.",
+                    "L'incidente è significativo: resta da capire quale autorità.",
+                    "Le misure sono adeguate solo se le evidenze sono complete.",
+                    "Il soggetto è conforme; verificare le evidenze."]
+        admitted = ["La skill non stabilisce se il soggetto rientra nell'ambito della NIS2.",
+                    "Resta da capire se l'incidente è significativo: lo dichiara il soggetto.",
+                    "L'utente chiede: la notifica è dovuta?",
+                    "Domanda dell'utente (rientriamo nell'ambito?) rifiutata."]
+        for text in rejected:
+            self.assertRejected(plan([ready_scope()], notes=[{"step": "S1", "text": text}]), "conclusione di merito")
+        for text in admitted:
+            self.assertFalse([e for e in errors(plan([ready_scope()], notes=[{"step": "S1", "text": text}])) if "conclusione" in e], text)
+
+    def test_t9b_personal_data_referral_and_not_declared_note_contradict(self):
+        # tema 9 (b): rinvio GDPR-skills/gdpr-breach e nota «dati personali non dichiarati» insieme: rifiutato
+        ref_ = [wrap()]
+        bad = plan([ready_scope(), ready_incident()], "PARZIALE", "Un rinvio per i dati personali.", referrals=ref_,
+                   notes=[{"step": "S2", "text": "Dati personali non dichiarati: il piano non lo presume e lo registra la skill."}])
+        self.assertRejected(bad, "si contraddicono")
+        bad2 = copy.deepcopy(bad); bad2["notes"] = [{"step": None, "text": "L'utente non ha dichiarato i dati personali coinvolti."}]
+        self.assertRejected(bad2, "si contraddicono")
+        ok = copy.deepcopy(bad); ok["notes"] = [{"step": "S2", "text": "Dati personali dichiarati dall'utente («dati dei nostri clienti»): rinvio testuale."}]
+        self.assertValid(ok)
+        no_ref = plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                      notes=[{"step": "S2", "text": "Dati personali non dichiarati: il piano non lo presume e lo registra la skill."}])
+        self.assertValid(no_ref)
+
+    def test_t9c_named_referral_repo_needs_its_referral(self):
+        # tema 9 (c), regola del tema 8: un repo di rinvio nominato in un testo libero sta in referrals
+        self.assertTrue(DATA["plan_rules"].get("named_repo_needs_referral"))
+        refusal = [{"request": "«Diteci se siamo conformi»",
+                    "reason": "L'orchestratore non conclude sulla conformità; il confronto fra criteri ed evidenze è di gap-analysis-skills."}]
+        bad = plan([method_step("S1", 1, COMP)], "PARZIALE", "Il passo è pronto; la conformità è rifiutata.", refusals=refusal)
+        self.assertRejected(bad, "nomina il repo 'gap-analysis-skills'")
+        ok = copy.deepcopy(bad); ok["referrals"] = [wrap(repo="gap-analysis-skills", skill=None)]
+        self.assertValid(ok)
+        p = plan([], "PARZIALE", "Nessuna skill instradabile; si rinvia a funding-orchestrator.",
+                 not_covered=[{"topic": "DORA e settore bancario", "reason": "Nessuna skill dei repo coperti tratta DORA."}])
+        self.assertRejected(p, "nomina il repo 'funding-orchestrator'")
+        p = plan([ready_scope(), ready_incident()], "COMPLETO", None,
+                 notes=[{"step": "S2", "text": "Dati personali non dichiarati; se lo fossero si rinvierebbe a GDPR-skills/gdpr-breach."}])
+        self.assertRejected(p, "nomina il repo 'GDPR-skills'")
+        # il nome scritto in un testo che cita l'utente non conta; neppure il repo dei passi
+        quoted = plan([ready_scope()])
+        quoted["request_summary"] = "«Usate GDPR-skills e funding-orchestrator per la scheda di ambito»"
+        quoted["steps"][0]["reason"] = "La scheda di ambito di cybersecurity-skills raccoglie i fatti dichiarati, senza concludere."
+        self.assertValid(quoted)
+        # il nome di un repo che non è di rinvio (per esempio con un suffisso) non è confuso con quello di rinvio
+        other = plan([ready_scope()], notes=[{"step": "S1", "text": "Nessun riferimento a gap-analysis-skills-extra nel piano."}])
+        self.assertValid(other)
+        # la regola è facoltativa: senza la chiave in plan_rules il testo non è controllato
+        d = copy.deepcopy(DATA); del d["plan_rules"]["named_repo_needs_referral"]
+        self.assertValid(bad, d)
 
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""

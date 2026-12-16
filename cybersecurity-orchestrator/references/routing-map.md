@@ -145,7 +145,7 @@ Lo snapshot (commit e nomi delle skill) è verificato da `check_snapshot.py` e d
   "version": 1,
   "orchestrator": "cybersecurity-orchestrator",
   "overlap_matrix": {"source": "skills-core/overlap-matrix.md", "status": "bozza_non_approvata", "choices": "PROPOSTA"},
-  "plan_rules": {"declared_needs_note": true, "questions_resolve": true, "blocking_needs_question": true, "question_order": true},
+  "plan_rules": {"declared_needs_note": true, "questions_resolve": true, "blocking_needs_question": true, "question_order": true, "named_repo_needs_referral": true},
   "referral_repos": {"funding-orchestrator": [], "ai-act-skills": [], "gap-analysis-skills": [], "remediation-planning-skills": [], "report-generation-skills": []},
   "step_facts": {"incidente_dichiarato": "cybersecurity-skills/nis2-incident-notification", "soggetto_misure": "cybersecurity-skills/nis2-security-measures",
     "perimetro_architettura": "cybersecurity-skills/architecture-assessment", "perimetro_scenari": "cybersecurity-skills/cyber-risk-assessment",
