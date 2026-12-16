@@ -837,6 +837,27 @@ class SkillDocumentation(unittest.TestCase):
                             self.assertIsNone(__import__("re").search(pat, sentence, __import__("re").IGNORECASE), (f.name, sentence))
 
 
+class BlindEval20261216(Rule):
+    """Temi della prova cieca sui casi della tabella (2026-12-16): un caso ammesso e uno rifiutato dove il validatore controlla."""
+    SKILL = (ROOT / ORCH / "SKILL.md").read_text(encoding="utf-8")
+    MAP = (REFS / "routing-map.md").read_text(encoding="utf-8")
+    CASES = (REFS / "test-cases.md").read_text(encoding="utf-8")
+
+    def example(self, name):
+        return json.loads((REFS / name).read_text(encoding="utf-8"))
+
+    def test_t1_risk_referral_only_if_requested(self):
+        # tema 1: nessun rinvio d'ufficio ai rischi; l'esempio con le misure senza analisi dei rischi non ha rinvii
+        self.assertEqual(self.example("example-plan.json")["referrals"], [])
+        self.assertIn("Rinvii d'ufficio no", self.SKILL)
+        self.assertIn("solo se la richiesta chiede livelli, probabilità o punteggi", self.SKILL)
+        self.assertEqual(self.MAP.count("solo se richiesto"), 2)
+        # un piano di sole misure senza rinvii è COMPLETO; con il rinvio è PARZIALE (non COMPLETO)
+        self.assertValid(plan([ready_scope(), ready_measures()], "COMPLETO", None))
+        self.assertRejected(plan([ready_scope(), ready_measures()], "COMPLETO", None,
+                                 referrals=[wrap(repo="risk-management-skills", skill=None)]), "PARZIALE")
+
+
 class SharedValidatorStillBackwardCompatible(unittest.TestCase):
     """La modifica additiva ai filtri di conclusione non cambia gli altri orchestratori."""
 
